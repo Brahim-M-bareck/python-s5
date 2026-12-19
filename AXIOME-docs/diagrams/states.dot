@@ -1,0 +1,6 @@
+digraph states {
+graph [rankdir=LR,bgcolor="transparent",pad=.15]; node [shape=box,style="rounded,filled",fillcolor="#edf4f8",color="#335c73",fontname="DejaVu Sans",fontsize=10]; edge [fontname="DejaVu Sans",fontsize=9,color="#64748b"];
+start [shape=circle,label="",width=.16,fillcolor="#335c73"]; plan [label="PLANNING\nplan humain"]; resolve [label="RESOLVING\nLLM + moteur"]; commit [label="COMMIT\nversion +1"]; finished [label="FINISHED",fillcolor="#e0efe6"];
+error [label="Job ERROR\nphase RESOLVING\nintervention requise",fillcolor="#f8efdc"];
+start -> plan; plan -> resolve [label="POST valide / deadline fixée"]; resolve -> commit [label="résolution + fence valide"]; commit -> plan [label="survivant / suite"]; commit -> finished [label="condition de fin ratifiée"]; resolve -> resolve [label="reprise bornée\ndeadline inchangée"]; resolve -> error [label="erreur permanente / limite"]; error -> resolve [label="reprise contrôlée même job"];
+}

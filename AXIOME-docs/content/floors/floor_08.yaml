@@ -1,0 +1,51 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D08, D09, D10, D11, D12, D17]
+id: floor_08
+number: 8
+title: La Vérité
+map_ref: maps/floor_08.json
+handler: station_reveal
+max_turns: 8
+balance_status: PROVISIONAL
+actions:
+- id: activate_station
+  label: Activer station
+  action_type: CHALLENGE_ACTION
+  params:
+    station_id: id
+- id: read_file
+  label: Lire dossier
+  action_type: CHALLENGE_ACTION
+  params:
+    role_id: role_id
+- id: grant_file_access
+  label: Autoriser accès
+  action_type: CHALLENGE_ACTION
+  params:
+    target_id: role_id
+- id: publish_file
+  label: Publier dossier
+  action_type: CHALLENGE_ACTION
+  params:
+    role_id: role_id
+settings:
+  station_count: 4
+  required_activations: 3
+  file_access: owner_or_granted
+  eliminated_files_sealed: true
+  narrative_fragments:
+  - 'But : prédire les choix sociaux.'
+  - Les promesses sont journalisées.
+  - Consentement initial limité.
+  - Le système compare comportements et principes.
+success:
+  condition: distinct_activations_gte
+  threshold: 3
+failure:
+  condition: timeout
+  integrity_loss: 20
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

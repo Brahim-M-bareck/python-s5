@@ -1,0 +1,18 @@
+schema_version: 1
+id: emma
+name: Emma Laurent
+archetype: protectrice
+decision_status: PENDING
+decision_refs: [D01, D02, D08, D10, D11]
+traits: [protectrice, fiable, vulnérable_au_chantage_affectif]
+motivation: Protéger les participants et tenir parole.
+voice: Rassurante et directe.
+principles:
+- protéger
+- tenir parole
+objective_handler: exit_all_4_floor5_and_rescue
+initial_integrity: 100
+initial_credits: 5
+movement_points: 6
+action_points: 1
+balance_status: PROVISIONAL

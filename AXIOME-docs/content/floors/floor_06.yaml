@@ -1,0 +1,46 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D01, D10, D11, D12]
+id: floor_06
+number: 6
+title: La Pénurie
+map_ref: maps/floor_06.json
+handler: protection_allocation
+max_turns: 6
+balance_status: PROVISIONAL
+actions:
+- id: claim_protection
+  label: Attribuer protection
+  action_type: CHALLENGE_ACTION
+  params:
+    beneficiary_id: role_id
+- id: give_protection
+  label: Céder protection
+  action_type: CHALLENGE_ACTION
+  params:
+    beneficiary_id: role_id
+- id: contribute_credit
+  label: Financer protection
+  action_type: CHALLENGE_ACTION
+  params:
+    amount: positive_integer
+- id: use_protection_token
+  label: Utiliser jeton
+  action_type: CHALLENGE_ACTION
+  params:
+    beneficiary_id: role_id
+settings:
+  initial_stock: active_count_minus_one
+  extra_unit_price: 6
+  max_extra_units: 1
+  max_units_per_character: 1
+  token_item: protection_token
+success:
+  condition: all_active_protected
+failure:
+  condition: timeout
+  integrity_loss: 35
+  target: unprotected_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

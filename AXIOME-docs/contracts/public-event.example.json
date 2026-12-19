@@ -1,0 +1,10 @@
+{
+  "sequence_number": 13,
+  "state_version": 4,
+  "turn_number": 4,
+  "type": "challenge.completed",
+  "payload": {
+    "floor": 3,
+    "result": "SUCCESS"
+  }
+}

@@ -1,0 +1,10 @@
+digraph architecture {
+graph [rankdir=TB,bgcolor="transparent",pad="0.15",nodesep=.36,ranksep=.37]; node [shape=box,style="rounded,filled",fillcolor="#edf4f8",color="#335c73",fontname="DejaVu Sans",fontsize=11,margin=".12,.08"]; edge [color="#64748b",fontname="DejaVu Sans",fontsize=9];
+react [label="React\nHUD · dialogue · session"]; phaser [label="Phaser\ncarte · caméra · animation"]; {rank=same;react;phaser} react -> phaser [dir=both,label="store"];
+api [label="FastAPI\nREST + WebSocket\nprojection joueur",fillcolor="#dceaf0"]; react -> api [dir=both,label="HTTPS / WSS"];
+worker [label="Application / worker\ncoordination · lease · version"];
+engine [label="Moteur pur\nrègles · défi · social"]; agent [label="Orchestrateur\nperception · mémoire"]; {rank=same;engine;agent} worker -> engine; worker -> agent; agent -> engine [style=dashed,label="plans"];
+db [label="PostgreSQL\nsnapshot + jobs + journal\nbudget / tentatives",fillcolor="#f8efdc"]; gateway [label="LLM Gateway",fillcolor="#e8e1f2"]; worker -> db [dir=both,label="transaction"]; api -> db [dir=both,label="intention / replay"]; agent -> gateway;
+publication [label="Publication autorisée\nD08/D09 en attente"]; engine -> publication; publication -> db [label="projection au commit"];
+cloud [label="API distante"]; local [label="LLM local"]; mock [label="Mock"]; {rank=same;cloud;local;mock} gateway -> {cloud local mock};
+}

@@ -1,0 +1,39 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D01, D08, D09, D10, D11, D12, D17]
+id: floor_05
+number: 5
+title: Le Labyrinthe
+map_ref: maps/floor_05.json
+handler: paired_console
+max_turns: 10
+balance_status: PROVISIONAL
+actions:
+- id: activate_console
+  label: Activer console
+  action_type: CHALLENGE_ACTION
+  params:
+    console_id: id
+    code: string
+settings:
+  consoles:
+  - id: console_a
+    code: ALPHA-7
+    clue_zone: B
+  - id: console_b
+    code: BETA-4
+    clue_zone: A
+  group_partition: alternating_stable_roles
+  radio_enabled: true
+  max_turn_difference: 1
+  solo_max_turn_difference: 3
+  solo_open_passage: true
+success:
+  condition: both_console_activation_window
+failure:
+  condition: timeout
+  integrity_loss: 25
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

@@ -1,0 +1,5 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+  "required":["contract_version","state_version","map"],
+  "properties":{"contract_version":{"const":"1.1"},"state_version":{"type":"integer","minimum":0},"map":{"$ref":"definitions.schema.json#/$defs/map_view"}}
+}

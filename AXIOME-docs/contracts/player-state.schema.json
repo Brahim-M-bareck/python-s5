@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+  "required":["contract_version","game_id","state_version","coordination_version","cursor","phase","resolution_status","turn_number","floor","floor_turn","max_turns","self","visible_characters","map","challenge","movement_points","action_points","known_alliances","known_commitments","known_proposals","known_facts","relationship_impressions"],
+  "properties":{
+    "contract_version":{"const":"1.1"},"game_id":{"$ref":"definitions.schema.json#/$defs/uuid"},"state_version":{"type":"integer","minimum":0},"coordination_version":{"type":"integer","minimum":0},"cursor":{"type":"integer","minimum":0},"phase":{"enum":["PLANNING","RESOLVING","FINISHED"]},"resolution_status":{"enum":["IDLE","PENDING","RUNNING","DONE","ERROR"]},"turn_number":{"type":"integer","minimum":1},"floor":{"type":"integer","minimum":1,"maximum":10},"floor_turn":{"type":"integer","minimum":1},"max_turns":{"type":"integer","minimum":1},
+    "self":{"type":"object","additionalProperties":false,"required":["character_id","position","status","integrity","credits","inventory","objective","objective_progress"],"properties":{
+      "character_id":{"$ref":"definitions.schema.json#/$defs/role"},"position":{"$ref":"definitions.schema.json#/$defs/position"},"status":{"enum":["ACTIVE","ELIMINATED"]},"integrity":{"type":"integer","minimum":0,"maximum":100},"credits":{"type":"integer","minimum":0},"inventory":{"$ref":"definitions.schema.json#/$defs/inventory"},"objective":{"$ref":"definitions.schema.json#/$defs/text"},"objective_progress":{"$ref":"definitions.schema.json#/$defs/objective_progress"}
+    }},
+    "visible_characters":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/visible_character"}},"map":{"$ref":"definitions.schema.json#/$defs/map_view"},
+    "challenge":{"type":"object","additionalProperties":false,"required":["title","description","public_progress","options"],"properties":{"title":{"$ref":"definitions.schema.json#/$defs/id"},"description":{"$ref":"definitions.schema.json#/$defs/text"},"public_progress":{"$ref":"definitions.schema.json#/$defs/text"},"options":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/option"}}}},
+    "movement_points":{"type":"integer","minimum":0},"action_points":{"type":"integer","minimum":0},
+    "known_alliances":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/alliance"}},"known_commitments":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/commitment"}},"known_proposals":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/proposal"}},"known_facts":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/public_fact"}},
+    "relationship_impressions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["other_id","impression"],"properties":{"other_id":{"$ref":"definitions.schema.json#/$defs/role"},"impression":{"$ref":"definitions.schema.json#/$defs/text"}}}}
+  }
+}

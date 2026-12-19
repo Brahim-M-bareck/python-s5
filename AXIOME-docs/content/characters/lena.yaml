@@ -1,0 +1,18 @@
+schema_version: 1
+id: lena
+name: Lena Voss
+archetype: solitaire
+decision_status: PENDING
+decision_refs: [D01, D02, D08, D10, D11]
+traits: [autonome, prudente, distante]
+motivation: Préserver son autonomie après une trahison passée.
+voice: Distante et factuelle.
+principles:
+- autonomie
+- prudence
+objective_handler: exit_no_alliance_3_solo_floors
+initial_integrity: 100
+initial_credits: 5
+movement_points: 6
+action_points: 1
+balance_status: PROVISIONAL

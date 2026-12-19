@@ -1,0 +1,12 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "oneOf":[{"$ref":"#/$defs/created"},{"$ref":"#/$defs/history"},{"$ref":"#/$defs/error"},{"$ref":"#/$defs/summary"},{"$ref":"#/$defs/signal"},{"$ref":"#/$defs/catalog"}],
+  "$defs":{
+    "created":{"type":"object","additionalProperties":false,"required":["game_id","session_token","state"],"properties":{"game_id":{"$ref":"definitions.schema.json#/$defs/uuid"},"session_token":{"type":"string","minLength":32,"maxLength":256},"state":{"$ref":"player-state.schema.json"}}},
+    "history":{"type":"object","additionalProperties":false,"required":["events","next_cursor","has_more"],"properties":{"events":{"type":"array","maxItems":100,"items":{"$ref":"public-event.schema.json"}},"next_cursor":{"type":"integer","minimum":0},"has_more":{"type":"boolean"}}},
+    "error":{"type":"object","additionalProperties":false,"required":["error"],"properties":{"error":{"type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"enum":["BAD_REQUEST","INVALID_SESSION","NOT_FOUND","STATE_CONFLICT","IDEMPOTENCY_CONFLICT","INVALID_PLAN","RATE_LIMITED","UNAVAILABLE","CURSOR_INVALID","RESYNC_REQUIRED"]},"message":{"type":"string","maxLength":500},"current_version":{"type":"integer","minimum":0}}}}},
+    "summary":{"type":"object","additionalProperties":false,"required":["state","ending","events"],"properties":{"state":{"allOf":[{"$ref":"player-state.schema.json"},{"properties":{"phase":{"const":"FINISHED"}}}]},"ending":{"enum":["freedom","control","reveal","eliminated","player_objective"]},"events":{"type":"array","items":{"$ref":"public-event.schema.json"}}}},
+    "signal":{"type":"object","additionalProperties":false,"required":["type","state_version","coordination_version"],"properties":{"type":{"enum":["turn.started","agents.thinking"]},"state_version":{"type":"integer","minimum":0},"coordination_version":{"type":"integer","minimum":0}}},
+    "catalog":{"type":"object","additionalProperties":false,"required":["characters"],"properties":{"characters":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["character_id","name","archetype"],"properties":{"character_id":{"$ref":"definitions.schema.json#/$defs/role"},"name":{"$ref":"definitions.schema.json#/$defs/id"},"archetype":{"$ref":"definitions.schema.json#/$defs/id"}}}}}}
+  }
+}

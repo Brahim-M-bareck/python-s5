@@ -1,0 +1,27 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["snapshot_schema_version","game_id","state_version","engine_version","content_version","turn_number","current_floor","characters","relationships","proposals","alliances","commitments","knowledge","world_facts","floor_state"],
+  "properties":{
+    "snapshot_schema_version":{"const":1},"game_id":{"$ref":"definitions.schema.json#/$defs/uuid"},"state_version":{"type":"integer","minimum":0},"engine_version":{"$ref":"definitions.schema.json#/$defs/id"},"content_version":{"$ref":"definitions.schema.json#/$defs/id"},"turn_number":{"type":"integer","minimum":1},"current_floor":{"type":"integer","minimum":1,"maximum":10},
+    "characters":{"type":"object","additionalProperties":false,"required":["victor","lena","adrian","emma"],"properties":{"victor":{"$ref":"definitions.schema.json#/$defs/character"},"lena":{"$ref":"definitions.schema.json#/$defs/character"},"adrian":{"$ref":"definitions.schema.json#/$defs/character"},"emma":{"$ref":"definitions.schema.json#/$defs/character"}}},
+    "relationships":{"type":"array","minItems":12,"maxItems":12,"items":{"$ref":"definitions.schema.json#/$defs/relationship"}},
+    "proposals":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/proposal"}},"alliances":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/alliance"}},"commitments":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/commitment"}},
+    "knowledge":{"type":"object","additionalProperties":false,"required":["victor","lena","adrian","emma"],"properties":{"victor":{"$ref":"#/$defs/knowledge_list"},"lena":{"$ref":"#/$defs/knowledge_list"},"adrian":{"$ref":"#/$defs/knowledge_list"},"emma":{"$ref":"#/$defs/knowledge_list"}}},
+    "world_facts":{"type":"object","additionalProperties":{"type":["string","number","boolean"]}},
+    "floor_state":{
+      "type":"object","additionalProperties":false,
+      "allOf":[{"$ref":"handler-state.schema.json"}],
+      "required":["floor_id","floor_turn","handler","handler_version","handler_state","objects"],
+      "properties":{
+        "floor_id":{"$ref":"floor-config.schema.json#/properties/id"},
+        "floor_turn":{"type":"integer","minimum":1},
+        "handler":{"$ref":"floor-config.schema.json#/properties/handler"},
+        "handler_version":{"$ref":"definitions.schema.json#/$defs/id"},
+        "handler_state":{"type":"object","description":"Privé, typé par handler-state ; invariants du handler à implémenter."},
+        "objects":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/dynamic_object"}}
+      }
+    }
+  },
+  "$defs":{"knowledge_list":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/knowledge"}}}
+}

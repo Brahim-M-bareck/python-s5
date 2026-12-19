@@ -1,0 +1,25 @@
+{
+  "snapshot_schema_version":1,"game_id":"fc56b6a4-bf9d-486f-9bc8-b19ad12fb409","state_version":0,"engine_version":"candidate-1.1","content_version":"candidate-1.1","turn_number":1,"current_floor":3,
+  "characters":{
+    "victor":{"character_id":"victor","status":"ACTIVE","position":{"x":4,"y":4},"integrity":100,"credits":5,"inventory":{},"objective_progress":{"objective_handler":"exit_with_active_alliance_3_turns","status":"PENDING","milestones":{}}},
+    "lena":{"character_id":"lena","status":"ACTIVE","position":{"x":5,"y":4},"integrity":100,"credits":5,"inventory":{},"objective_progress":{"objective_handler":"exit_no_alliance_3_solo_floors","status":"PENDING","milestones":{}}},
+    "adrian":{"character_id":"adrian","status":"ACTIVE","position":{"x":4,"y":5},"integrity":100,"credits":5,"inventory":{},"objective_progress":{"objective_handler":"exit_2_distinct_induced_breaches_undetected","status":"PENDING","milestones":{}}},
+    "emma":{"character_id":"emma","status":"ACTIVE","position":{"x":5,"y":5},"integrity":100,"credits":5,"inventory":{},"objective_progress":{"objective_handler":"exit_all_4_floor5_and_rescue","status":"PENDING","milestones":{}}}
+  },
+  "relationships":[
+    {"source_id":"victor","target_id":"lena","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"victor","target_id":"adrian","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"victor","target_id":"emma","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"lena","target_id":"victor","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"lena","target_id":"adrian","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"lena","target_id":"emma","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"adrian","target_id":"victor","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"adrian","target_id":"lena","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"adrian","target_id":"emma","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"emma","target_id":"victor","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"emma","target_id":"lena","trust":50,"affinity":50,"suspicion":0,"hostility":0},
+    {"source_id":"emma","target_id":"adrian","trust":50,"affinity":50,"suspicion":0,"hostility":0}
+  ],
+  "proposals":[],"alliances":[],"commitments":[],"knowledge":{"victor":[],"lena":[],"adrian":[],"emma":[]},"world_facts":{},
+  "floor_state":{"floor_id":"floor_03","floor_turn":1,"handler":"secret_cooperation","handler_version":"candidate-1.1","handler_state":{"votes":{},"resolved":false},"objects":[]}
+}

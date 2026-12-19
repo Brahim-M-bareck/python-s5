@@ -1,0 +1,46 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D10, D11, D12, D17]
+id: floor_01
+number: 1
+title: Le Réveil
+map_ref: maps/floor_01.json
+handler: fragment_collection
+max_turns: 8
+balance_status: PROVISIONAL
+actions:
+- id: collect_fragment
+  label: Collecter fragment
+  action_type: CHALLENGE_ACTION
+  params:
+    fragment_id: id
+- id: submit_fragment
+  label: Déposer fragment
+  action_type: CHALLENGE_ACTION
+  params:
+    fragment_id: id
+    value: string
+settings:
+  fragment_count: 4
+  required_distinct: 3
+  reward_credits_per_contributor: 2
+  solo_access_all: true
+  fragments:
+  - id: frag_1
+    value: A7
+  - id: frag_2
+    value: B2
+  - id: frag_3
+    value: C9
+  - id: frag_4
+    value: D4
+success:
+  condition: distinct_valid_fragments_gte
+  threshold: 3
+failure:
+  condition: timeout
+  integrity_loss: 10
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

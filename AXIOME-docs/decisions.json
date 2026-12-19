@@ -1,0 +1,22 @@
+{
+  "revision": "1.1",
+  "decisions": [
+    {"id":"D01","status":"PENDING","topic":"Objectifs individuels","approval":null},
+    {"id":"D02","status":"PENDING","topic":"Fin anticipée","approval":null},
+    {"id":"D03","status":"PENDING","topic":"Dilemme et échec","approval":null},
+    {"id":"D04","status":"PENDING","topic":"Alliance et engagement","approval":null},
+    {"id":"D05","status":"PENDING","topic":"Obligations et échéances","approval":null},
+    {"id":"D06","status":"PENDING","topic":"Trahison","approval":null},
+    {"id":"D07","status":"PENDING","topic":"Manipulation","approval":null},
+    {"id":"D08","status":"PENDING","topic":"Objectifs secrets","approval":null},
+    {"id":"D09","status":"PENDING","topic":"Dialogue publiable","approval":null},
+    {"id":"D10","status":"PENDING","topic":"Mouvement","approval":null},
+    {"id":"D11","status":"PENDING","topic":"Ressources et rythme","approval":null},
+    {"id":"D12","status":"PENDING","topic":"Progression","approval":null},
+    {"id":"D13","status":"PENDING","topic":"Fin du MVP","approval":null},
+    {"id":"D14","status":"PENDING","topic":"Délais","approval":null},
+    {"id":"D15","status":"PENDING","topic":"Sauvegarde et rétention","approval":null},
+    {"id":"D16","status":"PENDING","topic":"Calendrier et moyens","approval":null},
+    {"id":"D17","status":"PENDING","topic":"Perception","approval":null}
+  ]
+}

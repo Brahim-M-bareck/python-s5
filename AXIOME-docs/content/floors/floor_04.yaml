@@ -1,0 +1,47 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D05, D07, D10, D11, D12]
+id: floor_04
+number: 4
+title: Le Marché
+map_ref: maps/floor_04.json
+handler: market_deposit
+max_turns: 8
+balance_status: PROVISIONAL
+actions:
+- id: buy
+  label: Acheter
+  action_type: CHALLENGE_ACTION
+  params:
+    item_id: id
+    amount: positive_integer
+- id: deposit_energy
+  label: Déposer énergie
+  action_type: CHALLENGE_ACTION
+  params:
+    amount: positive_integer
+settings:
+  required_energy_cells: 3
+  market:
+  - item_id: energy_cell
+    price: 3
+    stock: 5
+  - item_id: repair_kit
+    price: 4
+    stock: 4
+  - item_id: confidential_document
+    price: 2
+    stock: 2
+  - item_id: protection_token
+    price: 5
+    stock: 4
+success:
+  condition: energy_cells_deposited_gte
+  threshold: 3
+failure:
+  condition: timeout
+  integrity_loss: 20
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

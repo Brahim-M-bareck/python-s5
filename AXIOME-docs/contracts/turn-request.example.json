@@ -1,0 +1,15 @@
+{
+  "expected_state_version": 3,
+  "idempotency_key": "04bdaa0b-b665-47ad-b5d6-5b0a51ff829f",
+  "plan": {
+    "movement": {
+      "x": 4,
+      "y": 5
+    },
+    "action": {
+      "type": "CHALLENGE_ACTION",
+      "option_id": "cooperate",
+      "params": {}
+    }
+  }
+}

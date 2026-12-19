@@ -1,0 +1,7 @@
+digraph sequence {
+graph [rankdir=TB,bgcolor="transparent",pad=.1]; node [shape=box,style="rounded,filled",fillcolor="#edf4f8",color="#335c73",fontname="DejaVu Sans",fontsize=11]; edge [fontname="DejaVu Sans",fontsize=9,color="#64748b"];
+a [label="1. Client → API : POST plan (version, clé)"]; b [label="2. API → DB : idempotence d'abord\njob + ACK + deadline persistante"]; c [label="3. API → Client : 202 historique"]; d [label="4. Worker → DB : lease/fence + snapshot\nréservation budget / tentative"];
+e1 [label="Agent 1\nLLM / repli"];e2 [label="Agent 2\nLLM / repli"]; e3 [label="Agent 3\nLLM / repli"]; {rank=same;e1;e2;e3}
+f [label="5. Worker → Moteur : plans ou replis\npublication autorisée"]; g [label="6. Worker → DB : vérifier fence/version/lease\ncommit snapshot + décisions + événements + DONE",fillcolor="#e0efe6"]; h [label="7. API → Client : replay / WS\nstate.updated clôt le tour"];
+a->b->c->d; d->{e1 e2 e3}; {e1 e2 e3}->f; f->g->h;
+}

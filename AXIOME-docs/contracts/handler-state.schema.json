@@ -1,0 +1,30 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","required":["handler","handler_state"],
+  "oneOf":[
+    {"properties":{"handler":{"const":"fragment_collection"},"handler_state":{"$ref":"#/$defs/fragment_collection"}}},
+    {"properties":{"handler":{"const":"document_verification"},"handler_state":{"$ref":"#/$defs/document_verification"}}},
+    {"properties":{"handler":{"const":"secret_cooperation"},"handler_state":{"$ref":"#/$defs/secret_cooperation"}}},
+    {"properties":{"handler":{"const":"market_deposit"},"handler_state":{"$ref":"#/$defs/market_deposit"}}},
+    {"properties":{"handler":{"const":"paired_console"},"handler_state":{"$ref":"#/$defs/paired_console"}}},
+    {"properties":{"handler":{"const":"protection_allocation"},"handler_state":{"$ref":"#/$defs/protection_allocation"}}},
+    {"properties":{"handler":{"const":"evidence_trial"},"handler_state":{"$ref":"#/$defs/evidence_trial"}}},
+    {"properties":{"handler":{"const":"station_reveal"},"handler_state":{"$ref":"#/$defs/station_reveal"}}},
+    {"properties":{"handler":{"const":"energy_contribution"},"handler_state":{"$ref":"#/$defs/energy_contribution"}}},
+    {"properties":{"handler":{"const":"final_vote"},"handler_state":{"$ref":"#/$defs/final_vote"}}}
+  ],
+  "$defs":{
+    "ids":{"type":"array","uniqueItems":true,"items":{"$ref":"definitions.schema.json#/$defs/id"}},
+    "votes":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"$ref":"definitions.schema.json#/$defs/id"}},
+    "fragment_collection":{"type":"object","additionalProperties":false,"required":["submitted_fragment_ids","contributors","resolved"],"properties":{"submitted_fragment_ids":{"$ref":"#/$defs/ids"},"contributors":{"type":"array","uniqueItems":true,"items":{"$ref":"definitions.schema.json#/$defs/role"}},"resolved":{"type":"boolean"}}},
+    "document_verification":{"type":"object","additionalProperties":false,"required":["verified_document_ids","resolved"],"properties":{"verified_document_ids":{"$ref":"#/$defs/ids"},"resolved":{"type":"boolean"}}},
+    "secret_cooperation":{"type":"object","additionalProperties":false,"required":["votes","resolved"],"properties":{"votes":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"enum":["cooperate","keep_reward"]}},"resolved":{"type":"boolean"}}},
+    "market_deposit":{"type":"object","additionalProperties":false,"required":["stock","deposited_cells","resolved"],"properties":{"stock":{"$ref":"definitions.schema.json#/$defs/inventory"},"deposited_cells":{"type":"integer","minimum":0},"resolved":{"type":"boolean"}}},
+    "paired_console":{"type":"object","additionalProperties":false,"required":["activation_turns","zone_by_role","resolved"],"properties":{"activation_turns":{"type":"object","additionalProperties":{"type":"integer","minimum":1}},"zone_by_role":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"enum":["A","B"]}},"resolved":{"type":"boolean"}}},
+    "protection_allocation":{"type":"object","additionalProperties":false,"required":["initial_survivors","remaining_stock","fund","extra_units","protections","resolved"],"properties":{"initial_survivors":{"$ref":"definitions.schema.json#/$defs/role_list"},"remaining_stock":{"type":"integer","minimum":0},"fund":{"type":"integer","minimum":0},"extra_units":{"type":"integer","minimum":0},"protections":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["beneficiary_id","source_id","source_seq"],"properties":{"beneficiary_id":{"$ref":"definitions.schema.json#/$defs/role"},"source_id":{"$ref":"definitions.schema.json#/$defs/role"},"source_seq":{"type":"integer","minimum":1}}}},"resolved":{"type":"boolean"}}},
+    "evidence_trial":{"type":"object","additionalProperties":false,"required":["public_evidence_ids","votes","resolved"],"properties":{"public_evidence_ids":{"$ref":"#/$defs/ids"},"votes":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["option_id"],"properties":{"option_id":{"enum":["accuse","abstain"]},"target_id":{"$ref":"definitions.schema.json#/$defs/role"},"evidence_id":{"$ref":"definitions.schema.json#/$defs/id"}}}},"resolved":{"type":"boolean"}}},
+    "station_reveal":{"type":"object","additionalProperties":false,"required":["activated_station_ids","access_grants","published_files","resolved"],"properties":{"activated_station_ids":{"$ref":"#/$defs/ids"},"access_grants":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"$ref":"definitions.schema.json#/$defs/role_list"}},"published_files":{"type":"array","uniqueItems":true,"items":{"$ref":"definitions.schema.json#/$defs/role"}},"resolved":{"type":"boolean"}}},
+    "energy_contribution":{"type":"object","additionalProperties":false,"required":["initial_survivors","energy","resolved"],"properties":{"initial_survivors":{"$ref":"definitions.schema.json#/$defs/role_list"},"energy":{"type":"integer","minimum":0},"resolved":{"type":"boolean"}}},
+    "final_vote":{"type":"object","additionalProperties":false,"required":["round","eligible_options","votes","resolved"],"properties":{"round":{"enum":["DISCUSSION","PRIMARY","RUNOFF","CLOSED"]},"eligible_options":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["freedom","control","reveal"]}},"votes":{"type":"object","propertyNames":{"$ref":"definitions.schema.json#/$defs/role"},"additionalProperties":{"enum":["freedom","control","reveal"]}},"resolved":{"type":"boolean"}}}
+  }
+}

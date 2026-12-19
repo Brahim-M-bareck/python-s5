@@ -1,0 +1,11 @@
+{
+  "movement": {
+    "x": 4,
+    "y": 5
+  },
+  "action": {
+    "type": "CHALLENGE_ACTION",
+    "option_id": "cooperate",
+    "params": {}
+  }
+}

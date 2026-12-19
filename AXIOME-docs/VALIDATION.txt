@@ -1,0 +1,96 @@
+AXIOME — VALIDATION DOCUMENTAIRE 1.1 CANDIDATE
+Date de révision : 19/12/2026
+
+STATUT
+Conception révisée à soumettre au commanditaire, pas conception ratifiée.
+17 décisions PENDING, aucune approbation. Aucun code du jeu implémenté.
+CDC conservé : ../docs/Cahier-des-charges-jeu-2d.md.
+AUDIT_PREPLAN.md absent du dépôt : référence utilisée = rapport de la conversation.
+Aucun rapport original supprimé. Archive initiale conservée, non régénérée.
+
+ENVIRONNEMENT EFFECTIVEMENT UTILISÉ
+Linux ; Python 3.13.7 ; PyYAML 6.0.2 ; jsonschema 4.19.2 ; referencing 0.36.2.
+PostgreSQL 17.10 (Ubuntu 17.10-0ubuntu0.25.10.1).
+Graphviz dot 2.42.4.
+Dépendances documentaires : requirements-docs.txt.
+
+1. CONTRÔLE DOCUMENTAIRE — EXÉCUTÉ, SUCCÈS
+Commande depuis la racine du dépôt :
+  python3 -B AXIOME-docs/validate_docs.py
+Résultat :
+  OK : 17 schémas, 187 références JSON locales, 12 exemples fichiers, 3 fixtures de branches.
+  OK : 10 configurations typées, 4 profils, 17 décisions en attente, 41 liens Markdown.
+  OK : 14 cas négatifs documentaires rejetés.
+  OK : 2 exemples intégrés aux annexes ; catalogue narratif aligné sur les dix YAML.
+  À PRODUIRE : 10 cartes référencées absentes (non validées).
+
+Contrôles réalisés :
+- JSON Schema draft 2020-12, formats des exemples, références locales sans réseau.
+- Références communes TurnPlan et PlayerState, profils et objectifs des fixtures.
+- Snapshot d'exemple : quatre rôles concordants, douze relations directionnelles,
+  référence d'étage et état local typé par handler.
+- Observation d'exemple : identité propre et relations sortantes uniquement.
+- Dix YAML : numéros/IDs/cartes cibles, settings typés, actions/paramètres,
+  unicité, conditions et seuils cohérents, transitions de succès ET d'échec,
+  calendrier des votes, stocks/seuils documentaires et plafond candidat de 70 tours.
+- Quatre profils : structure, objectifs distincts, liens vers décisions.
+- Statuts de décisions PENDING et références Markdown vers fichiers existants.
+- Exemples JSON/YAML intégrés aux annexes validés et identiques aux fichiers sources ;
+  titres et durées des dix étages cohérents entre NARRATIVE et YAML.
+- Présence des cinq sources DOT et de leurs rendus SVG/PNG.
+
+Les trois fixtures de branches en mémoire valident une proposition d'alliance,
+un plan PROPOSE_ALLIANCE et un événement movement.resolved. Elles ne simulent pas de tour.
+Les quatorze rejets : settings vide ; seuil de coopération négatif ; setting inconnu ;
+seuil de succès négatif ; condition inconnue ; seuil dupliqué divergent ; action dupliquée ;
+paramètre d'action non prévu ; mauvaise transition d'échec ; world_facts dans PlayerState ;
+mémoire tierce dans observation ; identité de snapshot incohérente ; relation dupliquée ;
+profil sans traits.
+Le rejet structurel de champs privés ne prouve pas la confidentialité du texte libre.
+
+2. DDL POSTGRESQL — EXÉCUTÉ SUR CLUSTER JETABLE, SUCCÈS
+Commande :
+  python3 -B AXIOME-docs/validate_sql.py
+Le script crée un cluster PostgreSQL temporaire privé sous /tmp/opencode,
+écoute uniquement sur socket Unix privée, exécute schema.sql puis check_schema.sql
+avec ON_ERROR_STOP, arrête et supprime le cluster. Aucune DB existante contactée.
+Résultat : neuf tables et deux index explicites créés ; huit assertions négatives
+de contraintes réussies ; fixtures annulées par ROLLBACK.
+
+Rejets vérifiés : format snapshot absent ; engine_version JSON null ; state_version
+incohérent ; deadline allongée sans changer accepted_at ; RUNNING sans lease ;
+second job actif alors qu'un job est ERROR ; audience inconnue ; seconde tentative
+automatique pour le même job/rôle.
+Ces fixtures visent uniquement les contraintes SQL ; le JSON minimal SQL n'est pas
+présenté comme un snapshot de domaine complet. Aucun test de worker concurrent,
+migration Alembic, transaction applicative ni restauration d'une vraie partie exécuté.
+
+3. DIAGRAMMES — EXÉCUTÉ, SUCCÈS
+Pour architecture, classes, erd, sequence et states :
+  dot -Tsvg AXIOME-docs/diagrams/<nom>.dot -o AXIOME-docs/diagrams/<nom>.svg
+  dot -Tpng AXIOME-docs/diagrams/<nom>.dot -o AXIOME-docs/diagrams/<nom>.png
+Cinq sources compilées, dix rendus régénérés. sequence.puml a été synchronisé
+textuellement ; aucune compilation PlantUML n'est revendiquée.
+
+4. CONSERVATION DES PARAMÈTRES — EXÉCUTÉE, SUCCÈS
+Comparaison en mémoire des YAML actuels avec AXIOME_Documentation_FR.zip :
+pour chacun des dix étages et quatre profils, toutes les clés préexistantes ont
+conservé leur valeur. Seuls statut/références de décision et champs de profil
+documentés ont été ajoutés. Les nouveaux contrats sociaux sont candidats, pas ratifiés.
+Inventaire détaillé : CHANGELOG_PREPLAN.md ; aucun fichier du dossier initial supprimé.
+
+NON TESTÉ / NON VALIDÉ
+- Moteur, handlers, règles appliquées, équité des conflits, objectifs réalisables.
+- Cartes réelles, traversabilité, collisions, sprites, interface, audio, 60 FPS.
+- Agents réels, fidélité aux rôles, mémoire effective, négociation et trahison.
+- Confidentialité sémantique des dialogues ; décisions D08/D09 non ratifiées.
+- HTTP/WS, replay, concurrence multiworkers, crash/reprise, délais et idempotence réels.
+- Limites/budgets fournisseur, facturation effective, validité LLM >95 %.
+- Dix parties/trente décisions, IA moyenne <5 s, ACK/lecture p95 <1 s.
+- Sauvegarde/restauration d'une partie, RPO/RTO, migrations et déploiement Docker.
+- Aucun parcours M01–M12 du MVP, aucun test U/A/I/E/F du jeu, aucune couverture moteur.
+
+CONCLUSION
+Les contrôles documentaires et contraintes SQL ci-dessus passent. Cela ne valide ni
+le jeu ni le calendrier de huit semaines. La ratification des décisions bloquantes
+du MVP, le choix des moyens/fournisseur/budget et la définition des SLO restent requis.

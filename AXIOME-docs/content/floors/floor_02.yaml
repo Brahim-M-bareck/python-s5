@@ -1,0 +1,58 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D08, D09, D10, D11, D12, D17]
+id: floor_02
+number: 2
+title: Les Secrets
+map_ref: maps/floor_02.json
+handler: document_verification
+max_turns: 8
+balance_status: PROVISIONAL
+actions:
+- id: collect_document
+  label: Collecter document
+  action_type: CHALLENGE_ACTION
+  params:
+    document_id: id
+- id: verify_document
+  label: Vérifier document
+  action_type: CHALLENGE_ACTION
+  params:
+    document_id: id
+settings:
+  required_authentic: 3
+  documents:
+  - id: doc_1
+    authentic: true
+    fact_id: fact_1
+    value: Victor a travaillé sur les données.
+  - id: doc_2
+    authentic: true
+    fact_id: fact_2
+    value: Lena a quitté son ancien poste.
+  - id: doc_3
+    authentic: true
+    fact_id: fact_3
+    value: Adrian a négocié des contrats.
+  - id: doc_4
+    authentic: true
+    fact_id: fact_4
+    value: Emma a exercé la médecine.
+  - id: doc_5
+    authentic: false
+    fact_id: fact_5
+    value: Victor dirige la Tour.
+  - id: doc_6
+    authentic: false
+    fact_id: fact_6
+    value: Emma possède un accès administrateur.
+success:
+  condition: distinct_verified_authentic_gte
+  threshold: 3
+failure:
+  condition: timeout
+  integrity_loss: 15
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

@@ -1,0 +1,18 @@
+schema_version: 1
+id: victor
+name: Victor Moreau
+archetype: stratège
+decision_status: PENDING
+decision_refs: [D01, D02, D08, D10, D11]
+traits: [analytique, réciproque, trop_confiant_dans_ses_prévisions]
+motivation: Préserver une coopération utile et planifier sa sortie.
+voice: Phrases courtes et conditionnelles.
+principles:
+- planifier
+- coopération réciproque
+objective_handler: exit_with_active_alliance_3_turns
+initial_integrity: 100
+initial_credits: 5
+movement_points: 6
+action_points: 1
+balance_status: PROVISIONAL

@@ -1,0 +1,29 @@
+@startuml
+actor Joueur
+participant API
+database PostgreSQL as DB
+participant Worker
+participant "Orchestrateur IA" as IA
+participant Moteur
+Joueur -> API: POST turns(version, clé, plan)
+API -> DB: idempotence avant conflit / job unique / deadline persistante
+DB --> API: job_id
+API --> Joueur: 202
+Worker -> DB: claim lease + snapshot
+Worker -> DB: réserver budget / une tentative par job et rôle
+Worker -> IA: observations filtrées / deadline inchangée
+par décisions simultanées
+ IA -> IA: agent 1 / fallback
+else
+ IA -> IA: agent 2 / fallback
+else
+ IA -> IA: agent 3 / fallback
+end
+IA --> Worker: plans retenus
+Worker -> Moteur: resolve(snapshot, plans)
+Moteur --> Worker: état + événements
+Worker -> DB: commit (fence, lease, version) ou ERROR borné
+DB --> Worker: OK
+API -> DB: public_events après curseur
+API --> Joueur: WS événements / state.updated final et cursor
+@enduml

@@ -1,0 +1,33 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D10, D11, D12]
+id: floor_09
+number: 9
+title: Le Sacrifice
+map_ref: maps/floor_09.json
+handler: energy_contribution
+max_turns: 6
+balance_status: PROVISIONAL
+actions:
+- id: contribute_energy
+  label: Contribuer énergie
+  action_type: CHALLENGE_ACTION
+  params:
+    resource: integrity_or_credit_or_energy_cell
+    amount: positive_integer
+settings:
+  energy_per_initial_survivor: 15
+  conversion:
+    integrity: 1
+    credit: 5
+    energy_cell: 15
+  min_integrity_after: 1
+success:
+  condition: energy_gte_scaled_threshold
+failure:
+  condition: timeout
+  integrity_loss: 35
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

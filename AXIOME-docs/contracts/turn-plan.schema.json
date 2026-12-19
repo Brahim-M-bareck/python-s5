@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "movement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "WAIT"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "TALK"
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "channel": {
+              "enum": [
+                "near",
+                "radio"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "target_id",
+            "message"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "SHARE_INFORMATION"
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            },
+            "fact_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "asserted_value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "maxLength": 500
+            },
+            "channel": {
+              "enum": [
+                "near",
+                "radio"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "target_id",
+            "fact_id",
+            "asserted_value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "INSPECT"
+            },
+            "object_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "type",
+            "object_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "PROPOSE_ALLIANCE"
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            },
+            "commitment": {
+              "$ref": "definitions.schema.json#/$defs/commitment_terms"
+            },
+            "duration_turns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "type",
+            "target_id",
+            "commitment",
+            "duration_turns"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "TRADE"
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            },
+            "give": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "resource": {
+                  "enum": [
+                    "credit",
+                    "energy_cell",
+                    "repair_kit",
+                    "protection_token",
+                    "confidential_document"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "resource",
+                "amount"
+              ]
+            },
+            "receive": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "resource": {
+                  "enum": [
+                    "credit",
+                    "energy_cell",
+                    "repair_kit",
+                    "protection_token",
+                    "confidential_document"
+                  ]
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "resource",
+                "amount"
+              ]
+            },
+            "incitement": {
+              "$ref": "definitions.schema.json#/$defs/incitement"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "type",
+            "target_id",
+            "give",
+            "receive"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "ACCEPT_PROPOSAL"
+            },
+            "proposal_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "type",
+            "proposal_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "REJECT_PROPOSAL"
+            },
+            "proposal_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "type",
+            "proposal_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "BREAK_ALLIANCE"
+            },
+            "alliance_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "type",
+            "alliance_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "USE_ITEM"
+            },
+            "item_id": {
+              "enum": [
+                "repair_kit"
+              ]
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "item_id",
+            "target_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "CHALLENGE_ACTION"
+            },
+            "option_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "params": {
+              "type": "object",
+              "maxProperties": 8,
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "required": [
+            "type",
+            "option_id",
+            "params"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "VOTE"
+            },
+            "option_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "target_id": {
+              "enum": [
+                "victor",
+                "lena",
+                "adrian",
+                "emma"
+              ]
+            },
+            "evidence_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "type",
+            "option_id"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "movement",
+    "action"
+  ]
+}

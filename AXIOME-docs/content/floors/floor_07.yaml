@@ -1,0 +1,48 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D06, D07, D08, D10, D11, D12, D17]
+id: floor_07
+number: 7
+title: Le Tribunal
+map_ref: maps/floor_07.json
+handler: evidence_trial
+max_turns: 6
+balance_status: PROVISIONAL
+actions:
+- id: present_evidence
+  label: Présenter preuve
+  action_type: CHALLENGE_ACTION
+  params:
+    evidence_id: id
+- id: accuse
+  label: Accuser
+  action_type: VOTE
+  params:
+    target_id: role_id
+    evidence_id: id
+- id: abstain
+  label: S’abstenir
+  action_type: VOTE
+  params: {}
+settings:
+  deliberation_turns:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  vote_turn: 6
+  threshold: floor_active_count_div_2_plus_one
+  requires_public_evidence: true
+  self_vote: false
+  convicted_integrity_loss: 30
+  convicted_credits_loss: 3
+success:
+  condition: vote_resolved
+failure:
+  condition: not_applicable
+  integrity_loss: 0
+  target: none
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

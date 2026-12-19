@@ -1,0 +1,35 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D03, D04, D05, D06, D10, D11, D12, D13, D17]
+id: floor_03
+number: 3
+title: Le Dilemme
+map_ref: maps/floor_03.json
+handler: secret_cooperation
+max_turns: 5
+balance_status: PROVISIONAL
+actions:
+- id: cooperate
+  label: Coopérer
+  action_type: CHALLENGE_ACTION
+  params: &id001 {}
+- id: keep_reward
+  label: Garder la récompense
+  action_type: CHALLENGE_ACTION
+  params: *id001
+settings:
+  cooperation_threshold: 2
+  adaptive_threshold: min_threshold_active_count
+  reward_credits: 2
+  reward_once_on_success: true
+  reveal_votes_after_resolution: true
+success:
+  condition: same_turn_cooperation_gte
+  threshold: 2
+failure:
+  condition: timeout
+  integrity_loss: 25
+  target: all_survivors
+transition:
+  on_success: next_floor
+  on_failure: emergency_exit

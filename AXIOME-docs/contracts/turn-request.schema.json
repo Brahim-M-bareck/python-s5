@@ -1,0 +1,5 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+  "required":["expected_state_version","idempotency_key","plan"],
+  "properties":{"expected_state_version":{"type":"integer","minimum":0},"idempotency_key":{"$ref":"definitions.schema.json#/$defs/uuid"},"plan":{"$ref":"turn-plan.schema.json"}}
+}

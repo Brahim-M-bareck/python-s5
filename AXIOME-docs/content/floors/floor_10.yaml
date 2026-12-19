@@ -1,0 +1,41 @@
+schema_version: 1
+decision_status: PENDING
+decision_refs: [D01, D02, D08, D10, D11, D12, D17]
+id: floor_10
+number: 10
+title: Le Jugement
+map_ref: maps/floor_10.json
+handler: final_vote
+max_turns: 5
+balance_status: PROVISIONAL
+actions:
+- id: freedom
+  label: La Liberté
+  action_type: VOTE
+  params: {}
+- id: control
+  label: Le Contrôle
+  action_type: VOTE
+  params: {}
+- id: reveal
+  label: La Révélation
+  action_type: VOTE
+  params: {}
+settings:
+  discussion_turns:
+  - 1
+  - 2
+  - 3
+  primary_vote_turn: 4
+  runoff_turn: 5
+  majority: plurality
+  tie_or_no_votes_default: freedom
+success:
+  condition: final_choice_resolved
+failure:
+  condition: not_applicable
+  integrity_loss: 0
+  target: none
+transition:
+  on_success: finish_game
+  on_failure: finish_game

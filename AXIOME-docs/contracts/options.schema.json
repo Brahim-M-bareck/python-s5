@@ -1,0 +1,5 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+  "required":["contract_version","state_version","destination","options"],
+  "properties":{"contract_version":{"const":"1.1"},"state_version":{"type":"integer","minimum":0},"destination":{"$ref":"definitions.schema.json#/$defs/position"},"options":{"type":"array","items":{"$ref":"definitions.schema.json#/$defs/option"}}}
+}

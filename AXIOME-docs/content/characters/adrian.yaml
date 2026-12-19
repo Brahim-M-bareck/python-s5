@@ -1,0 +1,18 @@
+schema_version: 1
+id: adrian
+name: Adrian Keller
+archetype: manipulateur
+decision_status: PENDING
+decision_refs: [D01, D02, D07, D08, D10, D11]
+traits: [opportuniste, persuasif, calculateur]
+motivation: Utiliser l'information et les accords comme leviers personnels.
+voice: Persuasive et ambiguë.
+principles:
+- information
+- opportunisme
+objective_handler: exit_2_distinct_induced_breaches_undetected
+initial_integrity: 100
+initial_credits: 5
+movement_points: 6
+action_points: 1
+balance_status: PROVISIONAL

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "turn_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "job_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "phase": {
+      "const": "RESOLVING"
+    }
+  },
+  "required": [
+    "turn_number",
+    "job_id",
+    "phase"
+  ]
+}

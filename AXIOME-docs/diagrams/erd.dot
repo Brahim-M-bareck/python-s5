@@ -1,0 +1,7 @@
+digraph erd {
+graph [rankdir=TB,bgcolor="transparent",pad=.1,nodesep=.25,ranksep=.45]; node [shape=record,style=filled,fillcolor="#edf4f8",color="#335c73",fontname="DejaVu Sans",fontsize=10]; edge [color="#64748b",fontname="DejaVu Sans",fontsize=9];
+g [label="{games|PK id\lphase / state_version\lcoordination_version\lsnapshot JSONB\lcontent_version / engine_version\linternal_cursor / public_cursor\l}",fillcolor="#dceaf0"]; s [label="{game_sessions|PK/FK game_id\ltoken_hash / revoked_at\l}"]; j [label="{turn_jobs|PK id / FK game_id\lturn_number / expected_version\lidempotency_key / payload_hash\lplayer_plan / ack\laccepted_at / decision_deadline_at\lstatus / lease_until / fence\lclaim_count / max_claims\lerror_code / completed_at\l}"]; e [label="{events|PK/FK game_id\lPK seq\laudience / payload\l}"]; pe [label="{public_events|PK/FK game_id\lPK seq\lpayload filtré\l}"]; m [label="{memory_summaries|PK/FK game_id\lPK role_id / through_seq\lsummary / format_version\l}"]; sn [label="{snapshots|PK/FK game_id\lPK version\lsnapshot JSONB\l}"]; d [label="{turn_decisions|PK/FK job_id\lPK role_id\lretained_plan / source\l}"];
+attempt [label="{llm_attempts|PK id\lFK job_id\lUNIQUE job_id / role_id\lfence / status / model\lreserved_cost / actual_cost\lusage / provisional_plan\l}"];
+j -> attempt [label="1 : N"];
+g -> s [label="1 : 1"]; g -> j [label="1 : N"]; g -> e [label="1 : N"]; g -> pe [label="1 : N"]; g -> m [label="1 : N"]; g -> sn [label="1 : N"]; j -> d [label="1 : N"]; {rank=same;s;j;e} {rank=same;pe;m;sn}
+}
