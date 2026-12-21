@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_adrian",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Portraits · ADRIAN",
+  "slot": "03_personnages/portraits/adrian",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "e0d54ed437cee1d6bac453c21f5b7ab8091941331b0f94d8095a3478194b7881"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/portraits/adrian",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

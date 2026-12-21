@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_09_salle_de_refroidissement",
+  "html": "code.html",
+  "png": null,
+  "title": "ÉPREUVE : SALLE DE REFROIDISSEMENT | AXIOME",
+  "slot": "01_etages/etage_09_le_sacrifice/challenges/salle_refroidissement",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886942000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "18c0a532d9580654b4c22d4e25c03e3c06e4eba558c9db76c9bda982ff5ab6dc"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "6548ae72307de6020848a92c68cb00b88a81ce95010dc6a521f8cfeb1edff29a"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_09_le_sacrifice/challenges/salle_refroidissement",
+  "last_modified": "2026-12-21T21:02:22+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

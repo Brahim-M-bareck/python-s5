@@ -1,0 +1,50 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/tage_03_le_dilemme",
+  "html": "code.html",
+  "png": null,
+  "title": "Étage 03 – Le Dilemme | AXIOME",
+  "slot": "01_etages/etage_03_le_dilemme/map",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886878000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "4ef1a0f85f79254276f913be1f5055e20e3faf882ed8be60d80405ddfe71296a"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "3b9cbf2d6f6ac9a5ba20cf5c080240a586893c3fc6b1c1ec2feb0d529001e79f"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable.",
+    "Dates identiques ou proches (≤ 2 min) : approbation incertaine. À égalité, titre explicitement AXIOME prioritaire, puis chemin décroissant ; toutes les versions sont conservées."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_03_le_dilemme/map",
+  "last_modified": "2026-12-21T21:01:18+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

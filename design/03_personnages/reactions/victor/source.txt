@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_victor",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Réactions · VICTOR",
+  "slot": "03_personnages/reactions/victor",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "bfa04057f4f88e61e10640b0501bc4338b28d53f5d6e770e1c49aa07ad79e0e5"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/reactions/victor",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

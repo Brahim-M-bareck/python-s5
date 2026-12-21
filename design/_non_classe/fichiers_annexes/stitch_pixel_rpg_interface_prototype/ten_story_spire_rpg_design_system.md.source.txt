@@ -1,0 +1,5 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/ten_story_spire_rpg_design_system.md",
+  "destination": "_non_classe/fichiers_annexes/stitch_pixel_rpg_interface_prototype/ten_story_spire_rpg_design_system.md",
+  "reason": "Documentation de conception transversale, hors écran."
+}

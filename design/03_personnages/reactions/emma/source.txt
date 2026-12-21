@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_emma",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Réactions · EMMA",
+  "slot": "03_personnages/reactions/emma",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "22548a95446e28ca61d8a00a40f817eacccbada54756e7312c8305c7c9b7eaea"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/reactions/emma",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

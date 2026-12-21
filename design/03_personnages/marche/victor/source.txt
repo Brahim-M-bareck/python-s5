@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_sprites",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Marche · VICTOR",
+  "slot": "03_personnages/marche/victor",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886746000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "508618f07ae3512755416ccf7022053179e3bad0f2f0728e1c981668d37dd43e"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/marche/victor",
+  "last_modified": "2026-12-21T20:59:06+00:00",
+  "assets": []
+}

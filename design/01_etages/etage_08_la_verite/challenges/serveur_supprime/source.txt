@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_08_serveur_supprim",
+  "html": "code.html",
+  "png": null,
+  "title": "ÉPREUVE : SERVEUR SUPPRIMÉ | AXIOME",
+  "slot": "01_etages/etage_08_la_verite/challenges/serveur_supprime",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886942000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "3276a7c1958810029168f158f23f73d74eab379ef1dd5d730eee0ffe05bb8c16"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "7d519165bd59fef9a4d47ac371693e3c3065c16de7010d1f04079938f8d46f71"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_08_la_verite/challenges/serveur_supprime",
+  "last_modified": "2026-12-21T21:02:22+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

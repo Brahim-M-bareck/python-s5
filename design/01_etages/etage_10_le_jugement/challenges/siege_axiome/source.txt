@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_10_si_ge_d_axiome",
+  "html": "code.html",
+  "png": null,
+  "title": "ÉPREUVE : SIÈGE D'AXIOME | AXIOME",
+  "slot": "01_etages/etage_10_le_jugement/challenges/siege_axiome",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886942000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "018c553928f8f0a23258434a64cb90c318bd4d679f69b91d2e147b8eb0cdb498"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d5dfdbac9e8e44c2b59509320badfef95f4e219efbbee68c21fa19f8794e81db"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_10_le_jugement/challenges/siege_axiome",
+  "last_modified": "2026-12-21T21:02:22+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

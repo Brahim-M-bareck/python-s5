@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_lena",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Marche · LENA",
+  "slot": "03_personnages/marche/lena",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886746000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "32d49c499adb82f43921a2e7a627731b14c063c3f9149c68f11fe229ea00215d"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/marche/lena",
+  "last_modified": "2026-12-21T20:59:06+00:00",
+  "assets": []
+}

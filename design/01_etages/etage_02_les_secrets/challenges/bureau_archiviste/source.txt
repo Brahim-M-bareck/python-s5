@@ -1,0 +1,55 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_02_bureau_de_l_archiviste",
+  "html": "code.html",
+  "png": null,
+  "title": "ÉPREUVE : BUREAU DE L'ARCHIVISTE | AXIOME",
+  "slot": "01_etages/etage_02_les_secrets/challenges/bureau_archiviste",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886942000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "666e93eec1d40ee66025cd3d29f6bf4158f69ab97ddeb73ac23556a4b861e6ec"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "1e16686979bcac6ee113b6f5928ef224982a8898f4cb8de953db77b5228fe6ab"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_5.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_02_les_secrets/challenges/bureau_archiviste",
+  "last_modified": "2026-12-21T21:02:22+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png",
+    "images/image_5.png"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_planche_personnages",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Planche Personnages",
+  "slot": "03_personnages/planche_personnages",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886746000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "26b73de624f8772730af1ea6cfb6119f23ffd42039952535121104fb74f695bf"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "687f92f894c3331a424d6fa8a6c856cfe00ff057a7e683935c23ea3284bd6af4"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "b059635d6e9dcd287ec828d9b4a9c39df2b01e5ed2323f561f3b1bf6312d1cca"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "721d77647ab6a13f869c2d67c369b345f8ae9eb31bc68a1b6ac285cca84534bc"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/planche_personnages",
+  "last_modified": "2026-12-21T20:59:06+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png"
+  ]
+}

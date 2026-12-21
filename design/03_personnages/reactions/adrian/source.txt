@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_adrian",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Réactions · ADRIAN",
+  "slot": "03_personnages/reactions/adrian",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "77e7a963b5469499ab8ea98382b06a96dea51e9e3905618386b2510d426aac1c"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/reactions/adrian",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

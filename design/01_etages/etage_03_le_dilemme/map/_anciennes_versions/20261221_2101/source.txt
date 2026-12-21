@@ -1,0 +1,50 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/tage_3_le_dilemme_fr",
+  "html": "code.html",
+  "png": null,
+  "title": "Étage 3 — Le Dilemme | La Tour aux Dix Étages",
+  "slot": "01_etages/etage_03_le_dilemme/map",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886878000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "cf3038631826566b9c43ddc2553e5703fe830f403ed9792213a6afbc45cfdec8"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "3b9cbf2d6f6ac9a5ba20cf5c080240a586893c3fc6b1c1ec2feb0d529001e79f"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "69ef861ad0ad3f5b9e8e94c9b2d10a243cf5bf36314ed726216bcfb39cd1dc96"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "0cd04c75c62aa8287e8bb71efd5160f4aa130a8d831c42948d5ddffb0c8f6aa0"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "6ecdf2ffd01f2dd457c539b0fcf6e98f7796e3b1b6b979b7e5b354df253cd086"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable.",
+    "Dates identiques ou proches (≤ 2 min) : approbation incertaine. À égalité, titre explicitement AXIOME prioritaire, puis chemin décroissant ; toutes les versions sont conservées."
+  ],
+  "reason": "",
+  "main": false,
+  "destination": "01_etages/etage_03_le_dilemme/map/_anciennes_versions/20261221_2101",
+  "last_modified": "2026-12-21T21:01:18+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

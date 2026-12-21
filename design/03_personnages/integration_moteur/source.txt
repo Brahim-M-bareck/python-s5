@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_int_gration_moteur",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Intégration Moteur",
+  "slot": "03_personnages/integration_moteur",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "bdf00ab063dd2d7d404b90983949ef912bccef8609dfb30f273fb438f1100c55"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/integration_moteur",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

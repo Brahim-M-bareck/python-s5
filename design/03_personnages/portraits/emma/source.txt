@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_emma",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Portraits · EMMA",
+  "slot": "03_personnages/portraits/emma",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "39024170a388165798c8d5754ca385cef84151cb54d22c36d0019893e68905d9"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/portraits/emma",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

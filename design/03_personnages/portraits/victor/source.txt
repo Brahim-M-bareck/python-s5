@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_victor",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Portraits · VICTOR",
+  "slot": "03_personnages/portraits/victor",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "bdcad5d207fc634b429afeb3944e93011aaee8b4b11f829242884707ff8e53c3"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/portraits/victor",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

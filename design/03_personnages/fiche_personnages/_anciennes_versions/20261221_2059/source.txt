@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_fiche_des_personnages",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Fiche des Personnages",
+  "slot": "03_personnages/fiche_personnages",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886746000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:06+00:00",
+      "sha256": "be1dafc66b7b1a7843bb4fda92605118db22b9d1dd844d4e7830c4c583ca4608"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": false,
+  "destination": "03_personnages/fiche_personnages/_anciennes_versions/20261221_2059",
+  "last_modified": "2026-12-21T20:59:06+00:00",
+  "assets": []
+}

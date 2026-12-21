@@ -1,0 +1,24 @@
+{
+  "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_actions_lena",
+  "html": "code.html",
+  "png": null,
+  "title": "AXIOME — Actions · LENA",
+  "slot": "03_personnages/actions/lena",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886782000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T20:59:42+00:00",
+      "sha256": "e66c25ed1966100cafbf2546f17c76b49882bf66f985b3c4e8170a45da33d311"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "03_personnages/actions/lena",
+  "last_modified": "2026-12-21T20:59:42+00:00",
+  "assets": []
+}

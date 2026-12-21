@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/tage_05_le_labyrinthe",
+  "html": "code.html",
+  "png": null,
+  "title": "Étage 05 – Le Labyrinthe | AXIOME",
+  "slot": "01_etages/etage_05_le_labyrinthe/map",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886878000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "63b896893a05e9f10780cd006ac33845c344bc8e7932501722d373291df3c97b"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "98d2736eb5d49aa449943d64f5a0c1e4f4127f268c4cd5818135881951d5a500"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_05_le_labyrinthe/map",
+  "last_modified": "2026-12-21T21:01:18+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

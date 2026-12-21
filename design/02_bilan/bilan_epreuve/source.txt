@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype (2)/bilan_de_l_preuve",
+  "html": "code.html",
+  "png": null,
+  "title": "BILAN DE L'ÉPREUVE | AXIOME",
+  "slot": "02_bilan/bilan_epreuve",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886942000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "4d987e7a0a86b67b6fb986fcee8a940f102e7517b312614af12c94494629c5f0"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "593902ec864b650012f1dfbf659704820234c39515b6d0883c19041573cdec24"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:02:22+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "02_bilan/bilan_epreuve",
+  "last_modified": "2026-12-21T21:02:22+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

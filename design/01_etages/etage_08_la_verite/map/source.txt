@@ -1,0 +1,49 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/tage_08_la_v_rit",
+  "html": "code.html",
+  "png": null,
+  "title": "Étage 08 – La Vérité | AXIOME",
+  "slot": "01_etages/etage_08_la_verite/map",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886878000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "03cc267e8e3a0da778c20b40293b3e948d64656c232259abbd42ece5111a47b8"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "848d6a30e2966e8fc7e50e3fd0636f1f0cb9749c299f2096a7d32f3a3950887a"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+    }
+  ],
+  "notes": [
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "",
+  "main": true,
+  "destination": "01_etages/etage_08_la_verite/map",
+  "last_modified": "2026-12-21T21:01:18+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}

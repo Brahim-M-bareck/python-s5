@@ -1,0 +1,1989 @@
+{
+  "screens": [
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_fiche_des_personnages",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Fiche des Personnages",
+      "slot": "03_personnages/fiche_personnages",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "be1dafc66b7b1a7843bb4fda92605118db22b9d1dd844d4e7830c4c583ca4608"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": false,
+      "destination": "03_personnages/fiche_personnages/_anciennes_versions/20261221_2059"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_adrian",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Marche · ADRIAN",
+      "slot": "03_personnages/marche/adrian",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "7040fbc6c88160bf34add396f37b7024a81190a190c1d7c0259f6848338e340a"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/marche/adrian"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_emma",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Marche · EMMA",
+      "slot": "03_personnages/marche/emma",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "8b84d5756f9a355d492ced2911bce805ecc19f73385f659d3ea81cfc01a3973f"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/marche/emma"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_lena",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Marche · LENA",
+      "slot": "03_personnages/marche/lena",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "32d49c499adb82f43921a2e7a627731b14c063c3f9149c68f11fe229ea00215d"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/marche/lena"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_marche_sprites",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Marche · VICTOR",
+      "slot": "03_personnages/marche/victor",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "508618f07ae3512755416ccf7022053179e3bad0f2f0728e1c981668d37dd43e"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/marche/victor"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites/axiome_planche_personnages",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Planche Personnages",
+      "slot": "03_personnages/planche_personnages",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886746000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "26b73de624f8772730af1ea6cfb6119f23ffd42039952535121104fb74f695bf"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "687f92f894c3331a424d6fa8a6c856cfe00ff057a7e683935c23ea3284bd6af4"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "b059635d6e9dcd287ec828d9b4a9c39df2b01e5ed2323f561f3b1bf6312d1cca"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T20:59:06+00:00",
+          "sha256": "721d77647ab6a13f869c2d67c369b345f8ae9eb31bc68a1b6ac285cca84534bc"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/planche_personnages"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_actions_adrian",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Actions · ADRIAN",
+      "slot": "03_personnages/actions/adrian",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "0678dd833a7babb5806196560e6d8974a983c14051d4bfe47c64a00a1b78089f"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/actions/adrian"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_actions_emma",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Actions · EMMA",
+      "slot": "03_personnages/actions/emma",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "dbb911ca393998c57efa30811185ae342f8ead66b33eacbb7329e15cd26f6724"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/actions/emma"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_actions_lena",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Actions · LENA",
+      "slot": "03_personnages/actions/lena",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "e66c25ed1966100cafbf2546f17c76b49882bf66f985b3c4e8170a45da33d311"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/actions/lena"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_actions_victor",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Actions · VICTOR",
+      "slot": "03_personnages/actions/victor",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "321fd60a16ec0051c3738780c4fd90696b34f24b79aa2db474f9911f63db2426"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/actions/victor"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_int_gration_moteur",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Intégration Moteur",
+      "slot": "03_personnages/integration_moteur",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "bdf00ab063dd2d7d404b90983949ef912bccef8609dfb30f273fb438f1100c55"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/integration_moteur"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_adrian",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Portraits · ADRIAN",
+      "slot": "03_personnages/portraits/adrian",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "e0d54ed437cee1d6bac453c21f5b7ab8091941331b0f94d8095a3478194b7881"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/portraits/adrian"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_emma",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Portraits · EMMA",
+      "slot": "03_personnages/portraits/emma",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "39024170a388165798c8d5754ca385cef84151cb54d22c36d0019893e68905d9"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/portraits/emma"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_lena",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Portraits · LENA",
+      "slot": "03_personnages/portraits/lena",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "cfe3ff57444bbbcb1ac5a7be2b33b45cebc19359d3d935fa408f575a5781fcf1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/portraits/lena"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_portraits_victor",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Portraits · VICTOR",
+      "slot": "03_personnages/portraits/victor",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "bdcad5d207fc634b429afeb3944e93011aaee8b4b11f829242884707ff8e53c3"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/portraits/victor"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_adrian",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Réactions · ADRIAN",
+      "slot": "03_personnages/reactions/adrian",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "77e7a963b5469499ab8ea98382b06a96dea51e9e3905618386b2510d426aac1c"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/reactions/adrian"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_emma",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Réactions · EMMA",
+      "slot": "03_personnages/reactions/emma",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "22548a95446e28ca61d8a00a40f817eacccbada54756e7312c8305c7c9b7eaea"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/reactions/emma"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_lena",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Réactions · LENA",
+      "slot": "03_personnages/reactions/lena",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "8fb3203460a28e82c22b23f9994641774f7b0df295b735469d18c485d58fa8aa"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/reactions/lena"
+    },
+    {
+      "source": "design/stitch_axiome_hd_2d_character_sprites (2)/axiome_r_actions_victor",
+      "html": "code.html",
+      "png": null,
+      "title": "AXIOME — Réactions · VICTOR",
+      "slot": "03_personnages/reactions/victor",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886782000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T20:59:42+00:00",
+          "sha256": "bfa04057f4f88e61e10640b0501bc4338b28d53f5d6e770e1c49aa07ad79e0e5"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/reactions/victor"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/classic_rpg_dialogue_interface",
+      "html": "code.html",
+      "png": null,
+      "title": "Classic RPG Dialogue Interface | Ten-Story Spire",
+      "slot": "_non_classe/classic_rpg_dialogue_interface",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "192ef5da3d60036815414e524996c6106f23ee3509583530bdb93df04ca5507e"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "74acf1b6b516528dcecf557ce6f7ef5200a32acbf22fcda9b4932190eb5b2a49"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "e68d6d42722d74c9423eb16cf614f8d9f7760b7418c5c732650423064ef3a33f"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "de580a7d04d031da22def4dbb4068918eba0feee3b55e74b3921b921a5602bf3"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "a6cf8ed54e89558d9b6214c19053d17a3cf8127e67743866f5d1fb3038a931bc"
+        }
+      ],
+      "notes": [
+        "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+      "main": true,
+      "destination": "_non_classe/classic_rpg_dialogue_interface"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/main_game_screen_floor_03",
+      "html": "code.html",
+      "png": null,
+      "title": "Main Game Screen — Floor 03 | Ten-Story Spire",
+      "slot": "_non_classe/main_game_screen_floor_03",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "348011d6b87153afcf35ed868aad36c7ceb3e5d3f9a80b5aa727fea65a6ec9de"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "74acf1b6b516528dcecf557ce6f7ef5200a32acbf22fcda9b4932190eb5b2a49"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "a4746fd3bdefcacdf9c8b60db9799b2be979a8e9bcdcb16746f42d365a4d3e7f"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "e68d6d42722d74c9423eb16cf614f8d9f7760b7418c5c732650423064ef3a33f"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "de580a7d04d031da22def4dbb4068918eba0feee3b55e74b3921b921a5602bf3"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "a6cf8ed54e89558d9b6214c19053d17a3cf8127e67743866f5d1fb3038a931bc"
+        }
+      ],
+      "notes": [
+        "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+      "main": true,
+      "destination": "_non_classe/main_game_screen_floor_03"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_01_le_r_veil",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 01 – Le Réveil | AXIOME",
+      "slot": "01_etages/etage_01_le_reveil/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "dd2f97b4453e679c91cbd29e063f5d193549b4ebe12090a190847a0555e5944e"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "6f8aad63bc55bff5e4926c24135a6a10cf7804aba6da9d4644d03cb6367c8009"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_01_le_reveil/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_02_les_secrets",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 02 – Les Secrets | AXIOME",
+      "slot": "01_etages/etage_02_les_secrets/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "efd63633e9bf161e827726c10ddc791e72cd6f839531ab66827d534f34d9a8a1"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "1e8f16b742d7b7a0a35cb560fe4d17a21436827a81ab1f7b6d62b6f75b0360b7"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_02_les_secrets/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_03_le_dilemme",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 03 – Le Dilemme | AXIOME",
+      "slot": "01_etages/etage_03_le_dilemme/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "4ef1a0f85f79254276f913be1f5055e20e3faf882ed8be60d80405ddfe71296a"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "3b9cbf2d6f6ac9a5ba20cf5c080240a586893c3fc6b1c1ec2feb0d529001e79f"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable.",
+        "Dates identiques ou proches (≤ 2 min) : approbation incertaine. À égalité, titre explicitement AXIOME prioritaire, puis chemin décroissant ; toutes les versions sont conservées."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_03_le_dilemme/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_04_le_march",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 04 – Le Marché | AXIOME",
+      "slot": "01_etages/etage_04_le_marche/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "a5585f5341b9343dc56cb65110b8ad7c2427f5465be79e81db3904a885f57f6e"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d3934c92064ffe0bded20e30f3c0bbe9a3ab0b88e44bcf29c496f95a79c3d2db"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_04_le_marche/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_05_le_labyrinthe",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 05 – Le Labyrinthe | AXIOME",
+      "slot": "01_etages/etage_05_le_labyrinthe/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "63b896893a05e9f10780cd006ac33845c344bc8e7932501722d373291df3c97b"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "98d2736eb5d49aa449943d64f5a0c1e4f4127f268c4cd5818135881951d5a500"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_05_le_labyrinthe/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_06_la_p_nurie",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 06 – La Pénurie | AXIOME",
+      "slot": "01_etages/etage_06_la_penurie/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "e4a5b18633c9c9cf1cdc818c584647c3aa38fe333442badee0833da4192cf7f9"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "0a9e887fcc0d3901dfc37089d685fa63165a2d5400de6ebb8af834ddfc765597"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_06_la_penurie/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_07_le_tribunal",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 07 – Le Tribunal | AXIOME",
+      "slot": "01_etages/etage_07_le_tribunal/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "52c15c10ea85d3195c48cd58dcb1bef4c46e06b4aba95efe3aaac3630c399f04"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ba51e0826f5f9cff8b3caba3f051349d6386187b8ee8c1fdf87520583a304479"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_07_le_tribunal/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_08_la_v_rit",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 08 – La Vérité | AXIOME",
+      "slot": "01_etages/etage_08_la_verite/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "03cc267e8e3a0da778c20b40293b3e948d64656c232259abbd42ece5111a47b8"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "848d6a30e2966e8fc7e50e3fd0636f1f0cb9749c299f2096a7d32f3a3950887a"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_08_la_verite/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/tage_3_le_dilemme_fr",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 3 — Le Dilemme | La Tour aux Dix Étages",
+      "slot": "01_etages/etage_03_le_dilemme/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886878000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "cf3038631826566b9c43ddc2553e5703fe830f403ed9792213a6afbc45cfdec8"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "3b9cbf2d6f6ac9a5ba20cf5c080240a586893c3fc6b1c1ec2feb0d529001e79f"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "69ef861ad0ad3f5b9e8e94c9b2d10a243cf5bf36314ed726216bcfb39cd1dc96"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "0cd04c75c62aa8287e8bb71efd5160f4aa130a8d831c42948d5ddffb0c8f6aa0"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:01:18+00:00",
+          "sha256": "6ecdf2ffd01f2dd457c539b0fcf6e98f7796e3b1b6b979b7e5b354df253cd086"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable.",
+        "Dates identiques ou proches (≤ 2 min) : approbation incertaine. À égalité, titre explicitement AXIOME prioritaire, puis chemin décroissant ; toutes les versions sont conservées."
+      ],
+      "reason": "",
+      "main": false,
+      "destination": "01_etages/etage_03_le_dilemme/map/_anciennes_versions/20261221_2101"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/axiome_fiche_des_personnages_hd_2d",
+      "html": "code.html",
+      "png": null,
+      "title": "Fiche des Personnages (HD-2D) | AXIOME",
+      "slot": "03_personnages/fiche_personnages",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "bee4d0c1949d37776d0aa6b92dc2f6dcc30cd342814b4568984f98842c445ebb"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable.",
+        "Dates identiques ou proches (≤ 2 min) : approbation incertaine. À égalité, titre explicitement AXIOME prioritaire, puis chemin décroissant ; toutes les versions sont conservées."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "03_personnages/fiche_personnages"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/bilan_de_l_preuve",
+      "html": "code.html",
+      "png": null,
+      "title": "BILAN DE L'ÉPREUVE | AXIOME",
+      "slot": "02_bilan/bilan_epreuve",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "4d987e7a0a86b67b6fb986fcee8a940f102e7517b312614af12c94494629c5f0"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "593902ec864b650012f1dfbf659704820234c39515b6d0883c19041573cdec24"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "02_bilan/bilan_epreuve"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_01_coffres_personnels",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : COFFRES PERSONNELS | AXIOME",
+      "slot": "01_etages/etage_01_le_reveil/challenges/coffres_personnels",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "c3ad227bb261e938cf40716893dc6d084f4bd96a224359eae0218697b3332a45"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "661a2814415cd0f005fc1926edc3426722d3de439acebbdd773771aae7a21952"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_01_le_reveil/challenges/coffres_personnels"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_01_porte_double_verrou",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : PORTE À DOUBLE VERROU | AXIOME",
+      "slot": "01_etages/etage_01_le_reveil/challenges/porte_double_verrou",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "0ee4f717791826384cdc8a2e1b79822be5c8ca2b4c5785a30a453c96df7422f8"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "2f9f67613902e8d8200263eccceff4b93d251036e59b5322fee4dee9c5b29388"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_01_le_reveil/challenges/porte_double_verrou"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_02_broyeuse",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : BROYEUSE | AXIOME",
+      "slot": "01_etages/etage_02_les_secrets/challenges/broyeuse",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "83c694a2b13424efc7d048f66c1ffb4d50efd1c219df9abb3ed63784cf981a5e"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "e91c743d81dc402a31385b488fae1ea95d93c4e45b3e1f7cc8e5766ccbcc04d0"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_02_les_secrets/challenges/broyeuse"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_02_bureau_de_l_archiviste",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : BUREAU DE L'ARCHIVISTE | AXIOME",
+      "slot": "01_etages/etage_02_les_secrets/challenges/bureau_archiviste",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "666e93eec1d40ee66025cd3d29f6bf4158f69ab97ddeb73ac23556a4b861e6ec"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "1e16686979bcac6ee113b6f5928ef224982a8898f4cb8de953db77b5228fe6ab"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_02_les_secrets/challenges/bureau_archiviste"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_03_pupitre_du_veto",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : PUPITRE DU VETO | AXIOME",
+      "slot": "01_etages/etage_03_le_dilemme/challenges/pupitre_veto",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "34e52bb1ddb67c4b0d2539cc656d83051083d40469c3f9b0e0426efc7908b289"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "f539d310a4bdaae6e868d73ff6fad05386be0d75302af483cc1539bf22c9daf7"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_03_le_dilemme/challenges/pupitre_veto"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_03_tableau_des_cons_quences",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : TABLEAU DES CONSÉQUENCES | AXIOME",
+      "slot": "01_etages/etage_03_le_dilemme/challenges/tableau_consequences",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "38ff1af0d05ef233831491e7abb4d2e2cde59690c9fdc3b319cb7118c1c64277"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d6d5f45e5c01775193a3fdab3d15a25b65d3dd30f6dcbe4aaf5ea2633d8aa270"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_03_le_dilemme/challenges/tableau_consequences"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_04_banque_des_dettes",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : BANQUE DES DETTES | AXIOME",
+      "slot": "01_etages/etage_04_le_marche/challenges/banque_dettes",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "8ba3ffc6e5b970942126ee3bfe19b8bc38c4457347ef5e8109d087219f3f356b"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d5d6ee89c560f3ef6f3ad6886a5e4113bffff140b5b219d74b5ab16ea090189e"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_04_le_marche/challenges/banque_dettes"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_04_march_noir",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : MARCHÉ NOIR | AXIOME",
+      "slot": "01_etages/etage_04_le_marche/challenges/marche_noir",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "555b0393526d4c139c6fbbd106796a2b6fa158de202861b1d17ec2bf7b7ab1bb"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "58bbca0dc606a7caa485a7f8dadcbd9ac246d3df5a4e0fe56da89d654843be2e"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_04_le_marche/challenges/marche_noir"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_05_brouilleur",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : BROUILLEUR | AXIOME",
+      "slot": "01_etages/etage_05_le_labyrinthe/challenges/brouilleur",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "35399d0334fa1ec0735266363613a98f55199fcabf5f6fa946c9d1f80e7c2fb7"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "2c5c648970ab0dbcdcadcde69079a112c7cead07df155ccee9bd74378b27a074"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_05_le_labyrinthe/challenges/brouilleur"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_05_salle_des_miroirs",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : SALLE DES MIROIRS | AXIOME",
+      "slot": "01_etages/etage_05_le_labyrinthe/challenges/salle_miroirs",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "7e61aefdd43a0deac684428bc409596f3fda685a1bc94687151e97d04bdd46fa"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "52fdedca42bf6e6a0f3d939f250b61ce4844711d4058a72ee05f0bcf6ad8c876"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_05_le_labyrinthe/challenges/salle_miroirs"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_06_r_serve_cach_e",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : RÉSERVE CACHÉE | AXIOME",
+      "slot": "01_etages/etage_06_la_penurie/challenges/reserve_cachee",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "76e467aa8533758053394f609f3b68ac0a0505b91ab0edc83e7cf40a01077f95"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "14a34d1a990cfe9a25cf6e536975e1632661b7752800c50ee6e0e7cacc6ed4ed"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_06_la_penurie/challenges/reserve_cachee"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_06_tableau_des_donateurs",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : TABLEAU DES DONATEURS | AXIOME",
+      "slot": "01_etages/etage_06_la_penurie/challenges/tableau_donateurs",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "9fd3af8b603513739511a9331a6e7af7bcda11978723a6a024aa0d9e62626c0e"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "9a04e5e8c4df8785032232006635641b66a7b813929e7b71f1085c60b7a5c0db"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_06_la_penurie/challenges/tableau_donateurs"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_07_banc_du_t_moin",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : BANC DU TÉMOIN | AXIOME",
+      "slot": "01_etages/etage_07_le_tribunal/challenges/banc_temoin",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "6c0490a49e9eabda8e714900b3b8d3360f7a39b4dadff7ae2890cefca4d96888"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "7af5702f899a22d7088ff47966c9b3256452c7b02bf8024d6232b556a7d64f84"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_07_le_tribunal/challenges/banc_temoin"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_07_salle_des_d_lib_rations",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : SALLE DES DÉLIBÉRATIONS | AXIOME",
+      "slot": "01_etages/etage_07_le_tribunal/challenges/salle_deliberations",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "8d6cd9c091328f52e656cc9e78538ebf8ad3ced09c2c986ba12aa1ecc01c8c95"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "2169633da1347e4408e6a977c734b44abab84e152886d474dce9491b4071a861"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_07_le_tribunal/challenges/salle_deliberations"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_08_registre_des_cam_ras",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : REGISTRE DES CAMÉRAS | AXIOME",
+      "slot": "01_etages/etage_08_la_verite/challenges/registre_cameras",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "879921fa9d5fc251dc6288002671d40b008aba4bc1480785be8c05ede3f3afa4"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b7d1eccd6256bf5bb43f157d3dd1cdb91885eda13c32316adc5d31191fdf405c"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_08_la_verite/challenges/registre_cameras"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_08_serveur_supprim",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : SERVEUR SUPPRIMÉ | AXIOME",
+      "slot": "01_etages/etage_08_la_verite/challenges/serveur_supprime",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "3276a7c1958810029168f158f23f73d74eab379ef1dd5d730eee0ffe05bb8c16"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "7d519165bd59fef9a4d47ac371693e3c3065c16de7010d1f04079938f8d46f71"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_08_la_verite/challenges/serveur_supprime"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_09_le_sacrifice",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 09 – Le Sacrifice | AXIOME",
+      "slot": "01_etages/etage_09_le_sacrifice/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "fab4951bd07b770bd3969f286ac05165b592d65e9fa434bf338c92dd629b0563"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "cc18108344ea1be3515faa541bb098a65acebb7920df01dcff9e3ee11bebc001"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_09_le_sacrifice/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_09_salle_de_refroidissement",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : SALLE DE REFROIDISSEMENT | AXIOME",
+      "slot": "01_etages/etage_09_le_sacrifice/challenges/salle_refroidissement",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "18c0a532d9580654b4c22d4e25c03e3c06e4eba558c9db76c9bda982ff5ab6dc"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "6548ae72307de6020848a92c68cb00b88a81ce95010dc6a521f8cfeb1edff29a"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_09_le_sacrifice/challenges/salle_refroidissement"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_09_tableau_des_testaments",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : TABLEAU DES TESTAMENTS | AXIOME",
+      "slot": "01_etages/etage_09_le_sacrifice/challenges/tableau_testaments",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "7051fc79bfc20c0d623884da0a006319695b55e2a295439f4c2642141b9bbe82"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "962dafca56c9f31ba4b77eae1d9542401f9b60d18d867e3a851928328c543d28"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_09_le_sacrifice/challenges/tableau_testaments"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_10_le_jugement",
+      "html": "code.html",
+      "png": null,
+      "title": "Étage 10 – Le Jugement | AXIOME",
+      "slot": "01_etages/etage_10_le_jugement/map",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "9a54b0ad97ffb2f4eb056d0abf4222f1499aeada2d50581a638eda6e7714ce87"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "09793cb8a9d4f3a443d79ba7043014b23284cff586ccd9d4636d5e77593831d1"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_10_le_jugement/map"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_10_miroir_de_la_m_moire",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : MIROIR DE LA MÉMOIRE | AXIOME",
+      "slot": "01_etages/etage_10_le_jugement/challenges/miroir_memoire",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "a5d9cf817f27f058238594562d6e7a1fd034d94f7cfc8ab53c461f083a63e429"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "f85a4a5b62adbb91c3bc701e743cf02f4566845b2f044327884d37e5c1d3fd72"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "261d3b482c5da69b58f41a3f09f6100f876de303497707d64e7bca4b87351cd6"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_5.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_10_le_jugement/challenges/miroir_memoire"
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype (2)/tage_10_si_ge_d_axiome",
+      "html": "code.html",
+      "png": null,
+      "title": "ÉPREUVE : SIÈGE D'AXIOME | AXIOME",
+      "slot": "01_etages/etage_10_le_jugement/challenges/siege_axiome",
+      "status": "A_VERIFIER",
+      "mtime_ns": 1797886942000000000,
+      "files": [
+        {
+          "path": "code.html",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "018c553928f8f0a23258434a64cb90c318bd4d679f69b91d2e147b8eb0cdb498"
+        },
+        {
+          "path": "images/image_1.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d5dfdbac9e8e44c2b59509320badfef95f4e219efbbee68c21fa19f8794e81db"
+        },
+        {
+          "path": "images/image_2.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "ad014bcd2937e33be29769a37346a1b9947c742c7765f4475b414ae6357679a1"
+        },
+        {
+          "path": "images/image_3.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "b169b75ddc65da1523e33c967469652a902546b6f9d5d7abcb694ad08b40675e"
+        },
+        {
+          "path": "images/image_4.png",
+          "mtime": "2026-12-21T21:02:22+00:00",
+          "sha256": "d4ce7f683f5550f3b056c62511848828e1bd1acb4583d5191972f07f5c7adb91"
+        }
+      ],
+      "notes": [
+        "Aperçu PNG absent ; statut visuel indéterminable."
+      ],
+      "reason": "",
+      "main": true,
+      "destination": "01_etages/etage_10_le_jugement/challenges/siege_axiome"
+    }
+  ],
+  "extras": [
+    {
+      "source": "design/axion.zip",
+      "destination": "_non_classe/fichiers_annexes/axion.zip",
+      "reason": "Archive source conservée sans réextraction."
+    },
+    {
+      "source": "design/axion_2.zip",
+      "destination": "_non_classe/fichiers_annexes/axion_2.zip",
+      "reason": "Archive source conservée sans réextraction."
+    },
+    {
+      "source": "design/personne.zip",
+      "destination": "_non_classe/fichiers_annexes/personne.zip",
+      "reason": "Archive source conservée sans réextraction."
+    },
+    {
+      "source": "design/personne_2.zip",
+      "destination": "_non_classe/fichiers_annexes/personne_2.zip",
+      "reason": "Archive source conservée sans réextraction."
+    },
+    {
+      "source": "design/stitch_pixel_rpg_interface_prototype/ten_story_spire_rpg_design_system.md",
+      "destination": "_non_classe/fichiers_annexes/stitch_pixel_rpg_interface_prototype/ten_story_spire_rpg_design_system.md",
+      "reason": "Documentation de conception transversale, hors écran."
+    }
+  ]
+}

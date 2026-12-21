@@ -1,0 +1,5 @@
+{
+  "source": "design/personne_2.zip",
+  "destination": "_non_classe/fichiers_annexes/personne_2.zip",
+  "reason": "Archive source conservée sans réextraction."
+}

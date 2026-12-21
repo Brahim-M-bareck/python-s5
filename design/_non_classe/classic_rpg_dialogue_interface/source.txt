@@ -1,0 +1,50 @@
+{
+  "source": "design/stitch_pixel_rpg_interface_prototype/classic_rpg_dialogue_interface",
+  "html": "code.html",
+  "png": null,
+  "title": "Classic RPG Dialogue Interface | Ten-Story Spire",
+  "slot": "_non_classe/classic_rpg_dialogue_interface",
+  "status": "A_VERIFIER",
+  "mtime_ns": 1797886878000000000,
+  "files": [
+    {
+      "path": "code.html",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "192ef5da3d60036815414e524996c6106f23ee3509583530bdb93df04ca5507e"
+    },
+    {
+      "path": "images/image_1.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "74acf1b6b516528dcecf557ce6f7ef5200a32acbf22fcda9b4932190eb5b2a49"
+    },
+    {
+      "path": "images/image_2.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "e68d6d42722d74c9423eb16cf614f8d9f7760b7418c5c732650423064ef3a33f"
+    },
+    {
+      "path": "images/image_3.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "de580a7d04d031da22def4dbb4068918eba0feee3b55e74b3921b921a5602bf3"
+    },
+    {
+      "path": "images/image_4.png",
+      "mtime": "2026-12-21T21:01:18+00:00",
+      "sha256": "a6cf8ed54e89558d9b6214c19053d17a3cf8127e67743866f5d1fb3038a931bc"
+    }
+  ],
+  "notes": [
+    "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+    "Aperçu PNG absent ; statut visuel indéterminable."
+  ],
+  "reason": "Prototype anglais : Astrolabe Lock, personnages Rowan/Vesper/Cairn/Lira ; aucun défi AXIOME correspondant.",
+  "main": true,
+  "destination": "_non_classe/classic_rpg_dialogue_interface",
+  "last_modified": "2026-12-21T21:01:18+00:00",
+  "assets": [
+    "images/image_1.png",
+    "images/image_2.png",
+    "images/image_3.png",
+    "images/image_4.png"
+  ]
+}
