@@ -3,7 +3,7 @@
 import * as Phaser from 'phaser'
 import type { Point } from '../shared/floor-plan'
 import { DARK_LEVEL, DEPTH, LIGHT_LEVEL, RoomScene, WHO, calm, startRoom } from '../shared/room-scene'
-import { setClock, sounds } from '../shared/sound'
+import { enterRoom, setMood, sounds } from '../shared/sound'
 import { Cinema } from './cinema'
 import { CHAIRS, CHAIR_OF, DESK_FRAME, DESK_SPOTS, DOOR, HOME_SPOTS, PLAN, QUEUE, SPOTS, TRAY_STEP } from './map'
 import { personOf, type CharacterId, type FloorTwoView, type GameEvent, type GameOption } from './types'
@@ -64,9 +64,8 @@ export class FloorTwoScene extends RoomScene {
     this.present = view.characters.filter((c) => !c.eliminated).map((c) => c.id)
     for (const who of WHO) {
       const here = this.present.includes(who)
-      const name = who.charAt(0).toUpperCase() + who.slice(1)
       // Pendant les tours du bureau, chacun reste devant : les cartes ne le cachent pas.
-      this.put(who, (view.phase === 'desk' ? DESK_SPOTS : HOME_SPOTS)[who], who === view.player ? `${name} (vous)` : name)
+      this.put(who, (view.phase === 'desk' ? DESK_SPOTS : HOME_SPOTS)[who])
       this.actors[who].sprite.setVisible(here)
     }
     this.papers.forEach((paper) => paper.destroy())
@@ -78,7 +77,7 @@ export class FloorTwoScene extends RoomScene {
     this.overlay.setAlpha(LIGHT_LEVEL)
     this.lightBracelets([])
     this.showDoor(0)
-    setClock(false)
+    enterRoom(2, false)
     this.followPlayer()
   }
 
@@ -106,8 +105,7 @@ export class FloorTwoScene extends RoomScene {
     this.look({ x: SPOTS.machine.x, y: SPOTS.machine.y + 120 }) // sans effet devant la photographie
     const angry = event.data.mood === 'forgery' || event.data.mood === 'timeout'
     this.glowEmber(angry)
-    if (angry) sounds.reject()
-    else sounds.lever()
+    sounds.archivist(angry)
   }
 
   async perform(event: GameEvent): Promise<void> {
@@ -133,7 +131,7 @@ export class FloorTwoScene extends RoomScene {
         if (!who) return
         this.look(who)
         this.pose(who, 'think')
-        sounds.paper()
+        sounds.fileRead()
         await this.wait(900)
         this.rest(who)
         return
@@ -141,6 +139,7 @@ export class FloorTwoScene extends RoomScene {
         if (!who) return
         this.look(who)
         this.emote(who, 'take', undefined, 700)
+        sounds.paper()
         await this.wait(600)
         return
       case 'file_returned':
@@ -183,6 +182,7 @@ export class FloorTwoScene extends RoomScene {
       case 'claim_disproved':
         if (!who) return
         this.look(who)
+        sounds.fear()
         this.emote(who, 'fear')
         await this.wait(500)
         return
@@ -190,6 +190,7 @@ export class FloorTwoScene extends RoomScene {
         await this.archive(who, document, data.is_true === true)
         return
       case 'floor_solved':
+        sounds.saved()
         await this.lookAtExit()
         await this.moveDoor(1)
         await this.wait(500)
@@ -198,6 +199,7 @@ export class FloorTwoScene extends RoomScene {
         await this.dropShadow()
         return
       case 'vote_opened':
+        setMood('tense')
         this.setFrame(null)
         this.look({ x: 688, y: 640 })
         await this.gather()
@@ -207,7 +209,7 @@ export class FloorTwoScene extends RoomScene {
       case 'votes_counted':
         this.look({ x: 688, y: 640 })
         this.showVotes(data.votes)
-        sounds.loss()
+        sounds.vote()
         await this.wait(2200)
         return
       case 'eliminated':
@@ -217,8 +219,12 @@ export class FloorTwoScene extends RoomScene {
       case 'word_broken':
         if (!who) return
         this.look(who)
+        sounds.fear()
         this.emote(who, 'fear')
         await this.wait(500)
+        return
+      case 'memory':
+        sounds.memory()
         return
       case 'floor_finished':
         await this.leave()
@@ -238,6 +244,7 @@ export class FloorTwoScene extends RoomScene {
   private async showEmptyChair(missing: CharacterId | null): Promise<void> {
     const { x, y } = missing ? CHAIR_OF[missing] : CHAIRS[2]
     this.look({ x: 688, y: 680 })
+    sounds.emptyChair()
     const halo = this.add.image(x + 36, y + 46, 'light').setDisplaySize(230, 230).setTint(0x9fe2f0)
       .setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.glow).setAlpha(0)
     await this.tween({ targets: halo, alpha: 0.6, duration: 700 })
@@ -284,7 +291,7 @@ export class FloorTwoScene extends RoomScene {
 
   /** Fait voler une feuille en arc de cercle. */
   private async fly(paper: Phaser.GameObjects.Image, to: Point, duration = 520): Promise<void> {
-    sounds.paper()
+    sounds.paperFlies()
     const from = { x: paper.x, y: paper.y }
     await this.tween({
       targets: paper, x: to.x, duration, ease: 'Sine.inOut', angle: { from: -14, to: 0 },
@@ -355,7 +362,7 @@ export class FloorTwoScene extends RoomScene {
     await this.walk(who, DESK_SPOTS[who])
     this.pose(who, 'take', SPOTS.tray.x)
     await this.wait(300)
-    sounds.reject()
+    sounds.tooLate()
     this.pose(who, 'think')
     await this.wait(400)
     this.pose(who, 'idle')
@@ -367,7 +374,7 @@ export class FloorTwoScene extends RoomScene {
       this.look(DESK_SPOTS[signer])
       await this.walk(signer, DESK_SPOTS[signer])
       this.pose(signer, 'interact', SPOTS.tray.x)
-      sounds.paper()
+      sounds.sign()
       await this.wait(500)
     }
     this.look({ x: SPOTS.machine.x, y: 380 })
@@ -376,12 +383,12 @@ export class FloorTwoScene extends RoomScene {
     const paper = isTrue ? this.pickUp(document) : this.papers.get(document)
     this.papers.delete(document)
     if (isTrue) {
-      sounds.insert()
+      sounds.stamp()
       if (paper) await this.fly(paper, SPOTS.drawers, 700)
       this.burst(SPOTS.drawers, 0xffd27a)
-      sounds.gain()
+      sounds.drawer()
     } else {
-      sounds.slam()
+      sounds.forgery()
       this.shake(380, 0.009)
       if (paper) {
         this.burst(paper, 0xff3a1c)
@@ -405,10 +412,9 @@ export class FloorTwoScene extends RoomScene {
     await this.wait(400)
     const paper = this.sheet({ x, y: y - 260 })
     await this.tween({ targets: paper, y: y - 124, duration: 800, ease: 'Quad.in' })
-    sounds.paper()
+    sounds.crate()
     await this.tween({ targets: paper, y: y - 106, scaleY: 0.1, alpha: 0.4, duration: 260 }) // dans la fente
     paper.destroy()
-    sounds.locker()
     this.burst({ x, y: y - 108 }, 0xe0b878)
     await this.wait(1600) // le temps de lire le 7
     this.tweens.add({ targets: crate, alpha: 0, delay: 2500, duration: 700, onComplete: () => crate.destroy() })
@@ -431,7 +437,7 @@ export class FloorTwoScene extends RoomScene {
     this.look({ x: 688, y: Math.max(620, SPOTS.entrance.y + 40 - seen / 2 + this.aim) })
     await this.wait(700)
     for (const [index, lamp] of this.lamps.entries()) {
-      sounds.lever()
+      sounds.lamp()
       this.tweens.add({ targets: lamp, alpha: 0.26, duration: 260 })
       this.tweens.add({
         targets: this.overlay, duration: 260,
@@ -466,7 +472,7 @@ export class FloorTwoScene extends RoomScene {
     await this.gather()
     this.setFrame(DESK_FRAME)
     this.followPlayer() // la vue se pose sur le bureau
-    sounds.lever()
+    sounds.archivistWakes()
     this.glowEmber(false)
     await this.wait(700)
   }
@@ -481,6 +487,7 @@ export class FloorTwoScene extends RoomScene {
 
   private async closeScreen(): Promise<void> {
     if (!this.screen) return
+    sounds.photoEnds()
     await this.tween({ targets: this.screen.veil, alpha: 0, duration: 600 })
     this.screen.close()
     this.screen = null
@@ -494,7 +501,7 @@ export class FloorTwoScene extends RoomScene {
     const screen = this.openScreen()
     await this.tween({ targets: screen.veil, alpha: 0.93, duration: 600 })
     const photo = screen.show(this.add.image(0, 0, 'photo'))
-    sounds.reveal()
+    sounds.photo()
     if (!calm()) {
       screen.offset.y = 50
       photo.setAngle(-3)
@@ -512,8 +519,8 @@ export class FloorTwoScene extends RoomScene {
     const glass = screen.show(this.add.sprite(0, 0, 'glass_door', 0))
     await this.tween({ targets: glass, alpha: 1, duration: 420 })
     await this.wait(700) // on reconnaît d'abord la silhouette
-    sounds.knock()
     for (let i = 0; i < 3; i++) {
+      sounds.knock()
       glass.setFrame(1)
       this.ripple(screen)
       this.shake(90, 0.005)

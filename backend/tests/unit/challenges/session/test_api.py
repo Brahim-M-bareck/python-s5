@@ -141,3 +141,14 @@ def test_campaign_reaches_floor_two_and_survives_a_restart(tmp_path: Path) -> No
         assert after.get(url, headers=headers).json()["state"] == state
         climbed += 1
     assert climbed
+
+
+def test_every_sentence_arrives_in_three_languages(client: TestClient) -> None:
+    """La page change de langue sans rien redemander au serveur."""
+    _, _, body = create(client, "adrian")
+    label = body["state"]["options"][0]["label"]
+    assert label["fr"].startswith("Montrer mon poignet à ")
+    assert label["en"].startswith("Show my wrist to ")
+    assert label["ar"].startswith("إظهار معصمي لـ")
+    profiles = client.get("/api/v1/characters").json()["characters"]
+    assert profiles[1]["role"] == {"fr": "L’Analyste", "en": "The Analyst", "ar": "المحلِّلة"}

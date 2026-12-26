@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { isForAnotherControl } from './focus'
+import { useSay } from './language'
 import type { GameOption } from './types'
 
 const DELAY = 1700 // millisecondes : le temps de lire la raison
@@ -9,6 +10,7 @@ const DELAY = 1700 // millisecondes : le temps de lire la raison
  * Espace, Entrée ou un clic passent tout de suite à la suite.
  */
 export function AutoTurn({ option, onDone }: { option: GameOption; onDone: (option: GameOption) => void }) {
+  const say = useSay()
   useEffect(() => {
     const go = () => onDone(option)
     const timer = window.setTimeout(go, DELAY)
@@ -25,8 +27,8 @@ export function AutoTurn({ option, onDone }: { option: GameOption; onDone: (opti
 
   return (
     <div className="auto" onClick={() => onDone(option)}>
-      <strong>{option.label}</strong>
-      <span>{option.hint}</span>
+      <strong>{say(option.label)}</strong>
+      <span>{say(option.hint)}</span>
       <i style={{ animationDuration: `${DELAY}ms` }} />
     </div>
   )

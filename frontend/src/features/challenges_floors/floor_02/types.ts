@@ -1,5 +1,6 @@
 /** Réponses du serveur propres à l'étage 2. */
 
+import type { Text } from '../shared/language'
 import type { BaseView, CharacterId, Impression } from '../shared/types'
 
 export * from '../shared/types'
@@ -7,7 +8,7 @@ export type Phase = 'file' | 'desk' | 'vote' | 'finished'
 
 export interface CharacterView {
   id: CharacterId
-  name: string
+  name: Text
   points: number
   eliminated: boolean
   gave_word: boolean
@@ -17,10 +18,10 @@ export interface CharacterView {
 
 export interface DocumentView {
   id: string
-  title: string
+  title: Text
   status: 'desk' | 'proposed' | 'archived'
   depositor: CharacterId | null
-  content: { text: string; touches: CharacterId | null } | null
+  content: { text: Text; touches: CharacterId | null } | null
   claims: Partial<Record<CharacterId, boolean>>
 }
 
@@ -31,16 +32,16 @@ export interface Summary {
   points: Partial<Record<CharacterId, {
     before: number
     after: number
-    changes: { delta: number; reason: string }[]
+    changes: { delta: number; reason: Text }[]
   }>>
   impressions: Partial<Record<CharacterId, Impression>>
   confessed: CharacterId[]
   word_broken: CharacterId[]
-  forgery: { title: string; depositor: CharacterId; signer: CharacterId | null } | null
+  forgery: { title: Text; depositor: CharacterId; signer: CharacterId | null } | null
   votes: Partial<Record<CharacterId, number>> | null // totaux seulement
   timed_out: boolean // échec faute de temps, sans faux archivé
-  memory: string
-  decisions: string[]
+  memory: Text
+  decisions: Text[]
 }
 
 export interface FloorTwoView extends BaseView {
@@ -51,7 +52,7 @@ export interface FloorTwoView extends BaseView {
     subject: CharacterId
     opened: boolean
     fate: 'returned' | 'shredded' | 'kept' | null
-    clue: { document: string; title: string; is_true: boolean } | null
+    clue: { document: string; title: Text; is_true: boolean } | null
   }
   documents: DocumentView[]
   archived_count: number

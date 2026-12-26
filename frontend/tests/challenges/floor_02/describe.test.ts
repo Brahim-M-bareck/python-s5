@@ -1,6 +1,10 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, note } from '../../../src/features/challenges_floors/floor_02/describe'
+import * as told from '../../../src/features/challenges_floors/floor_02/describe'
 import type { GameEvent } from '../../../src/features/challenges_floors/floor_02/types'
+
+/** Version française, relue par ces tests. Les traductions ont les leurs, dans `shared`. */
+const describe = (...args: Parameters<typeof told.describe>) => told.describe(...args)?.fr ?? null
+const note = (...args: Parameters<typeof told.note>) => told.note(...args)?.fr ?? null
 
 const event = (over: Partial<GameEvent>): GameEvent =>
   ({ type: 'action_lost', actor: 'emma', target: null, text: null, data: {}, ...over })

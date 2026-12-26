@@ -2,10 +2,11 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Actions } from '../shared/Actions'
+import { sounds } from '../shared/sound'
 import { useDeliberateKeys, useFocusWhenLost } from '../shared/focus'
+import { language, tr, useSay } from '../shared/language'
 import { verdict } from './describe'
 import { FIRST_NAME, type CharacterId, type DocumentView, type FloorTwoView, type GameOption } from './types'
-import { typeset } from './typography'
 
 interface DeskProps {
   view: FloorTwoView
@@ -13,7 +14,7 @@ interface DeskProps {
   onChoose: (option: GameOption) => void
 }
 
-/** Pas à faire parmi les cartes pour chaque flèche. */
+/** Pas à faire parmi les cartes pour chaque flèche. En arabe, la carte suivante est à gauche. */
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
 
 /**
@@ -22,6 +23,7 @@ const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 
  * à coups d'Espace ne peut donc pas faire passer un tour.
  */
 export function Desk({ view, onHover, onChoose }: DeskProps) {
+  const say = useSay()
   const [selected, setSelected] = useState<string | null>(null)
   const { documents } = view
   const usable = documents.filter((d) => d.status !== 'archived')
@@ -34,12 +36,17 @@ export function Desk({ view, onHover, onChoose }: DeskProps) {
   const options = view.options.filter((o) => (selected ? o.document === selected : !o.document))
   const chosen = documents.find((d) => d.id === selected)
   const spoken = chosen
-    ? `${chosen.title} : ${options.length} actions. ${options.map((o, i) => `${i + 1}, ${o.label}`).join('. ')}.`
+    ? say('{title} : {count} actions. {list}.', {
+      title: chosen.title,
+      count: options.length,
+      list: options.map((o, i) => say('{number}, {label}', { number: i + 1, label: o.label })).join('. '),
+    })
     : ''
 
   const move = (event: KeyboardEvent) => {
     guard(event)
-    const step = STEPS[event.key]
+    const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+    const step = STEPS[event.key] * (sideways && language() === 'ar' ? -1 : 1)
     if (!step) return
     event.preventDefault()
     event.stopPropagation() // les flèches ne font pas marcher le personnage en même temps
@@ -51,7 +58,7 @@ export function Desk({ view, onHover, onChoose }: DeskProps) {
 
   return (
     <div className="desk-panel">
-      <ul className="documents" ref={list} onKeyDown={move} aria-label="Documents du bureau">
+      <ul className="documents" ref={list} onKeyDown={move} aria-label={say('Documents du bureau')}>
         {documents.map((document) => (
           <li key={document.id}>
             <button
@@ -62,7 +69,7 @@ export function Desk({ view, onHover, onChoose }: DeskProps) {
               aria-pressed={document.id === selected}
               disabled={document.status === 'archived'}
               onFocus={() => setCurrent(document.id)}
-              onClick={() => setSelected(document.id === selected ? null : document.id)}
+              onClick={() => { sounds.card(); setSelected(document.id === selected ? null : document.id) }}
             >
               <DocumentCard document={document} player={view.player} />
             </button>
@@ -70,10 +77,16 @@ export function Desk({ view, onHover, onChoose }: DeskProps) {
         ))}
       </ul>
       <p className="visually-hidden" role="status">{spoken}</p>
-      {!selected && <p className="hint">Choisissez un document, ou laissez passer le tour.</p>}
+      {!selected && (
+        <p className="hint">
+        {say('Choisissez un document, ou laissez passer le tour.', { you: FIRST_NAME[view.player] })}
+      </p>
+      )}
       <Actions
         options={options} onHover={onHover} onChoose={onChoose} takesFocus={false}
-        label={chosen ? `Que faire de ce document : ${chosen.title} ?` : 'Sans choisir de document'}
+        label={chosen
+          ? tr('Que faire de ce document : {title} ?', { title: chosen.title, you: FIRST_NAME[view.player] })
+          : 'Sans choisir de document'}
       />
     </div>
   )
@@ -81,17 +94,20 @@ export function Desk({ view, onHover, onChoose }: DeskProps) {
 
 /** Contenu d'une carte : état, texte s'il est connu du joueur, et annonces de chacun. */
 function DocumentCard({ document, player }: { document: DocumentView; player: CharacterId }) {
+  const say = useSay()
   const { status, depositor, content } = document
   const name = (who: CharacterId) => (who === player ? 'Vous' : FIRST_NAME[who])
   const claims = Object.entries(document.claims) as [CharacterId, boolean][]
   return (
     <>
-      <strong>{document.title}</strong>
-      {status === 'proposed' && depositor && <em>Déposé par {depositor === player ? 'vous' : FIRST_NAME[depositor]}</em>}
-      {status === 'archived' && <em>Archivé</em>}
-      <span>{content ? content.text : 'Pas encore examiné'}</span>
+      <strong>{say(document.title)}</strong>
+      {status === 'proposed' && depositor && (
+        <em>{say('Déposé par {who}', { who: depositor === player ? 'vous' : FIRST_NAME[depositor] })}</em>
+      )}
+      {status === 'archived' && <em>{say('Archivé')}</em>}
+      <span>{say(content?.text ?? 'Pas encore examiné')}</span>
       {claims.map(([who, isTrue]) => (
-        <small key={who}>{typeset(`${name(who)} : ${verdict(isTrue)}`)}</small>
+        <small key={who}>{say('{who} : {verdict}', { who: name(who), verdict: verdict(isTrue) })}</small>
       ))}
     </>
   )

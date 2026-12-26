@@ -11,8 +11,8 @@ Les mots entre accolades, comme « {Celui} », sont expliqués dans `grammar.py`
 
 from typing import TYPE_CHECKING
 
-from ..common.characters import FEMININE, first_name
-from ..common.text import amount, signed, typeset
+from ..common.characters import first_name
+from ..common.text import amount, signed, tr, typeset
 from . import actions
 from .config import FloorTwoConfig
 from .grammar import agree
@@ -53,23 +53,29 @@ def file_rule() -> str:
 
 def desk_rule(state: "FloorTwoState") -> str:
     """Règle du défi 2, avec ses deux façons d'échouer : un faux, ou le temps écoulé."""
-    goal = f"Faites archiver trois documents authentiques en {state.last_turn} tours."
+    goal = tr(
+        "Faites archiver trois documents authentiques en {turns} tours.", turns=state.last_turn
+    )
     if state.is_pair:  # ni signature ni vote
-        cost = amount(state.config.pair_failure_cost)
-        return typeset(
-            f"{goal} Un dépôt est archivé au tour suivant. Si un faux est archivé, ou si le "
-            f"temps s'écoule, vous perdez chacun {cost}."
+        return tr(
+            "{goal} Un dépôt est archivé au tour suivant. Si un faux est archivé, ou si le "
+            "temps s'écoule, vous perdez chacun {cost}.",
+            goal=goal,
+            cost=amount(state.config.pair_failure_cost),
         )
-    return typeset(
-        f"{goal} L'un dépose, un autre signe à un tour suivant. Si un faux est archivé, ou si "
-        "le temps s'écoule, l'un de vous descend."
+    return tr(
+        "{goal} L'un dépose, un autre signe à un tour suivant. Si un faux est archivé, ou si "
+        "le temps s'écoule, l'un de vous descend.",
+        goal=goal,
     )
 
 
 def vote_rule(config: FloorTwoConfig) -> str:
     """Règle du vote."""
-    cost = amount(config.broken_word_cost)
-    return typeset(f"Choisissez qui descendra. Rompre votre parole coûte {cost}.")
+    return tr(
+        "Choisissez qui descendra. Rompre votre parole coûte {cost}.",
+        cost=amount(config.broken_word_cost),
+    )
 
 
 # ---------------------------------------------------------------- 3. documents et actions
@@ -82,6 +88,8 @@ TITLES = {
     "resignation": "Lettre de démission",
     "death": "Acte de décès",
 }
+
+COPY_TITLES = {"A": "{title} A", "B": "{title} B"}
 
 # L'énigme de l'étage est ici : CINQ personnes dans les vrais, QUATRE dans les faux.
 TRUE_TEXTS = {
@@ -99,6 +107,11 @@ FALSE_TEXTS = {
 }
 
 
+def copy_title(kind: str, letter: str) -> str:
+    """Titre d'un document présent en deux exemplaires, A et B."""
+    return tr(COPY_TITLES[letter], title=TITLES[kind])
+
+
 def document_text(kind: str, is_true: bool) -> str:
     """Contenu d'un document, vrai ou falsifié."""
     return typeset((TRUE_TEXTS if is_true else FALSE_TEXTS)[kind])
@@ -114,15 +127,19 @@ def vote_text(state: "FloorTwoState", target: str) -> tuple[str, str]:
 
     Les voix de départ et le prix d'une parole rompue sont annoncés avant de choisir.
     """
+    name = first_name(target)
     hint = "Le vote est secret."
     if (state.player, target) in state.word_given:
-        cost = amount(state.config.broken_word_cost)
-        hint = f"Vous avez donné votre parole : la rompre coûte {cost}, et tous le sauront."
+        hint = tr(
+            "Vous avez donné votre parole : la rompre coûte {cost}, et tous le sauront.",
+            cost=amount(state.config.broken_word_cost),
+        )
     votes = state.first_votes()[target]
     if votes:
-        pronoun = "Elle" if target in FEMININE else "Il"
-        hint += f" {pronoun} porte déjà {votes} voix."
-    return f"Voter contre {first_name(target)}", typeset(hint)
+        hint = tr(
+            "{hint} [name:Il|Elle] porte déjà {votes} voix.", hint=hint, name=name, votes=votes
+        )
+    return tr("Voter contre {name}", name=name), typeset(hint)
 
 
 def file_text(state: "FloorTwoState", verb: str) -> tuple[str, str]:
@@ -132,7 +149,9 @@ def file_text(state: "FloorTwoState", verb: str) -> tuple[str, str]:
     un étage futur, et le joueur doit le savoir au moment de choisir.
     """
     owner = first_name(state.subject_of[state.player])
-    returned = f"Scellé : sa confiance et sa parole. La preuve existe encore, chez {owner}."
+    returned = tr(
+        "Scellé : sa confiance et sa parole. La preuve existe encore, chez {name}.", name=owner
+    )
     if state.player in state.opened:
         returned = "Le sceau est brisé : ni confiance, ni parole."
     label, hint = {
@@ -140,7 +159,7 @@ def file_text(state: "FloorTwoState", verb: str) -> tuple[str, str]:
             "Briser le sceau et lire",
             "Un indice sur un document du bureau. Le sceau ne se répare pas.",
         ),
-        actions.RETURN_FILE: (f"Rendre le dossier à {owner}", returned),
+        actions.RETURN_FILE: (tr("Rendre le dossier à {name}", name=owner), returned),
         actions.SHRED_FILE: (
             "Broyer le dossier",
             "Sa confiance et sa parole, même sans le sceau. La preuve sera perdue pour un "
@@ -148,7 +167,10 @@ def file_text(state: "FloorTwoState", verb: str) -> tuple[str, str]:
         ),
         actions.KEEP_FILE: (
             "Garder le dossier",
-            f"Une preuve contre {owner} pour un étage futur. Sa confiance en vous baisse.",
+            tr(
+                "Une preuve contre {name} pour un étage futur. Sa confiance en vous baisse.",
+                name=owner,
+            ),
         ),
     }[verb]
     return label, typeset(hint)
@@ -162,19 +184,23 @@ def desk_text(state: "FloorTwoState", verb: str, document: "Document") -> tuple[
     """
     me, config = state.player, state.config
     concerns_me = document.owner == me and state.knows(me, document)
-    alone = "seule" if me in FEMININE else "seul"
+    numbers = {
+        "gain": signed(config.deposit_reward),
+        "reward": signed(config.sign_reward),
+        "loss": signed(-config.exposed_cost),
+        "total": signed(config.sign_reward - config.exposed_cost),
+    }
 
-    deposit = f"Authentique et archivé{{e}} : {signed(config.deposit_reward)} point pour vous."
-    sign = f"{{Il}} sera archivé{{e}}. Authentique : {signed(config.sign_reward)} point pour vous."
+    deposit = "Authentique et archivé{e} : {gain} point pour vous."
+    sign = "{Il} sera archivé{e}. Authentique : {reward} point pour vous."
     if concerns_me:
-        balance = config.sign_reward - config.exposed_cost
         deposit = "{Il} vous concerne. Authentique, ce sera un aveu : ni gain, ni perte."
         sign = (
-            f"{{Il}} vous concerne. Authentique : {signed(config.sign_reward)} pour la signature, "
-            f"{signed(-config.exposed_cost)} pour le secret. Au total : {signed(balance)}."
+            "{Il} vous concerne. Authentique : {reward} pour la signature, {loss} pour le "
+            "secret. Au total : {total}."
         )
     label, hint = {
-        actions.EXAMINE: ("L'examiner", f"Vous {alone} verrez ce qu'{{il}} contient."),
+        actions.EXAMINE: ("L'examiner", "Vous [you:seul|seule] verrez ce qu'{il} contient."),
         actions.CLAIM_TRUE: (
             "{Le} déclarer authentique",
             "Vous pouvez mentir. Si l'archiviste vous dément, on vous croira moins.",
@@ -187,7 +213,10 @@ def desk_text(state: "FloorTwoState", verb: str, document: "Document") -> tuple[
         actions.SIGN: ("{Le} signer", sign),
         actions.WITHDRAW: ("{Le} retirer", "Une seule fois. {Il} retourne sur le bureau."),
     }[verb]
-    return agree(label, document.kind), agree(hint, document.kind)
+    return (
+        agree(label, document.kind),
+        agree(hint, document.kind, you=first_name(me), **numbers),
+    )
 
 
 # Début de la phrase du bilan ; le titre du document la termine.
@@ -203,7 +232,8 @@ DESK_DECISIONS = {
 
 def desk_decision(verb: str, document: "Document") -> str:
     """Phrase du bilan pour une action du bureau : « Signer : Photographie »."""
-    return agree(f"{DESK_DECISIONS[verb]} : {document.title}", document.kind)
+    decision = agree(DESK_DECISIONS[verb], document.kind)
+    return tr("{verb} : {title}", verb=decision, title=document.title)
 
 
 # ---------------------------------------------------------------- 4. actions perdues et points
@@ -220,8 +250,7 @@ LOST_REASONS = {
 
 def lost_reason(key: str, document: "Document", who: str | None = None) -> str:
     """Raison courte d'une action arrivée trop tard. `who` est la personne plus rapide."""
-    text = LOST_REASONS[key].replace("{who}", first_name(who) if who else "")
-    return agree(text, document.kind)
+    return agree(LOST_REASONS[key], document.kind, who=first_name(who) if who else "")
 
 
 # Raison d'un gain ou d'une perte, écrite à côté du nombre dans le bilan.

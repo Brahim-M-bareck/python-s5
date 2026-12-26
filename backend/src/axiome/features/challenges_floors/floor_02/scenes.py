@@ -9,7 +9,7 @@ répliques viennent de `lines.py`, par l'intermédiaire de `dialogue.py`.
 
 from ..common.characters import CHARACTERS, FEMININE, first_name, of
 from ..common.events import Event
-from ..common.text import typeset
+from ..common.text import tr, typeset
 from .dialogue import exchange, say, shuffled, speak, speak_to
 from .grammar import agree
 from .state import Fate, FloorTwoState
@@ -66,10 +66,13 @@ def opening_scene(state: FloorTwoState) -> list[Event]:
 
 def _introduction(state: FloorTwoState) -> str:
     """Le but de l'étage, et comment le joueur a trouvé un dossier."""
-    return typeset(
+    subject = state.subject_of[state.player]
+    return tr(
         "Au fond, un bureau garde la sortie : elle ne s'ouvrira que pour des documents "
         "authentiques. Sur une étagère, un dossier scellé vous attend. Il porte un nom, et "
-        f"ce n'est pas le vôtre : c'est celui {of(state.subject_of[state.player])}."
+        "ce n'est pas le vôtre : c'est celui {of_name}.",
+        of_name=of(subject),
+        name=first_name(subject),
     )
 
 
@@ -119,23 +122,30 @@ def _vote_statement(state: FloorTwoState) -> str:
     """Rappelle le faux, qui l'a déposé, qui l'a signé, et les voix que cela leur coûte."""
     must_choose = "L'un de vous doit descendre."
     if not state.forger_pair:
-        return typeset(f"Aucun faux n'a été archivé, mais le temps a manqué. {must_choose}")
-    me = state.player
+        return tr(
+            "Aucun faux n'a été archivé, mais le temps a manqué. {must_choose}",
+            must_choose=must_choose,
+        )
+    me, document = state.player, state.forgery
     depositor, signer = state.forger_pair
-    deposited = "vous l'avez" if depositor == me else f"{first_name(depositor)} l'a"
-    signed = "vous l'avez" if signer == me else f"{first_name(signer)} l'a"
-    document = state.forgery
-    return agree(
-        f"{document.title} : c'était un faux. {deposited[0].upper()}{deposited[1:]} déposé{{e}}, "
-        f"{signed} signé{{e}}. {_starting_votes(state)} {must_choose}",
-        document.kind,
+    deposited = "Vous l'avez déposé{e}" if depositor == me else "{name} l'a déposé{e}"
+    signed = "vous l'avez signé{e}" if signer == me else "{name} l'a signé{e}"
+    return tr(
+        "{title} : c'était un faux. {deposited}, {signed}. {votes} {must_choose}",
+        title=document.title,
+        deposited=agree(deposited, document.kind, name=first_name(depositor)),
+        signed=agree(signed, document.kind, name=first_name(signer)),
+        votes=_starting_votes(state),
+        must_choose=must_choose,
     )
 
 
 def _starting_votes(state: FloorTwoState) -> str:
     """« Chacun des deux porte déjà une voix. »"""
     count = state.config.forger_votes
-    return f"Chacun des deux porte déjà {'une' if count == 1 else count} voix."
+    if count == 1:
+        return "Chacun des deux porte déjà une voix."
+    return tr("Chacun des deux porte déjà {count} voix.", count=count)
 
 
 def _accusation(state: FloorTwoState) -> list[Event]:

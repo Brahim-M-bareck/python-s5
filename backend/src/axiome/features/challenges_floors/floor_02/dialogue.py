@@ -59,6 +59,11 @@ def speak(
         variants = PAIR_LINES.get((key, speaker), variants)
     if not scripted:
         variants = shuffled(state, f"{key}:{speaker}", variants)
+    listener = target
+    if listener is None and state.is_pair:  # à deux, on parle forcément à l'autre
+        listener = next(who for who in state.survivors if who != speaker)
+    if listener:
+        words["you"] = first_name(listener)
     for text, mood in variants:
         if (speaker, text) not in state.said:
             state.said.add((speaker, text))

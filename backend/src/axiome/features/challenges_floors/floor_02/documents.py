@@ -44,7 +44,7 @@ def deal_documents(rng: Random) -> list[Document]:
         title = narrative.TITLES[kind]
         if kind == copied:
             is_first = all(document.kind != kind for document in documents)
-            title += " A" if is_first else " B"
+            title = narrative.copy_title(kind, "A" if is_first else "B")
         text = narrative.document_text(kind, is_true)
         documents.append(Document(f"doc_{number}", title, kind, is_true, OWNERS.get(kind), text))
     return documents

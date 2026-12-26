@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useDeliberateKeys, useFocusWhenLost } from './focus'
+import { useSay, type Sayable } from './language'
 import type { GameOption } from './types'
 
 interface Props {
   options: GameOption[]
   onHover: (option: GameOption | null) => void
   onChoose: (option: GameOption) => void
-  label?: string
+  label?: Sayable
   takesFocus?: boolean // faux si un autre élément de la page doit recevoir le focus
 }
 
@@ -14,6 +15,7 @@ interface Props {
 export function Actions({
   options, onHover, onChoose, label = 'Que faites-vous ?', takesFocus = true,
 }: Props) {
+  const say = useSay()
   const first = useRef<HTMLButtonElement>(null)
   const guard = useDeliberateKeys()
   useFocusWhenLost(first, takesFocus)
@@ -28,7 +30,7 @@ export function Actions({
   }, [onChoose, options])
 
   return (
-    <div className="actions" role="group" aria-label={label} onKeyDown={guard}>
+    <div className="actions" role="group" aria-label={say(label)} onKeyDown={guard}>
       {options.map((option, index) => (
         <button
           key={option.id}
@@ -40,7 +42,7 @@ export function Actions({
           onBlur={() => onHover(null)}
         >
           <kbd>{index + 1}</kbd>
-          <span><strong>{option.label}</strong><small>{option.hint}</small></span>
+          <span><strong>{say(option.label)}</strong><small>{say(option.hint)}</small></span>
         </button>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { useSay } from '../shared/language'
 import { Portrait } from '../shared/Portrait'
 import { Notes } from '../shared/RoomFrame'
 import { ChallengePanel, Others, Points } from '../shared/TopPanels'
@@ -23,6 +24,7 @@ interface TopBarProps {
 
 /** Bandeau du haut : défi, tours, règle, serrure, derniers faits et autres personnages. */
 export function TopBar({ view, points, notes }: TopBarProps) {
+  const say = useSay()
   const counted = view.phase === 'wrist' || view.phase === 'door' || view.phase === 'dark'
   return (
     <div className="top">
@@ -32,7 +34,9 @@ export function TopBar({ view, points, notes }: TopBarProps) {
           turn={counted ? view.turn : null} maxTurns={view.max_turns}
         >
           {view.phase === 'door' && !view.door_ready && (
-            <p className="lock">Serrure : {view.inserted} fragment{view.inserted > 1 ? 's' : ''} sur 3</p>
+            <p className="lock">
+              {say(view.inserted > 1 ? 'Serrure : {count} fragments sur 3' : 'Serrure : {count} fragment sur 3', { count: view.inserted })}
+            </p>
           )}
         </ChallengePanel>
         <Notes notes={notes} />
@@ -44,24 +48,29 @@ export function TopBar({ view, points, notes }: TopBarProps) {
 
 /** Carte du joueur : ses points, son bracelet et ce qu'il possède. */
 export function PlayerCard({ view, points }: { view: FloorOneView; points: number }) {
+  const say = useSay()
   const { bracelet, received_code: code } = view
   return (
     <section className="me">
       <Portrait who={view.player} />
       <div>
-        <strong>{FIRST_NAME[view.player]}</strong>
+        <strong>{say(FIRST_NAME[view.player])}</strong>
         <Points value={points} />
         <ul>
           {view.phase === 'wrist' && (
-            <li>Mon bracelet : code {of(bracelet.target)} <kbd>{bracelet.digits}</kbd></li>
+            <li>
+              {say('Mon bracelet : code {of}', { of: of(bracelet.target), name: FIRST_NAME[bracelet.target] })}{' '}
+              <kbd>{bracelet.digits}</kbd>
+            </li>
           )}
           {view.phase === 'wrist' && code && (
             <li>
-              {FIRST_NAME[code.giver]} m’a {code.public ? 'montré' : 'chuchoté'} <kbd>{code.digits}</kbd>
+              {say(code.public ? '{name} m’a montré' : '{name} m’a chuchoté', { name: FIRST_NAME[code.giver] })}{' '}
+              <kbd>{code.digits}</kbd>
             </li>
           )}
-          {view.fragment && <li>{FRAGMENT[view.fragment]}</li>}
-          {view.personal_object && <li>Dans le coffre : {view.personal_object}</li>}
+          {view.fragment && <li>{say(FRAGMENT[view.fragment])}</li>}
+          {view.personal_object && <li>{say('Dans le coffre : {object}', { object: view.personal_object })}</li>}
         </ul>
       </div>
     </section>

@@ -67,7 +67,7 @@ export class Cinema {
     place(this.curtain, width / 2, height / 2)
     this.curtain.setSize(width / zoom + 80, height / zoom + 80).setOrigin(0.5)
     if (!this.picture) return
-    const top = width > 900 && height >= 520 ? 58 : 6 // sous le bouton du son
+    const top = height < 520 ? 6 : width > 900 ? 58 : 44 // sous les boutons du haut
     const room = height - reserved - top
     const fit = Math.min((width * 0.95) / this.picture.width, (room * 0.98) / this.picture.height, LARGEST)
     this.picture.setScale(fit / zoom)
