@@ -1,10 +1,12 @@
-/** La partie entière : choix du personnage, puis étage 1. */
+/** La partie entière : choix du personnage, étage 1, puis étage 2. */
 
 import { useCallback, useEffect, useState } from 'react'
 import { FloorOne } from './floor_01/FloorOne'
 import type { FloorOneView } from './floor_01/types'
+import { FloorTwo } from './floor_02/FloorTwo'
+import type { FloorTwoView } from './floor_02/types'
 import {
-  ApiError, createGame, forgetSession, pendingEvents, readGame, savedSession, type Session,
+  ApiError, createGame, forgetSession, pendingEvents, playTurn, readGame, savedSession, type Session,
 } from './shared/api'
 import { CharacterSelect } from './shared/CharacterSelect'
 import { startAudio, stopAudio } from './shared/sound'
@@ -12,7 +14,7 @@ import type { BaseView, CharacterId, GameEvent } from './shared/types'
 import { ALREADY_PLAYED } from './shared/useRoom'
 import './shared/game.css'
 
-type View = FloorOneView
+type View = FloorOneView | FloorTwoView
 interface Playing {
   session: Session
   view: View
@@ -69,6 +71,20 @@ export function Game() {
     setPlaying(null)
   }
 
+  /** Monte à l'étage suivant avec les points, les amitiés et les mensonges de celui-ci. */
+  const climb = async (version: number) => {
+    if (!playing) return
+    startAudio()
+    const { session } = playing
+    try {
+      const { events, state } = await playTurn<View>(session, 'next_floor', version)
+      setPlaying({ session, view: state, opening: events, replay: false })
+    } catch (reason) {
+      if (!(reason instanceof ApiError) || reason.code !== 'STATE_CONFLICT') throw reason
+      moveTo(session, (await readGame<View>(session)).state)
+    }
+  }
+
   /** La partie a avancé sans cette page : on rejoint son étage et on le dit au joueur. */
   const moveTo = (session: Session, view: View) => {
     const opening = [notice(ALREADY_PLAYED), ...pendingEvents(session, view.version)]
@@ -91,7 +107,7 @@ export function Game() {
 
   const { view, session, opening, replay } = playing
   const common = { session, opening, replay, onQuit: quit, onMoved: (next: BaseView) => moveTo(session, next as View) }
-  // L'étage 2 n'est pas encore là : le serveur répond `can_continue: false`, donc aucun
-  // bouton ne permet de monter.
-  return <FloorOne key={session.gameId} {...common} view={view} onClimb={async () => {}} />
+  return view.floor === 1
+    ? <FloorOne key={session.gameId} {...common} view={view} onClimb={climb} />
+    : <FloorTwo key={`${session.gameId}-2`} {...common} view={view} />
 }
