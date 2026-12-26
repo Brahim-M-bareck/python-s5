@@ -1,0 +1,12 @@
+/**
+ * Versions anglaise et arabe des phrases écrites dans la page.
+ *
+ * Chaque ligne donne la phrase française, exactement comme dans le code, puis l'anglais et
+ * l'arabe. Les phrases du serveur ont leurs propres fichiers, dans le dossier `translations`
+ * du serveur. Pour ajouter un étage, on ajoute son fichier ici.
+ */
+
+import { COMMON } from './common'
+import { FLOOR_ONE } from './floor_01'
+
+export const DICTIONARIES = [COMMON, FLOOR_ONE]

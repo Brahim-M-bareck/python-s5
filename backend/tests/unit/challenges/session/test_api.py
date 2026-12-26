@@ -110,3 +110,14 @@ def test_game_survives_a_server_restart(tmp_path: Path) -> None:
     after = TestClient(create_app(str(tmp_path)))
     assert after.get(url, headers=headers).json()["state"] == state
     assert body["session_token"] not in next(tmp_path.glob("*.json")).read_text()
+
+
+def test_every_sentence_arrives_in_three_languages(client: TestClient) -> None:
+    """La page change de langue sans rien redemander au serveur."""
+    _, _, body = create(client, "adrian")
+    label = body["state"]["options"][0]["label"]
+    assert label["fr"].startswith("Montrer mon poignet à ")
+    assert label["en"].startswith("Show my wrist to ")
+    assert label["ar"].startswith("إظهار معصمي لـ")
+    profiles = client.get("/api/v1/characters").json()["characters"]
+    assert profiles[1]["role"] == {"fr": "L’Analyste", "en": "The Analyst", "ar": "المحلِّلة"}

@@ -1,12 +1,14 @@
 /** Types communs aux étages : ils décrivent les réponses du serveur. */
 
+import type { Text } from './language'
+
 export type CharacterId = 'victor' | 'lena' | 'adrian' | 'emma'
 export type Impression = 'ALLY' | 'NEUTRAL' | 'WARY' | 'HOSTILE'
 
 export interface GameOption {
   id: string
-  label: string
-  hint: string
+  label: Text
+  hint: Text
   place: string // endroit de la pièce où se rendre
   target: CharacterId | null
   document?: string | null // étage 2 seulement
@@ -16,7 +18,7 @@ export interface GameOption {
 /** Informations publiques présentes à tous les étages. */
 export interface BaseCharacter {
   id: CharacterId
-  name: string
+  name: Text
   points: number
   eliminated: boolean
   impression: Impression | null
@@ -28,8 +30,8 @@ export interface BaseView {
   phase: string
   turn: number
   max_turns: number
-  rule: string
-  stakes?: string
+  rule: Text
+  stakes?: Text
   player: CharacterId
   characters: BaseCharacter[]
   options: GameOption[]
@@ -41,7 +43,7 @@ export interface GameEvent {
   type: string
   actor: CharacterId | 'axiome' | 'archivist' | null
   target: CharacterId | null
-  text: string | null
+  text: Text | string | null // phrase à lire, ou nom d'une scène
   data: Record<string, unknown>
 }
 
@@ -56,8 +58,8 @@ export const personOf = (event: GameEvent): CharacterId | null =>
 /** Profil public affiché à l'écran de choix. */
 export interface Profile {
   id: CharacterId
-  name: string
-  role: string
-  pitch: string
-  power: string
+  name: Text
+  role: Text
+  pitch: Text
+  power: Text
 }

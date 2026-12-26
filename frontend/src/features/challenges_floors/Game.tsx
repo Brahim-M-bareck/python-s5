@@ -7,6 +7,8 @@ import {
   ApiError, createGame, forgetSession, pendingEvents, readGame, savedSession, type Session,
 } from './shared/api'
 import { CharacterSelect } from './shared/CharacterSelect'
+import { LanguageSwitch } from './shared/LanguageSwitch'
+import { useSay } from './shared/language'
 import { startAudio, stopAudio } from './shared/sound'
 import type { BaseView, CharacterId, GameEvent } from './shared/types'
 import { ALREADY_PLAYED } from './shared/useRoom'
@@ -24,6 +26,7 @@ const notice = (text: string): GameEvent =>
   ({ type: 'line', actor: null, target: null, text, data: { mood: 'neutral' } })
 
 export function Game() {
+  const say = useSay()
   const [playing, setPlaying] = useState<Playing | null>(null)
   const [resuming, setResuming] = useState(savedSession)
   const [busy, setBusy] = useState(false)
@@ -51,7 +54,7 @@ export function Game() {
   }, [resume])
 
   const choose = async (who: CharacterId) => {
-    startAudio()
+    startAudio(1)
     setBusy(true)
     setError(null)
     try {
@@ -78,10 +81,11 @@ export function Game() {
   if (resuming && !playing) {
     return (
       <main className="select">
-        <p role="status">{error ?? 'Reprise de la partie…'}</p>
+        <div className="tools"><LanguageSwitch /></div>
+        <p role="status">{say(error ?? 'Reprise de la partie…')}</p>
         {error && (
           <button className="primary" onClick={() => { setError(null); void resume(resuming) }}>
-            Réessayer
+            {say('Réessayer')}
           </button>
         )}
       </main>

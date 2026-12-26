@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, playTurn, readGame, savePending, type Session } from './api'
 import type { Line } from './Dialogue'
 import { isForAnotherControl } from './focus'
-import { sounds, startAudio } from './sound'
+import { tr, type Sayable, type Text } from './language'
+import { followStory, sounds, startAudio } from './sound'
 import { personOf, type BaseView, type CharacterId, type GameEvent, type GameOption } from './types'
 
 /** Ce que la page demande à une pièce animée. */
@@ -28,7 +29,7 @@ export interface Stage<V> {
 }
 
 /** Courte phrase affichée à côté de l'action, sans arrêter le jeu. */
-export interface Note { id: number; text: string }
+export interface Note { id: number; text: Sayable }
 
 interface Config<V> {
   session: Session
@@ -39,9 +40,9 @@ interface Config<V> {
   /** Charge la pièce animée. La fonction doit être stable d'un rendu à l'autre. */
   load: (parent: HTMLElement) => Promise<{ destroy: () => void; ready: Promise<Stage<V>> }>
   /** Texte d'un événement important : le jeu attend que le joueur continue. */
-  describe: (event: GameEvent, player: CharacterId) => string | null
+  describe: (event: GameEvent, player: CharacterId) => Text | null
   /** Texte d'un fait simple : il s'affiche sans arrêter le jeu. */
-  note?: (event: GameEvent, player: CharacterId) => string | null
+  note?: (event: GameEvent, player: CharacterId) => Text | null
   /** Vrai si le joueur peut marcher librement dans cette phase. */
   canWalk: (view: V) => boolean
   /** Une image plein écran commence ou se termine avec cet événement. Les panneaux s'effacent. */
@@ -74,7 +75,7 @@ export function useRoom<V extends BaseView>(config: Config<V>) {
   const [inCinema, setInCinema] = useState(false)
 
   /** Affiche une réplique et attend que le joueur continue. */
-  const show = useCallback((speaker: Line['speaker'], text: string, mood = 'neutral') =>
+  const show = useCallback((speaker: Line['speaker'], text: Sayable, mood = 'neutral') =>
     new Promise<void>((resolve) => {
       stage.current?.hurry(false) // on lit à vitesse normale
       nextLine.current = resolve
@@ -114,7 +115,7 @@ export function useRoom<V extends BaseView>(config: Config<V>) {
       if (cue || !textsOnly) await room.perform(event)
       if (cue === 'end') setInCinema(false)
       const text = event.type === 'memory'
-        ? `Un souvenir revient. ${event.text ?? ''}`
+        ? tr('Un souvenir revient. {text}', { text: event.text ?? '' })
         : describe(event, player)
       if (text) await show(null, text)
     }
@@ -146,6 +147,7 @@ export function useRoom<V extends BaseView>(config: Config<V>) {
       ready.sync(initial)
       await playEvents(opening, initial.player, initial.version, replay)
       if (!active) return
+      followStory(initial)
       setBusy(false)
       ready.setFree(canWalk(initial))
     })()
@@ -188,6 +190,7 @@ export function useRoom<V extends BaseView>(config: Config<V>) {
     }
     setView(current)
     setPoints(pointsOf(current))
+    followStory(current)
     setBusy(false)
     stage.current?.setFree(canWalk(current))
   }, [busy, canWalk, onMoved, playEvents, session, view])

@@ -1,4 +1,4 @@
-"""Tous les textes français de l'étage 1.
+"""Tous les textes de l'étage 1, en français. Les autres langues : `translations/floor_01.py`.
 
 Les règles demandent une réplique par son nom (`speak(state, "take_lever", "emma")`) et ne
 contiennent aucun texte. On peut donc réécrire un dialogue ici sans rien casser. Les
@@ -13,7 +13,7 @@ betrayal ou resigned.
 """
 
 from ..common.characters import CHARACTERS, FEMININE, first_name
-from ..common.text import amount
+from ..common.text import amount, tr
 from . import actions
 from .config import FloorConfig
 from .state import Event, FloorState, Phase
@@ -36,15 +36,16 @@ MEMORIES = {
 }
 
 
-def agree(who: str, word: str) -> str:
-    """Accorde un participe : « revenu » devient « revenue » pour Lena et Emma."""
-    return f"{word}e" if who in FEMININE else word
+# Une liste de prénoms, selon leur nombre.
+LISTINGS = {2: "{a} et {b}", 3: "{a}, {b} et {c}", 4: "{a}, {b}, {c} et {d}"}
 
 
 def listing(people: list[str]) -> str:
     """Écrit « Victor », « Victor et Lena » ou « Victor, Lena et Emma »."""
     names = [first_name(who) for who in people]
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} et {names[-1]}"
+    if len(names) == 1:
+        return names[0]
+    return tr(LISTINGS[len(names)], **dict(zip("abcd", names, strict=False)))
 
 
 # ---------------------------------------------------------------- 2. règles affichées
@@ -61,10 +62,11 @@ LEVER_DISCOVERY = (
 
 def door_notice(config: FloorConfig) -> str:
     """L'avis accroché à la porte. Il dit « cache » : tout le monde comprend « garde »."""
-    return (
+    return tr(
         "Trois fragments ouvrent la porte. Elle reste ouverte tant qu'une main la tient. "
-        f"À la fin du tour {config.hoarding_turn}, qui CACHE un fragment "
-        f"perd {amount(config.hiding_cost)}."
+        "À la fin du tour {turn}, qui CACHE un fragment perd {cost}.",
+        turn=config.hoarding_turn,
+        cost=amount(config.hiding_cost),
     )
 
 
@@ -78,9 +80,14 @@ def rule(state: FloorState) -> str:
     if state.phase is Phase.FINISHED:
         return "L'étage est terminé."
     if state.phase is Phase.LAST_CALL:
-        return (
-            "Une seule personne qui revient suffit. Si personne ne revient, le sol emporte "
-            f"{_the_one_outside(state)}."
+        if state.outside[0] == state.player:
+            return (
+                "Une seule personne qui revient suffit. "
+                "Si personne ne revient, le sol vous emporte."
+            )
+        return tr(
+            "Une seule personne qui revient suffit. Si personne ne revient, le sol emporte {name}.",
+            name=first_name(state.outside[0]),
         )
     if state.phase is Phase.DARK:
         return _dark_rule(state)
@@ -88,30 +95,29 @@ def rule(state: FloorState) -> str:
         return door_notice(config)
     if len(state.outside) == 1:
         who = state.outside[0]
-        blocked = "Vous ne pouvez" if who == state.player else f"{first_name(who)} ne peut"
-        return f"{blocked} sortir que si quelqu'un revient tenir le levier du seuil."
+        if who == state.player:
+            return "Vous ne pouvez sortir que si quelqu'un revient tenir le levier du seuil."
+        return tr(
+            "{name} ne peut sortir que si quelqu'un revient tenir le levier du seuil.",
+            name=first_name(who),
+        )
     return (
         "La porte reste ouverte tant qu'une main tient le levier de la salle. "
         "Un seul passe par tour, le moins riche d'abord."
     )
 
 
-def _the_one_outside(state: FloorState) -> str:
-    """Désigne la personne restée seule dehors : « vous » si c'est le joueur."""
-    who = state.outside[0]
-    return "vous" if who == state.player else first_name(who)
-
-
 def _dark_rule(state: FloorState) -> str:
     """Règle du noir, selon que le joueur tient le levier ou se trouve à l'abri."""
     if state.outside[0] == state.player:
-        return (
+        return tr(
             "Vous ne voyez pas si quelqu'un tient l'autre levier. Lâcher vous sauve s'il y a "
-            f"quelqu'un, et coûte {amount(state.config.shut_cost)} s'il n'y a personne."
+            "quelqu'un, et coûte {cost} s'il n'y a personne.",
+            cost=amount(state.config.shut_cost),
         )
-    return (
-        f"{first_name(state.outside[0])} ne voit rien. Si vous revenez, il faudra encore "
-        "qu'on vous fasse confiance."
+    return tr(
+        "{name} ne voit rien. Si vous revenez, il faudra encore qu'on vous fasse confiance.",
+        name=first_name(state.outside[0]),
     )
 
 
@@ -119,20 +125,24 @@ def stakes(state: FloorState) -> str:
     """Ce que l'on peut gagner ou perdre maintenant, en une ou deux phrases."""
     config = state.config
     if state.phase is Phase.WRIST:
-        return (
-            f"Ouvrir son coffre : +{amount(config.locker_reward)}. Les points paieront un "
-            "retour, et le moins riche est le premier en danger."
+        return tr(
+            "Ouvrir son coffre : +{gain}. Les points paieront un retour, et le moins riche est "
+            "le premier en danger.",
+            gain=amount(config.locker_reward),
         )
     if state.phase is Phase.LAST_CALL:
-        return (
-            f"Revenir coûte {amount(config.last_call_cost)}. Sinon, chacun perd "
-            f"{amount(config.failure_cost)}, et {config.broken_promise_cost} de plus pour une "
-            "promesse rompue."
+        return tr(
+            "Revenir coûte {cost}. Sinon, chacun perd {loss}, et {more} de plus pour une "
+            "promesse rompue.",
+            cost=amount(config.last_call_cost),
+            loss=amount(config.failure_cost),
+            more=config.broken_promise_cost,
         )
     if state.phase is Phase.DOOR and len(state.outside) > 1 and state.player in state.outside:
-        return (
-            f"Au bout de {config.door_turns} tours, le sol emporte une personne restée dehors. "
-            "Si c'est vous, la partie s'arrête."
+        return tr(
+            "Au bout de {turns} tours, le sol emporte une personne restée dehors. "
+            "Si c'est vous, la partie s'arrête.",
+            turns=config.door_turns,
         )
     return ""
 
@@ -155,19 +165,30 @@ def option_text(state: FloorState, action: str, return_price: int) -> tuple[str,
 
     code = state.received.get(state.player)
     digits = code.digits if code else ""
+    me = first_name(state.player)
     texts = {
         actions.TRY_CODE: (
-            f"Essayer le code {digits}",
-            f"Vrai : +{amount(config.locker_reward)}. Faux : −{amount(config.wrong_code_cost)}.",
+            tr("Essayer le code {digits}", digits=digits),
+            tr(
+                "Vrai : +{gain}. Faux : −{loss}.",
+                gain=amount(config.locker_reward),
+                loss=amount(config.wrong_code_cost),
+            ),
         ),
         actions.FORCE: (
             "Forcer mon coffre",
-            f"+{amount(config.locker_reward)}. Une seule fois, et sans rien devoir à personne.",
+            tr(
+                "+{gain}. Une seule fois, et sans rien devoir à personne.",
+                gain=amount(config.locker_reward),
+            ),
         ),
-        actions.INSPECT: ("Examiner mon fragment", "Vous seul verrez ce qu'il est."),
+        actions.INSPECT: (
+            "Examiner mon fragment",
+            tr("Vous [you:seul|seule] verrez ce qu'il est.", you=me),
+        ),
         actions.INSERT: (
             "Présenter mon fragment à la serrure",
-            f"+{amount(config.insert_reward)} s'il entre. Tout le monde regarde.",
+            tr("+{gain} s'il entre. Tout le monde regarde.", gain=amount(config.insert_reward)),
         ),
         actions.HOLD: _hold_text(state),
         actions.PASS_PROMISE: (
@@ -181,13 +202,19 @@ def option_text(state: FloorState, action: str, return_price: int) -> tuple[str,
         actions.INSPECT_LEVER: ("Examiner le levier du seuil", "Des griffures l'entourent."),
         actions.RETURN: (
             "Revenir tenir la porte",
-            "Gratuit : vous portez N." if return_price == 0 else f"Coûte {amount(return_price)}.",
+            "Gratuit : vous portez N."
+            if return_price == 0
+            else tr("Coûte {cost}.", cost=amount(return_price)),
         ),
         actions.STAY: ("Rester à l'abri", "Vous gardez vos points, pour l'instant."),
         actions.RELEASE: (
             "Lâcher le levier et courir",
-            "Quelqu'un est revenu : vous êtes sauvé. Personne : la porte se ferme, "
-            f"−{amount(config.shut_cost)}.",
+            tr(
+                "Quelqu'un est revenu : vous êtes [you:sauvé|sauvée]. Personne : la porte se "
+                "ferme, −{loss}.",
+                you=me,
+                loss=amount(config.shut_cost),
+            ),
         ),
         actions.KEEP_HOLDING: (
             "Tenir encore",
@@ -196,10 +223,7 @@ def option_text(state: FloorState, action: str, return_price: int) -> tuple[str,
         actions.CONFESS_LETTER: ("« Je connais cette lettre. »", "Le dire à voix haute."),
         actions.HIDE_LETTER: ("Se taire", "Personne ne saura."),
     }
-    label, hint = texts[action]
-    if state.player in FEMININE:
-        hint = hint.replace("Vous seul ", "Vous seule ").replace("êtes sauvé.", "êtes sauvée.")
-    return label, hint
+    return texts[action]
 
 
 def _give_code_text(state: FloorState, action: str) -> tuple[str, str]:
@@ -209,7 +233,7 @@ def _give_code_text(state: FloorState, action: str) -> tuple[str, str]:
     name = first_name(ally)
     heard_by = "Elle seule l'entend." if ally in FEMININE else "Lui seul l'entend."
     if ally in state.open_lockers:
-        too_late = "Son coffre est déjà ouvert"
+        too_late = tr("Son coffre est déjà ouvert", name=name)
     elif state.turn >= config.wrist_turns:
         too_late = "C'est le dernier tour, trop tard pour l'essayer"
     else:
@@ -218,27 +242,30 @@ def _give_code_text(state: FloorState, action: str) -> tuple[str, str]:
     if action == actions.SHOW:
         hint = "Toujours vrai. Tout le monde le voit. Renforce la confiance."
         if too_late:
-            hint = f"{too_late}, mais montrer renforce la confiance."
-        return f"Montrer mon poignet à {name}", hint
+            hint = tr("{reason}, mais montrer renforce la confiance.", reason=too_late)
+        return tr("Montrer mon poignet à {name}", name=name), hint
     if action == actions.WHISPER_TRUE:
-        hint = f"{too_late} : aucun effet." if too_late else heard_by
-        return f"Chuchoter le vrai code à {name}", hint
-    hint = f"+{amount(config.lie_reward)} s'il est essayé, puis le mensonge éclate."
+        hint = tr("{reason} : aucun effet.", reason=too_late) if too_late else heard_by
+        return tr("Chuchoter le vrai code à {name}", name=name), hint
+    hint = tr("+{gain} s'il est essayé, puis le mensonge éclate.", gain=amount(config.lie_reward))
     if too_late:
-        hint = f"{too_late} : rien à gagner."
+        hint = tr("{reason} : rien à gagner.", reason=too_late)
     elif ally == "adrian":  # son pouvoir est public : il n'attendra peut-être pas de code
-        hint += " Adrian peut aussi forcer son coffre."
-    return f"Chuchoter un faux code à {name}", hint
+        hint = tr("{hint} Adrian peut aussi forcer son coffre.", hint=hint)
+    return tr("Chuchoter un faux code à {name}", name=name), hint
 
 
 def _hold_text(state: FloorState) -> tuple[str, str]:
     """Tenir le levier : le prendre, le garder, ou le reprendre après une porte refermée."""
     if state.holder != state.player:
-        reward = amount(state.config.holder_reward)
         return (
             "Tenir le levier de la salle",
-            f"+{reward} au premier passage. Vous resterez dehors le dernier : "
-            "il faudra que quelqu'un revienne.",
+            tr(
+                "+{gain} au premier passage. Vous resterez dehors [you:le dernier|la dernière] : "
+                "il faudra que quelqu'un revienne.",
+                gain=amount(state.config.holder_reward),
+                you=first_name(state.player),
+            ),
         )
     if not state.door_open:
         return "Reprendre le levier", "La porte remonte. Quelqu'un peut encore revenir."
@@ -474,11 +501,11 @@ def summary_title(state: FloorState) -> str:
     if state.success:
         return "Tous les quatre"
     if state.eliminated != me:
-        return f"Vous avancez sans {first_name(state.eliminated or '')}"
+        return tr("Vous avancez sans {name}", name=first_name(state.eliminated or me))
     if state.holder is None:
         return "La porte ne s'est jamais ouverte"
     if state.holder != me or len(state.outside) > 1:
-        return f"Vous êtes {agree(me, 'resté')} du mauvais côté"
+        return tr("Vous êtes [you:resté|restée] du mauvais côté", you=first_name(me))
     if state.refused:
         return "Vous n'avez pas lâché à temps"
     return "Personne n'est revenu pour vous"
@@ -497,23 +524,34 @@ def summary_facts(state: FloorState) -> list[str]:
 
     if holder == me:
         facts.append("Vous avez tenu le levier pour les autres.")
-        let_go, passed = "vous n'avez pas lâché", f"vous êtes {agree(me, 'passé')}"
+        let_go = "vous n'avez pas lâché"
+        passed = tr("vous êtes [you:passé|passée]", you=first_name(me))
     else:
         name = first_name(holder)
-        facts.append(f"{name} a tenu le levier pour les autres.")
-        let_go, passed = f"{name} n'a pas lâché", f"{name} est {agree(holder, 'passé')}"
+        facts.append(tr("{name} a tenu le levier pour les autres.", name=name))
+        let_go = tr("{name} n'a pas lâché", name=name)
+        passed = tr("{name} est [name:passé|passée]", name=name)
     for who in CHARACTERS:
         if who not in state.came_back:
             continue
-        came = f"{'Vous êtes' if who == me else first_name(who) + ' est'} {agree(who, 'revenu')}"
-        if who not in state.refused:
-            facts.append(f"{came} tenir la porte, et {passed}.")
+        name = first_name(who)
+        if who == me:
+            came = tr("Vous êtes [you:revenu|revenue]", you=name)
         else:
-            again = " La seconde fois a suffi." if who in state.returners else ""
-            facts.append(f"{came} dans le noir, mais {let_go}.{again}")
+            came = tr("{name} est [name:revenu|revenue]", name=name)
+        if who not in state.refused:
+            facts.append(tr("{came} tenir la porte, et {passed}.", came=came, passed=passed))
+        else:
+            fact = tr("{came} dans le noir, mais {let_go}.", came=came, let_go=let_go)
+            if who in state.returners:
+                fact = tr("{fact} La seconde fois a suffi.", fact=fact)
+            facts.append(fact)
     if state.eliminated and len(state.outside) > 1:
         facts.append(
-            f"{listing(state.outside)} étaient encore dehors. Le sol prend le moins riche."
+            tr(
+                "{names} étaient encore dehors. Le sol prend le moins riche.",
+                names=listing(state.outside),
+            )
         )
     return facts
 
@@ -521,7 +559,7 @@ def summary_facts(state: FloorState) -> list[str]:
 def _lie_fact(liar: str, victim: str, me: str) -> str:
     """Un mensonge prouvé, raconté du point de vue du joueur."""
     if liar == me:
-        return f"Vous avez menti à {first_name(victim)}, et cela s'est su."
+        return tr("Vous avez menti à {name}, et cela s'est su.", name=first_name(victim))
     if victim == me:
-        return f"{first_name(liar)} vous a menti sur votre code."
-    return f"{first_name(liar)} a menti à {first_name(victim)}."
+        return tr("{name} vous a menti sur votre code.", name=first_name(liar))
+    return tr("{name} a menti à {victim}.", name=first_name(liar), victim=first_name(victim))
