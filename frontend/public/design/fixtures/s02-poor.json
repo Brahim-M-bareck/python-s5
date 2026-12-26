@@ -1,0 +1,119 @@
+{
+ "_fixture": "TEST DATA ONLY - transition scenario 's02-poor' (floor 2 not implemented in this branch; values are not official results).",
+ "characters": [
+  {
+   "id": "victor",
+   "integrity": 61,
+   "credits": 0,
+   "energy_cells": 0,
+   "inventory": {},
+   "eliminated": false,
+   "relations": {
+    "lena": {
+     "trust": 72,
+     "suspicion": 5
+    },
+    "adrian": {
+     "trust": 30,
+     "suspicion": 45
+    },
+    "emma": {
+     "trust": 58
+    }
+   }
+  },
+  {
+   "id": "lena",
+   "integrity": 100,
+   "credits": 1,
+   "energy_cells": 0,
+   "inventory": {},
+   "eliminated": false,
+   "relations": {
+    "victor": {
+     "trust": 41,
+     "suspicion": 20
+    },
+    "adrian": {
+     "trust": 25,
+     "suspicion": 35
+    },
+    "emma": {
+     "trust": 60
+    }
+   }
+  },
+  {
+   "id": "adrian",
+   "integrity": 88,
+   "credits": 2,
+   "energy_cells": 0,
+   "inventory": {},
+   "eliminated": false,
+   "relations": {
+    "victor": {
+     "trust": 48
+    },
+    "lena": {
+     "trust": 52
+    },
+    "emma": {
+     "trust": 44
+    }
+   }
+  },
+  {
+   "id": "emma",
+   "integrity": 100,
+   "credits": 1,
+   "energy_cells": 0,
+   "inventory": {},
+   "eliminated": false,
+   "relations": {
+    "victor": {
+     "trust": 64
+    },
+    "lena": {
+     "trust": 66
+    },
+    "adrian": {
+     "trust": 38,
+     "suspicion": 25
+    }
+   }
+  }
+ ],
+ "memories": {
+  "victor": {
+   "fulfilled_by": {},
+   "betrayed_by": {},
+   "betrayals_suffered": 0
+  },
+  "lena": {
+   "fulfilled_by": {},
+   "betrayed_by": {},
+   "betrayals_suffered": 0
+  },
+  "adrian": {
+   "fulfilled_by": {},
+   "betrayed_by": {},
+   "betrayals_suffered": 0
+  },
+  "emma": {
+   "fulfilled_by": {},
+   "betrayed_by": {},
+   "betrayals_suffered": 0
+  }
+ },
+ "public_events": [
+  "FLOOR2_DOCUMENT_VERIFIED_doc_1",
+  "FLOOR2_FRAGMENT_SHARED",
+  "FLOOR2_DOOR_OPENED"
+ ],
+ "private_notes": {
+  "victor": "[s02-poor] Victor connait seul un raccourci de l'etage 1 (TEST).",
+  "lena": "[s02-poor] Lena a archive un document de l'etage 2 que personne d'autre n'a lu (TEST).",
+  "adrian": "[s02-poor] Adrian a secretement promis une faveur a un contact (TEST).",
+  "emma": "[s02-poor] Emma a entendu un aveu qu'elle n'a partage avec personne (TEST)."
+ }
+}

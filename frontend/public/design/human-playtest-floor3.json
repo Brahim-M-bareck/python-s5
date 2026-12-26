@@ -1,0 +1,111 @@
+{
+  "_fixture": "TEST DATA ONLY — Deterministic historical Floors 1–2 snapshot for human playtesting of Floor 3. Floors 1 and 2 are NOT implemented or modified here.",
+  "floor_history": {
+    "floor_1": "نجا فيكتور ولينا وأدريان وإيما من اختبار الطابق الأول بتفاوت واضح في السلامة والموارد.",
+    "floor_2": "تم توثيق مستند عام رسمي وفتح بوابة الطابق الثاني، لكنْ وقعت خيانة سابقة من أدريان تجاه لينا وبقيت الشكوك قائمة."
+  },
+  "characters": [
+    {
+      "id": "victor",
+      "integrity": 92,
+      "credits": 10,
+      "energy_cells": { "victor": 0, "lena": 0, "adrian": 0, "emma": 0 },
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "lena": { "trust": 52, "affinity": 50, "suspicion": 22, "hostility": 0 },
+        "adrian": { "trust": 32, "affinity": 40, "suspicion": 45, "hostility": 8 },
+        "emma": { "trust": 68, "affinity": 62, "suspicion": 5, "hostility": 0 }
+      }
+    },
+    {
+      "id": "lena",
+      "integrity": 100,
+      "credits": 6,
+      "energy_cells": { "victor": 0, "lena": 0, "adrian": 0, "emma": 0 },
+      "inventory": { "confidential_document": 1 },
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 44, "affinity": 46, "suspicion": 20, "hostility": 0 },
+        "adrian": { "trust": 24, "affinity": 30, "suspicion": 42, "hostility": 12 },
+        "emma": { "trust": 62, "affinity": 56, "suspicion": 4, "hostility": 0 }
+      }
+    },
+    {
+      "id": "adrian",
+      "integrity": 88,
+      "credits": 12,
+      "energy_cells": { "victor": 0, "lena": 0, "adrian": 0, "emma": 0 },
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 42, "affinity": 45, "suspicion": 18, "hostility": 0 },
+        "lena": { "trust": 38, "affinity": 40, "suspicion": 25, "hostility": 5 },
+        "emma": { "trust": 46, "affinity": 48, "suspicion": 12, "hostility": 0 }
+      }
+    },
+    {
+      "id": "emma",
+      "integrity": 96,
+      "credits": 7,
+      "energy_cells": { "victor": 0, "lena": 0, "adrian": 0, "emma": 0 },
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 68, "affinity": 62, "suspicion": 4, "hostility": 0 },
+        "lena": { "trust": 64, "affinity": 58, "suspicion": 0, "hostility": 0 },
+        "adrian": { "trust": 34, "affinity": 40, "suspicion": 30, "hostility": 5 }
+      }
+    }
+  ],
+  "memories": {
+    "victor": {
+      "fulfilled_by": { "emma": 1 },
+      "betrayed_by": {},
+      "betrayals_suffered": 0,
+      "conversations": [
+        { "with": "emma", "topic": "floor2_cooperation", "answer": "accepted", "turn": -2 }
+      ],
+      "answered_offers": { "emma": "accepted" }
+    },
+    "lena": {
+      "fulfilled_by": { "emma": 1 },
+      "betrayed_by": { "adrian": 1 },
+      "betrayals_suffered": 1,
+      "conversations": [
+        { "with": "adrian", "topic": "floor2_cooperation", "answer": "refused", "turn": -3 },
+        { "with": "emma", "topic": "floor2_cooperation", "answer": "accepted", "turn": -1 }
+      ],
+      "answered_offers": { "adrian": "refused", "emma": "accepted" }
+    },
+    "adrian": {
+      "fulfilled_by": {},
+      "betrayed_by": {},
+      "betrayals_suffered": 0,
+      "conversations": [
+        { "with": "lena", "topic": "floor2_cooperation", "answer": "refused", "turn": -3 }
+      ],
+      "answered_offers": { "lena": "refused" }
+    },
+    "emma": {
+      "fulfilled_by": { "victor": 1 },
+      "betrayed_by": {},
+      "betrayals_suffered": 0,
+      "conversations": [
+        { "with": "victor", "topic": "floor2_cooperation", "answer": "accepted", "turn": -2 }
+      ],
+      "answered_offers": { "victor": "accepted" }
+    }
+  },
+  "public_events": [
+    "FLOOR2_DOCUMENT_VERIFIED_doc_1",
+    "FLOOR2_FRAGMENT_SHARED",
+    "FLOOR2_DOOR_OPENED"
+  ],
+  "private_notes": {
+    "victor": "ذاكرة خاصة من الطابقين 1–2: تعاونتَ مع إيما في الطابق الثاني ونجح ذلك، لكنك لا تعرف بعد من يخفي معلومة دقيقة عن بوابة الطابق الثالث.",
+    "lena": "ذاكرة خاصة بلينا: أرشفت وثيقة الطابق الثاني وحدها، وتذكّر خيانة أدريان لها — لن تشارك تلميحها بلا دليل ومبادرة.",
+    "adrian": "ذاكرة خاصة بأدريان: خرج برصيد مرتفع (12 قرشاً) وينوي استغلال المعلومات للضغط أو التضليل لصالح فوزه الشخصي.",
+    "emma": "ذاكرة خاصة بإيما: تتذكّر تعاون فيكتور معها في الطابق الثاني، وتحتفظ بتحفّظها تجاه أدريان دون إعلان ذلك."
+  }
+}
