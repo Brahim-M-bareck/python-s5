@@ -1,6 +1,10 @@
 import { describe as group, expect, it } from 'vitest'
-import { describe, note } from '../../../src/features/challenges_floors/floor_01/describe'
+import * as told from '../../../src/features/challenges_floors/floor_01/describe'
 import type { GameEvent } from '../../../src/features/challenges_floors/floor_01/types'
+
+/** Version française, relue par ces tests. Les traductions ont les leurs, dans `shared`. */
+const describe = (...args: Parameters<typeof told.describe>) => told.describe(...args)?.fr ?? null
+const note = (...args: Parameters<typeof told.note>) => told.note(...args)?.fr ?? null
 
 const event = (over: Partial<GameEvent>): GameEvent =>
   ({ type: 'whisper', actor: 'victor', target: 'lena', text: null, data: {}, ...over })
@@ -32,8 +36,8 @@ group('textes des événements', () => {
     ]
     for (const reason of reasons) {
       const change = event({ type: 'points', actor: 'lena', target: null, data: { delta: -2, reason } })
-      expect(note(change, 'emma'), reason).toMatch(/Lena.* : −2 points\.$/)
-      expect(note(change, 'lena'), reason).toMatch(/^Vo.* : −2 points\.$/)
+      expect(note(change, 'emma'), reason).toMatch(/Lena.*\u00a0: −2 points\.$/)
+      expect(note(change, 'lena'), reason).toMatch(/^Vo.*\u00a0: −2 points\.$/)
     }
   })
 

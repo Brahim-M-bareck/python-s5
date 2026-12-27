@@ -1,6 +1,7 @@
 """Routes HTTP du jeu.
 
 Cette couche traduit seulement : JSON -> service -> JSON. Aucune règle du jeu ici.
+Chaque phrase part dans les trois langues : voir `common/translate.py`.
 
     GET  /api/v1/characters             profils publics pour l'écran de choix
     POST /api/v1/games                  crée une partie, retourne le jeton une seule fois
@@ -14,12 +15,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..common.characters import PUBLIC_PROFILES
+from ..common.characters import PUBLIC_PROFILES, first_name
 from ..common.events import Event
 from ..common.options import IllegalAction
-from ..common.text import typeset_all
+from ..common.translate import Translator
+from ..translations import DICTIONARIES
 from .service import GameNotFound, GameService, SaveFailed, StaleVersion
 
+translator = Translator(*DICTIONARIES)
 router = APIRouter(prefix="/api/v1", tags=["partie"])
 
 
@@ -59,7 +62,7 @@ Token = Annotated[str, Depends(get_token)]
 def list_characters() -> dict[str, Any]:
     """Profils publics. Les secrets et objectifs des personnages n'y figurent pas."""
     profiles = [{"id": key, **value} for key, value in PUBLIC_PROFILES.items()]
-    return {"characters": typeset_all(profiles)}
+    return {"characters": [translator.localize_all(p, you=first_name(p["id"])) for p in profiles]}
 
 
 @router.post("/games", status_code=201)
@@ -72,8 +75,8 @@ def create_game(body: CreateGame, service: Service) -> dict[str, Any]:
     return {
         "game_id": game.game_id,
         "session_token": game.token,
-        "events": _to_json(game.events),
-        "state": typeset_all(game.view),
+        "events": _events_to_json(game.events, game.view["player"]),
+        "state": _view_to_json(game.view),
     }
 
 
@@ -81,7 +84,7 @@ def create_game(body: CreateGame, service: Service) -> dict[str, Any]:
 def read_game(game_id: UUID, service: Service, token: Token) -> dict[str, Any]:
     """Retourne l'état courant, par exemple après un rechargement de la page."""
     try:
-        return {"state": typeset_all(service.view(str(game_id), token))}
+        return {"state": _view_to_json(service.view(str(game_id), token))}
     except GameNotFound as error:
         raise _error(404, "NOT_FOUND", "Partie introuvable.") from error
 
@@ -99,12 +102,21 @@ def play_turn(game_id: UUID, body: PlayTurn, service: Service, token: Token) -> 
         raise _error(422, "INVALID_PLAN", "Cette action n'est pas possible.") from error
     except SaveFailed as error:
         raise _not_saved() from error
-    return {"events": _to_json(events), "state": typeset_all(view)}
+    return {"events": _events_to_json(events, view["player"]), "state": _view_to_json(view)}
 
 
-def _to_json(events: list[Event]) -> list[dict[str, Any]]:
-    """Transforme les événements en dictionnaires simples, avec une typographie soignée."""
-    return [typeset_all(vars(event)) for event in events]
+def _view_to_json(view: dict[str, Any]) -> dict[str, Any]:
+    """Traduit une vue. Ses phrases s'adressent toutes au joueur."""
+    return translator.localize_all(view, you=first_name(view["player"]))
+
+
+def _events_to_json(events: list[Event], player: str) -> list[dict[str, Any]]:
+    """Traduit les événements. Une réplique s'adresse à sa cible, un récit au joueur."""
+    listeners = [event.target if event.type == "line" else player for event in events]
+    return [
+        translator.localize_all(vars(event), you=first_name(listener) if listener else "")
+        for event, listener in zip(events, listeners, strict=True)
+    ]
 
 
 def _not_saved() -> HTTPException:

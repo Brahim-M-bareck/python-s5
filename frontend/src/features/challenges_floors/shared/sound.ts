@@ -1,129 +1,199 @@
 /**
- * Sons fabriqués en direct par le navigateur (Web Audio) : aucun fichier, aucune licence.
- * Le son démarre au premier clic, comme l'exigent les navigateurs.
+ * Vocabulaire sonore du jeu : ce que l'on entend à chaque moment de l'histoire.
+ * Les fichiers sont décrits dans `audio-catalogue.ts` et joués par `audio-engine.ts`.
+ *
+ * Règle de confidentialité : un son ne dit jamais plus que l'image et le texte. Un chuchotement
+ * sonne pareil qu'il mente ou non, un dossier lu aussi, et les pas dans le noir sont un seul
+ * fichier. Le petit geste de celui qui ment n'a aucun son : c'est au joueur de le voir.
  */
 
-let context: AudioContext | null = null
-let master: GainNode | null = null
-let drone: GainNode | null = null
-let clock: number | undefined
-let muted = false
+import type { CueId, LoopId, RoomId } from './audio-catalogue'
+import {
+  duck, isDucked, play, preload, setBackground, setClockLevel, stop, wake, type ClockLevel,
+} from './audio-engine'
+import type { BaseView, GameEvent } from './types'
 
-/** Prépare le son et lance l'ambiance : bourdon grave et horloge arrêtée qui bat. */
-export function startAudio(): void {
-  if (context) {
-    void context.resume()
-    return
-  }
-  context = new AudioContext()
-  master = context.createGain()
-  master.gain.value = muted ? 0 : 0.55
-  master.connect(context.destination)
+export { clockPhase, isMuted, setHurried, setMuted } from './audio-engine'
 
-  drone = context.createGain()
-  drone.gain.value = 0.05
-  const filter = context.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.frequency.value = 190
-  drone.connect(filter).connect(master)
-  for (const frequency of [55, 55.4, 82.5]) {
-    const oscillator = context.createOscillator()
-    oscillator.type = 'sawtooth'
-    oscillator.frequency.value = frequency
-    oscillator.connect(drone)
-    oscillator.start()
-  }
-  setClock(false)
+export type Floor = 1 | 2
+/** Musique d'une scène : calme, tendue, ou silence. */
+export type Mood = 'calm' | 'tense' | 'silent'
+
+/** Ce que l'on entend en fond, d'après ce que le joueur voit déjà. */
+interface Scenery { floor: Floor | null; dark: boolean; mood: Mood; clock: ClockLevel | null }
+
+const scenery: Scenery = { floor: null, dark: false, mood: 'calm', clock: null }
+const ROOM: Record<Floor, RoomId> = { 1: 'ri_dortoir', 2: 'ri_archives' }
+const LAMPS: Record<Floor, LoopId> = { 1: 'amb_dortoir', 2: 'amb_archives' }
+const MUTE = -120 // boucle en marche mais inaudible
+let details: number | undefined
+
+// ------------------------------------------------------------ fond sonore
+
+/** Démarre le son pendant un geste du joueur, et prépare l'étage où il va entrer. */
+export function startAudio(floor?: Floor): void {
+  if (floor) preload(floor)
+  wake()
 }
 
-export function setMuted(value: boolean): void {
-  muted = value
-  if (master && context) master.gain.setTargetAtTime(value ? 0 : 0.55, context.currentTime, 0.05)
+/** Installe le fond d'un étage, d'après l'état officiel. */
+export function enterRoom(floor: Floor, dark: boolean): void {
+  preload(floor)
+  Object.assign(scenery, { floor, dark, clock: null })
+  refresh()
+  planDetail()
 }
 
-export const isMuted = () => muted
-
-/** Dans le noir, le bourdon se tait et l'horloge devient plus présente. */
-export function setClock(dark: boolean): void {
-  if (!context || !drone) return
-  drone.gain.setTargetAtTime(dark ? 0.012 : 0.05, context.currentTime, 0.4)
-  window.clearInterval(clock)
-  let high = false
-  clock = window.setInterval(() => {
-    high = !high
-    tone(high ? 1500 : 1150, 0.03, dark ? 0.16 : 0.025, 'square')
-  }, 1000)
+/** Dans le noir, les flammes et la musique se taisent et l'horloge devient proche. */
+export function setDarkness(dark: boolean): void {
+  scenery.dark = dark
+  refresh(dark ? 0.5 : 1.5)
 }
 
-/** Arrête l'horloge quand on quitte la partie. */
+/** Change la musique sans changer de lieu. */
+export function setMood(mood: Mood, fade = 2.5): void {
+  scenery.mood = mood
+  refresh(fade)
+}
+
+/** Choisit la musique d'après l'état public de la partie, à la fin de chaque tour. */
+export function followStory(view: BaseView): void {
+  setMood(moodOf(view))
+}
+
+/** Tension visible par tous : la porte s'ouvre, le temps manque, ou l'on vote. */
+export function moodOf({ floor, phase, turn, max_turns }: Pick<BaseView, 'floor' | 'phase' | 'turn' | 'max_turns'>): Mood {
+  if (phase === 'vote' || phase === 'last_call' || phase === 'dark') return 'tense'
+  const share = turn / max_turns
+  if (phase === 'door') return share > 0.3 ? 'tense' : 'calm'
+  if (floor === 2 && phase === 'desk') return share > 0.55 ? 'tense' : 'calm'
+  return 'calm'
+}
+
+/** Quitte la partie : tout s'efface en douceur. */
 export function stopAudio(): void {
-  window.clearInterval(clock)
-  void context?.close()
-  context = master = drone = null
+  Object.assign(scenery, { floor: null, dark: false, mood: 'calm', clock: null })
+  window.clearTimeout(details)
+  setClockLevel('off')
+  setBackground({}, null)
 }
 
-function tone(
-  frequency: number, duration: number, volume: number,
-  type: OscillatorType = 'sine', delay = 0, end = frequency,
-): void {
-  if (!context || !master) return
-  const at = context.currentTime + delay
-  const oscillator = context.createOscillator()
-  const gain = context.createGain()
-  oscillator.type = type
-  oscillator.frequency.setValueAtTime(frequency, at)
-  oscillator.frequency.exponentialRampToValueAtTime(end, at + duration)
-  gain.gain.setValueAtTime(volume, at)
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
-  oscillator.connect(gain).connect(master)
-  oscillator.start(at)
-  oscillator.stop(at + duration)
+/** Applique le décor sonore courant. */
+function refresh(fade?: number): void {
+  const { floor, dark, mood, clock } = scenery
+  if (!floor) return
+  // Les deux musiques tournent toujours ensemble : la tension s'ajoute au calme, un peu retiré.
+  const level = (wanted: boolean, gain = 0) => (wanted && !dark ? gain : MUTE)
+  const tense = mood === 'tense'
+  setBackground({
+    [LAMPS[floor]]: dark ? MUTE : 0,
+    ...(floor === 1 && { amb_noir: dark ? 0 : MUTE }),
+    [`mus${floor}_calme`]: level(mood !== 'silent', tense ? -5 : 0),
+    [`mus${floor}_tension`]: level(tense),
+  }, ROOM[floor], fade)
+  // L'horloge n'existe qu'à l'étage 1. Elle revient à l'étage 2 devant la photographie.
+  setClockLevel(clock ?? (floor === 1 ? (dark ? 'near' : 'far') : 'off'))
 }
 
-function noise(duration: number, volume: number, cutoff: number, delay = 0): void {
-  if (!context || !master) return
-  const at = context.currentTime + delay
-  const buffer = context.createBuffer(1, context.sampleRate * duration, context.sampleRate)
-  const samples = buffer.getChannelData(0)
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-  const source = context.createBufferSource()
-  source.buffer = buffer
-  const filter = context.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.frequency.value = cutoff
-  const gain = context.createGain()
-  gain.gain.setValueAtTime(volume, at)
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
-  source.connect(filter).connect(gain).connect(master)
-  source.start(at)
+/** De loin en loin, un détail de la pièce. Jamais dans le noir, ni pendant un silence voulu. */
+function planDetail(): void {
+  window.clearTimeout(details)
+  details = window.setTimeout(() => {
+    const { floor, dark, mood } = scenery
+    if (floor && !dark && mood !== 'silent' && !isDucked()) play(floor === 1 ? 'detail_dortoir' : 'detail_archives')
+    planDetail()
+  }, 16_000 + Math.random() * 22_000)
+}
+
+// ------------------------------------------------------------ sons des scènes
+
+const LETTERS: Record<NonNullable<GameEvent['actor']>, CueId> = {
+  victor: 'lettre_victor', lena: 'lettre_lena', adrian: 'lettre_adrian', emma: 'lettre_emma',
+  axiome: 'lettre_axiome', archivist: 'lettre_archiviste',
 }
 
 export const sounds = {
-  step: () => noise(0.07, 0.1, 520),
-  letter: () => tone(420, 0.025, 0.018, 'triangle'),
-  click: () => tone(640, 0.05, 0.07, 'triangle'),
-  gain: () => { tone(660, 0.16, 0.12); tone(990, 0.28, 0.1, 'sine', 0.09) },
-  loss: () => { tone(240, 0.24, 0.14, 'triangle', 0, 130) },
-  whisper: () => { noise(0.35, 0.07, 3200); noise(0.4, 0.06, 2600, 0.4) },
-  locker: () => { noise(0.09, 0.3, 1400); tone(190, 0.25, 0.12, 'square', 0.05, 90) },
-  smash: () => { noise(0.4, 0.55, 900); tone(80, 0.4, 0.4, 'sine', 0, 35) },
-  insert: () => { tone(880, 0.09, 0.09, 'square'); tone(320, 0.2, 0.12, 'square', 0.08) },
-  reject: () => { tone(170, 0.16, 0.14, 'square'); tone(150, 0.26, 0.14, 'square', 0.18) },
-  lever: () => { noise(0.14, 0.4, 1100); tone(120, 0.3, 0.2, 'sawtooth', 0.04, 60) },
-  door: () => { noise(1.1, 0.34, 260); tone(52, 1.1, 0.3, 'sine', 0, 40) },
-  slam: () => { noise(0.6, 0.8, 420); tone(62, 0.8, 0.6, 'sine', 0, 28) },
-  knock: () => [0, 0.45, 0.9].forEach((delay) => {
-    tone(150, 0.14, 0.4, 'triangle', delay, 80)
-    noise(0.05, 0.22, 1500, delay)
-  }),
-  dark: () => tone(300, 1.4, 0.2, 'sine', 0, 42),
-  light: () => { noise(0.5, 0.08, 2400); tone(330, 0.8, 0.07, 'sine', 0.1, 440) },
-  paper: () => { noise(0.12, 0.12, 4200); noise(0.1, 0.08, 3000, 0.1) },
-  shred: () => { for (let i = 0; i < 9; i++) noise(0.12, 0.3, 1200 + (i % 3) * 500, i * 0.1) },
-  descent: () => { tone(140, 3, 0.25, 'sawtooth', 0, 36); noise(2.8, 0.2, 200) },
-  reveal: () => [220, 330, 415, 660].forEach((f, i) => tone(f, 2.4, 0.06, 'sine', i * 0.16)),
-  /** Mêmes pas, que quelqu'un revienne ou non : le son ne doit rien révéler. */
-  footstepsBehindDoor: () => {
-    for (let i = 0; i < 6; i++) noise(0.09, 0.05 + i * 0.022, 340, i * 0.42)
+  // Interface et textes
+  click: () => play('clic'),
+  letter: (speaker: GameEvent['actor']) => play(speaker ? LETTERS[speaker] : 'lettre_recit', { drift: 0.03 }),
+  card: () => play('choix_document'),
+  gain: () => play('gain', { spacing: 0.2 }),
+  loss: () => play('perte', { spacing: 0.2 }),
+
+  // Personnages
+  /** Un pas. Ceux des autres sont un peu plus lointains que ceux du joueur. */
+  step: (own: boolean) =>
+    play(scenery.floor === 2 ? 'pas_archives' : 'pas_pierre', { gain: own ? 0 : -4, drift: 0.04, spacing: 0.07 }),
+  whisper: () => { duck(6, 1); play('chuchotement') },
+  showCode: () => play('code_montre'),
+  fear: () => play('peur'),
+  axiome: () => play('axiome_parle'),
+  memory: () => { duck(8, 3); play('st_souvenir') },
+
+  // Coffres, serrure et leviers
+  locker: () => play('casier_ouvre'),
+  smash: () => { duck(8, 1.2); play('casier_force') },
+  codeRefused: () => play('casier_refus'),
+  insert: () => play('serrure_insere'),
+  lockRefused: () => play('serrure_refus'),
+  lockComplete: () => { duck(5, 1.4); play('serrure_complete') },
+  lever: () => play('levier_tire'),
+  leverReleased: () => play('levier_lache'),
+
+  // Porte
+  door: (opens: boolean) => {
+    stop(opens ? 'porte_descend' : 'porte_monte')
+    play(opens ? 'porte_monte' : 'porte_descend', { alone: true })
+  },
+  slam: () => { duck(12, 1.8); play('porte_claque') },
+  /** Un seul coup : la scène en demande trois, au rythme de l'image. */
+  knock: () => { duck(8, 0.8); play('coup_verre') },
+  saved: () => { duck(8, 4); play('st_reussite') },
+  failed: () => { duck(8, 3); play('st_echec') },
+
+  // Lumière et obscurité
+  /** Réveil : le premier bracelet s'allume dans la pièce noire. */
+  wakeUp: () => { setDarkness(true); play('st_eveil'); play('bracelet_eveil', { delay: 0.15 }) },
+  dark: () => play('extinction'),
+  light: () => play('rallumage'),
+  bracelet: () => play('bracelet_noir'),
+  /** Toujours le même fichier, que quelqu'un revienne ou non : le son ne doit rien révéler. */
+  footstepsBehindDoor: () => { play('bracelet_noir'); play('pas_derriere_porte', { delay: 0.2 }) },
+
+  // Grands moments
+  descent: () => {
+    duck(14, 5)
+    play('dalle_descente')
+    play('st_elimine', { delay: 0.8 })
+  },
+  letterRevealed: () => { duck(10, 4.5); play('st_lettre') },
+
+  // Archives
+  lamp: () => play('lampe_allume'),
+  paper: () => play('papier_prend'),
+  paperFlies: () => play('papier_vole', { spacing: 0.06 }),
+  fileRead: () => play('dossier_lu'),
+  shred: () => { duck(5, 1.4); play('broyeur') },
+  sign: () => play('signature'),
+  stamp: () => { duck(5, 0.8); play('tampon') },
+  drawer: () => play('tiroir'),
+  forgery: () => { duck(10, 3.5); play('faux_brule'); play('st_echec', { delay: 0.5 }) },
+  crate: () => play('caisse'),
+  emptyChair: () => { duck(6, 2); play('chaise_vide') },
+  tooLate: () => play('trop_tard'),
+  vote: () => { duck(8, 2.4); play('st_vote') },
+  archivistWakes: () => play('archiviste_eveil'),
+  archivist: (angry: boolean) => play(angry ? 'archiviste_colere' : 'archiviste_parle'),
+
+  /** La photographie : la musique se tait et l'horloge de l'étage 1 revient. */
+  photo: () => {
+    play('st_photo')
+    scenery.clock = 'far'
+    setMood('silent', 0.6)
+  },
+  /** La photographie disparaît : l'horloge s'arrête et la pièce reprend. */
+  photoEnds: () => {
+    scenery.clock = null
+    setMood('calm', 3)
   },
 }

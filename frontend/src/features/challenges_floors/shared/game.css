@@ -8,7 +8,7 @@
   --dust: #bfa684;
   --bracelet: #8fe3f5;
   --blood: #ff9079;
-  font-family: "Palatino Linotype", Palatino, "URW Palladio L", "Book Antiqua", Georgia, serif;
+  font-family: Amiri, "Palatino Linotype", Palatino, "URW Palladio L", "Book Antiqua", Georgia, serif;
   color: var(--paper);
   background: var(--night);
 }
@@ -27,7 +27,7 @@ ul { list-style: none; }
   background-size: 800% 100%; image-rendering: pixelated;
 }
 .bracelet { color: var(--bracelet); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.error { background: #4d1710; border-left: 4px solid var(--blood); padding: 10px 14px; }
+.error { background: #4d1710; border-inline-start: 4px solid var(--blood); padding: 10px 14px; }
 kbd {
   font: 700 1em ui-monospace, monospace; color: var(--bracelet);
   background: #0008; padding: 1px 7px; border-radius: 3px;
@@ -36,10 +36,10 @@ kbd {
 /* --- Choix du personnage --- */
 .select {
   min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 32px;
-  padding: 32px 20px; background: radial-gradient(circle at 50% 35%, #41230f, var(--night) 68%);
+  padding: 76px 20px 32px; background: radial-gradient(circle at 50% 35%, #41230f, var(--night) 68%);
 }
 .select header { text-align: center; }
-.select h1 { font-size: clamp(3rem, 9vw, 6rem); letter-spacing: .16em; margin-right: -.16em; font-weight: 400; }
+.select h1 { font-size: clamp(3rem, 9vw, 6rem); letter-spacing: .16em; margin-inline-end: -.16em; font-weight: 400; }
 .select header p { color: var(--dust); font-size: 1.15rem; }
 .cast { display: grid; grid-template-columns: repeat(4, minmax(0, 250px)); gap: 16px; }
 .cast button {
@@ -62,10 +62,10 @@ kbd {
   position: absolute; inset: 16px 16px auto; display: flex; justify-content: space-between;
   align-items: flex-start; gap: 16px; pointer-events: none;
 }
-.challenge, .others li, .me, .actions button, .dialogue, .mute {
+.challenge, .others li, .me, .actions button, .dialogue, .mute, .languages {
   background: var(--wood); border: 2px solid var(--edge);
 }
-.challenge { padding: 12px 16px; max-width: 370px; }
+.challenge { padding: 12px 16px; max-width: min(370px, 50vw - 96px); }
 .challenge h2 { font-size: 1.4rem; font-weight: 400; }
 .challenge summary { cursor: pointer; pointer-events: auto; color: var(--dust); font-size: .85rem; }
 .challenge summary:focus-visible { outline: 3px solid var(--bracelet); outline-offset: 2px; }
@@ -74,7 +74,7 @@ kbd {
 .left { display: grid; gap: 8px; justify-items: start; }
 .notes { display: grid; gap: 4px; }
 .notes li {
-  background: #0c0706d9; border-left: 3px solid var(--lantern); padding: 3px 10px;
+  background: #0c0706d9; border-inline-start: 3px solid var(--lantern); padding: 3px 10px;
   font-size: .95rem; animation: rise .22s ease-out;
 }
 .notes li:not(:last-child) { color: var(--dust); }
@@ -82,9 +82,9 @@ kbd {
 .turns { display: flex; align-items: center; gap: 5px; }
 .turns i { width: 14px; height: 6px; background: #ffffff26; }
 .turns i.spent { background: var(--lantern); }
-.turns span { margin-left: 6px; font-size: .9rem; white-space: nowrap; }
+.turns span { margin-inline-start: 6px; font-size: .9rem; white-space: nowrap; }
 .others { display: grid; gap: 6px; }
-.others li { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; min-width: 200px; }
+.others li { display: flex; align-items: center; gap: 10px; padding-block: 4px; padding-inline: 4px 12px; min-width: 200px; }
 .others .portrait { width: 48px; }
 .others li div { display: grid; flex: 1; }
 .gone .portrait { filter: grayscale(1) brightness(.6); }
@@ -94,7 +94,20 @@ kbd {
 .impression.WARY { color: var(--lantern); }
 .impression.HOSTILE { color: var(--blood); }
 .promise { font-size: .88rem; font-style: italic; }
-.mute { position: fixed; top: 16px; left: 50%; translate: -50%; padding: 6px 12px; font-size: .85rem; }
+
+/* Langue et son, en haut de tous les écrans. */
+.tools {
+  position: fixed; z-index: 1; top: 16px; left: 50%; translate: -50%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.mute { padding: 6px 12px; font-size: .85rem; white-space: nowrap; }
+.languages { display: flex; }
+.languages button { background: none; border: 0; padding: 6px 12px; font-size: .85rem; color: var(--dust); }
+.languages button + button { border-inline-start: 1px solid var(--edge); }
+.languages button:hover { color: var(--paper); }
+.languages button[aria-pressed='true'] { background: var(--lantern); color: #24130a; }
+.languages .short { display: none; }
+
 
 .bottom {
   position: absolute; inset: auto 16px 16px; display: flex; flex-wrap: wrap; align-items: flex-end;
@@ -102,13 +115,13 @@ kbd {
 }
 .bottom > * { pointer-events: auto; }
 .bottom .error { width: 100%; max-width: 860px; margin: 0 auto; }
-.me { display: flex; gap: 12px; padding: 10px 14px 10px 10px; max-width: min(350px, 30vw); }
+.me { display: flex; gap: 12px; padding-block: 10px; padding-inline: 10px 14px; max-width: min(350px, 30vw); }
 .me .portrait { width: 88px; }
-.me strong { font-size: 1.15rem; margin-right: 10px; }
+.me strong { font-size: 1.15rem; margin-inline-end: 10px; }
 .me li { font-size: .95rem; line-height: 1.4; }
 .actions { display: grid; gap: 6px; flex: 0 1 min(440px, 38vw); }
 .actions button {
-  display: flex; align-items: center; gap: 12px; text-align: left; padding: 7px 12px;
+  display: flex; align-items: center; gap: 12px; text-align: start; padding: 7px 12px;
   transition: border-color .15s, transform .15s;
 }
 .actions button:hover, .actions button:focus-visible { border-color: var(--lantern); transform: translateX(4px); }
@@ -125,19 +138,21 @@ kbd {
   position: absolute; inset: auto 0 0; height: 4px; background: var(--lantern);
   transform-origin: left; animation: drain linear both;
 }
+[dir='rtl'] .auto i { transform-origin: right; }
+[dir='rtl'] .actions button:is(:hover, :focus-visible) { transform: translateX(-4px); }
 @keyframes drain { from { transform: scaleX(0); } }
 
 .dialogue {
   margin: 0 auto;
   display: flex; align-items: center; gap: 18px; width: min(860px, 100%); min-height: 148px;
-  padding: 12px 20px 26px 12px; text-align: left; position: relative; animation: rise .22s ease-out;
+  padding-block: 12px 26px; padding-inline: 12px 20px; text-align: start; position: relative; animation: rise .22s ease-out;
 }
 .dialogue .portrait { width: 112px; }
 .dialogue .speech { display: grid; gap: 4px; font-size: 1.35rem; line-height: 1.4; align-content: center; }
 .dialogue .speech strong { color: var(--lantern); font-size: 1.05rem; }
-.dialogue.voice { justify-content: center; text-align: center; padding-left: 20px; }
+.dialogue.voice { justify-content: center; text-align: center; padding-inline-start: 20px; }
 .dialogue.voice .speech strong { letter-spacing: .2em; color: var(--bracelet); }
-.dialogue small { position: absolute; right: 14px; bottom: 7px; color: var(--dust); opacity: 0; }
+.dialogue small { position: absolute; inset-inline-end: 14px; bottom: 7px; color: var(--dust); opacity: 0; }
 .dialogue small.ready { opacity: 1; }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 
@@ -149,7 +164,7 @@ kbd {
 .documents { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .documents li { display: grid; }
 .document {
-  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 8px; min-height: 130px;
+  display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 8px; min-height: 130px;
   background: #ecdcb6; color: #2c1a0e; border: 3px solid #7a5736; font-size: .88rem; line-height: 1.25;
   transition: transform .15s;
 }
@@ -167,7 +182,7 @@ kbd {
 /* --- Bilan --- */
 .summary {
   min-height: 100vh; display: grid; justify-items: center; align-content: center; gap: 26px;
-  padding: 40px 20px; background: radial-gradient(circle at 50% 0, #1b3038, var(--night) 60%);
+  padding: 76px 20px 40px; background: radial-gradient(circle at 50% 0, #1b3038, var(--night) 60%);
 }
 .summary h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 400; text-align: center; }
 .summary blockquote {
@@ -181,16 +196,30 @@ kbd {
 .results .portrait { width: 112px; }
 .results span:last-child, .results .fate { color: var(--dust); font-size: 1rem; }
 .results .gone .fate { color: var(--blood); }
-.account { font-size: .92rem; color: var(--dust); text-align: left; margin-top: 6px; }
-.results .account li { display: block; padding: 0; background: none; border: 0; text-align: left; }
+.account { font-size: .92rem; color: var(--dust); text-align: start; margin-top: 6px; }
+.results .account li { display: block; padding: 0; background: none; border: 0; text-align: start; }
 .account b { color: var(--paper); font-variant-numeric: tabular-nums; }
 .summary h1:focus { outline: none; }
 .facts { width: min(40em, 100%); line-height: 1.5; }
 .facts h2 { font-size: 1.15rem; margin: 12px 0 4px; }
-.facts ol { padding-left: 1.4em; }
-.error button { margin-left: 12px; background: var(--paper); color: #24130a; border: 0; padding: 4px 12px; }
+.facts ol { padding-inline-start: 1.4em; }
+.error button { margin-inline-start: 12px; background: var(--paper); color: #24130a; border: 0; padding: 4px 12px; }
 .quiet { background: none; border: 0; text-decoration: underline; color: var(--dust); }
 .primary { background: var(--lantern); color: #24130a; border: 0; padding: 13px 30px; font-size: 1.15rem; }
+
+/* L'arabe s'écrit attaché, sans italique, et ses lettres sont plus petites à taille égale. */
+[lang='ar'] :is(.select h1, .speech strong) { letter-spacing: normal; }
+[lang='ar'] :is(em, blockquote, .promise) { font-style: normal; }
+[lang='ar'] :is(.rule, .others span, .me li, .actions small, .document, .notes li, .account, .dialogue small) { font-size: 1rem; }
+[lang='ar'] .dialogue .speech { font-size: 1.5rem; line-height: 1.5; }
+
+/* Largeur moyenne : la langue et le son se superposent entre les deux panneaux du haut. */
+@media (max-width: 1240px) {
+  .tools { flex-direction: column; gap: 6px; }
+  .cinema .tools { flex-direction: row; }
+  .languages .long { display: none; }
+  .languages .short { display: inline; }
+}
 
 /* Écrans étroits : panneaux en haut et en bas, la caméra se place entre les deux. */
 @media (max-width: 900px) {
@@ -206,7 +235,11 @@ kbd {
   .document { min-height: 96px; padding: 6px 8px; font-size: .84rem; }
   .document:hover:enabled, .document[aria-pressed='true'] { transform: none; }
   .bottom { inset: auto 8px 8px; gap: 6px; }
-  .top { inset: 8px 8px auto; gap: 8px; }
+  /* La langue et le son forment une ligne, au-dessus des panneaux. */
+  .tools { top: 6px; flex-direction: row; }
+  .tools button { padding-block: 3px; }
+  .top { inset: 44px 8px auto; gap: 8px; }
+  .select, .summary { padding-top: 56px; }
   .others .portrait, .me .portrait { display: none; }
   .challenge { padding: 6px 10px; }
   .challenge h2 { font-size: 1.15rem; }
@@ -215,8 +248,9 @@ kbd {
   .turns i { flex: 0 1 14px; min-width: 5px; }
   .notes li { font-size: .84rem; }
   .notes li:not(:last-child) { display: none; }
-  .left { min-width: 0; }
-  .others { flex: none; }
+  .left { min-width: 0; grid-template-columns: minmax(0, auto); }
+  .challenge { max-width: min(370px, 100%); }
+  .others { flex: none; max-width: 46vw; }
   .others li { min-width: 0; padding: 3px 8px; }
   .actions button:focus-visible, .dialogue:focus-visible { outline-offset: -3px; }
   .me, .actions, .auto { flex: 1 1 100%; max-width: none; }
@@ -224,7 +258,6 @@ kbd {
   .actions { gap: 4px; }
   .actions button { padding: 5px 10px; }
   .actions small { font-size: .82rem; line-height: 1.2; }
-  .mute { position: absolute; top: auto; left: auto; right: 0; bottom: calc(100% + 6px); translate: none; }
   .dialogue { min-height: 120px; }
   .dialogue .portrait { width: 80px; flex: none; }
   .dialogue .speech { font-size: 1.1rem; }
@@ -232,10 +265,10 @@ kbd {
 
 /* Écrans bas (téléphone couché, zoom à 200 %) : tout se resserre et les actions défilent. */
 @media (max-height: 520px) {
-  .others { gap: 3px; }
+  .others { gap: 3px; max-width: calc(54vw - 170px); }
   .others li { padding: 1px 8px; gap: 8px; min-width: 0; }
   .others .portrait, .me .portrait { display: none; }
-  .others li div { display: flex; gap: 8px; align-items: baseline; }
+  .others li div { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
   .others .bracelet, .me .bracelet { font-size: 1.1rem; }
   .challenge { max-width: 46vw; padding: 4px 10px; }
   .challenge h2 { font-size: 1.05rem; }
@@ -264,7 +297,12 @@ kbd {
   .dialogue { min-height: 92px; padding: 8px 16px 20px 8px; }
   .dialogue .portrait { width: 68px; }
   .dialogue .speech { font-size: 1.05rem; line-height: 1.25; }
-  .mute { padding: 2px 10px; }
+  /* Entre les deux panneaux, sans prendre de hauteur. */
+  .top { inset-block-start: 6px; }
+  .tools { top: 6px; left: auto; inset-inline-start: calc(46vw + 16px); translate: none; flex-direction: column; gap: 4px; }
+  .tools button { padding-block: 1px; }
+  .select .tools, .summary .tools { left: 50%; right: auto; translate: -50%; }
+  .cinema .tools { inset-inline: auto 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

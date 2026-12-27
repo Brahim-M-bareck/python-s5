@@ -110,3 +110,45 @@ def test_game_survives_a_server_restart(tmp_path: Path) -> None:
     after = TestClient(create_app(str(tmp_path)))
     assert after.get(url, headers=headers).json()["state"] == state
     assert body["session_token"] not in next(tmp_path.glob("*.json")).read_text()
+
+
+def test_campaign_reaches_floor_two_and_survives_a_restart(tmp_path: Path) -> None:
+    """On monte une seule fois, les points suivent, et la reprise retrouve l'étage 2."""
+    client = TestClient(create_app(str(tmp_path)))
+    climbed = 0
+    for _ in range(12):
+        url, headers, body = create(client, "lena")
+        state = body["state"]
+
+        def play(action: str, version: int, url=url, headers=headers):
+            turn = {"action": action, "expected_state_version": version}
+            return client.post(f"{url}/turns", json=turn, headers=headers)
+
+        assert play("next_floor", state["version"]).status_code == 422, (
+            "l'étage 1 n'est pas terminé"
+        )
+        while state["phase"] != "finished":
+            state = play(state["options"][0]["id"], state["version"]).json()["state"]
+        if not state["can_continue"]:
+            continue
+        before = {c["id"]: c["points"] for c in state["characters"] if not c["eliminated"]}
+        version = state["version"]
+        state = play("next_floor", version).json()["state"]
+        assert state["floor"] == 2 and state["version"] == version + 1
+        assert {c["id"]: c["points"] for c in state["characters"]} == before
+        assert play("next_floor", state["version"]).status_code == 422
+        after = TestClient(create_app(str(tmp_path)))
+        assert after.get(url, headers=headers).json()["state"] == state
+        climbed += 1
+    assert climbed
+
+
+def test_every_sentence_arrives_in_three_languages(client: TestClient) -> None:
+    """La page change de langue sans rien redemander au serveur."""
+    _, _, body = create(client, "adrian")
+    label = body["state"]["options"][0]["label"]
+    assert label["fr"].startswith("Montrer mon poignet à ")
+    assert label["en"].startswith("Show my wrist to ")
+    assert label["ar"].startswith("إظهار معصمي لـ")
+    profiles = client.get("/api/v1/characters").json()["characters"]
+    assert profiles[1]["role"] == {"fr": "L’Analyste", "en": "The Analyst", "ar": "المحلِّلة"}

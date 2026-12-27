@@ -7,7 +7,8 @@ import pytest
 
 from axiome.features.challenges_floors.common.bonds import Bonds, PointChange, impression
 from axiome.features.challenges_floors.common.characters import of
-from axiome.features.challenges_floors.common.text import amount, signed, typeset, typeset_all
+from axiome.features.challenges_floors.common.text import amount, signed, tr, typeset
+from axiome.features.challenges_floors.common.translate import Translator
 
 
 @dataclass
@@ -31,11 +32,37 @@ class Group(Bonds):
     )
 
 
-def test_typeset_uses_french_typography_and_keeps_hours_and_ids() -> None:
+def test_typeset_uses_french_typography_and_keeps_hours() -> None:
     assert typeset("« L'heure ? » 03:17 !") == "«\u00a0L’heure\u00a0?\u00a0» 03:17\u00a0!"
-    assert typeset_all({"id": "deposit:doc_1", "list": ["d'ici", 3, None, True]}) == {
+
+
+def test_a_message_reads_as_french_and_keeps_its_blanks() -> None:
+    message = tr("{name} est [name:venu|venue]. Coût : {cost}.", name="Lena", cost=amount(2))
+    assert message == "Lena est venue. Coût\u00a0: 2 points."
+    assert typeset(message) is message
+
+
+def test_translator_writes_three_languages_and_keeps_ids() -> None:
+    translator = Translator(
+        {
+            "L'eau est à {name}.": ("The water is {name}'s.", "[you:اشرب|اشربي]، الماء لـ{name}."),
+            "Lena": ("Lena", "لينا"),
+        }
+    )
+    sentence = tr("L'eau est à {name}.", name="Lena")
+    reply = {"id": "deposit:doc_1", "list": [sentence, 3, None, True]}
+    assert translator.localize_all(reply, you="Emma") == {
         "id": "deposit:doc_1",
-        "list": ["d’ici", 3, None, True],
+        "list": [
+            {
+                "fr": "L’eau est à Lena.",
+                "en": "The water is Lena's.",
+                "ar": "اشربي، الماء لـلينا.",
+            },
+            3,
+            None,
+            True,
+        ],
     }
 
 

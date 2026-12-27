@@ -6,7 +6,7 @@
 import * as Phaser from 'phaser'
 import { DARK_LEVEL, DEPTH, LIGHT_LEVEL, RoomScene, SCALE, WHO, startRoom } from '../shared/room-scene'
 import type { Point } from '../shared/floor-plan'
-import { setClock, sounds } from '../shared/sound'
+import { clockPhase, enterRoom, sounds } from '../shared/sound'
 import {
   DOOR, LANDING_SPOTS, LETTERS, LOCKER_LIDS, LOCKER_SPOTS, PLAN, SPOTS, THRESHOLD_SPOTS, WAITING_SPOTS,
 } from './map'
@@ -76,9 +76,9 @@ export class FloorOneScene extends RoomScene {
   /** La trotteuse bat sans jamais avancer : l'horloge reste à 3 h 17. */
   private createClockHand(): void {
     const hand = this.add.rectangle(1002, 448, 3, 24, 0x9c2f22).setOrigin(0.5, 1).setDepth(-4)
-    this.tweens.add({
-      targets: hand, angle: { from: 0, to: 7 }, duration: 90, hold: 60, yoyo: true,
-      repeat: -1, repeatDelay: 760,
+    // Elle suit l'heure du son : le geste et le tic tombent ensemble.
+    this.events.on(Phaser.Scenes.Events.UPDATE, () => {
+      hand.setAngle(7 * Math.max(0, 1 - Math.abs(clockPhase() - 0.07) / 0.09))
     })
   }
 
@@ -95,8 +95,7 @@ export class FloorOneScene extends RoomScene {
       const { id } = character
       const holds = view.holder === id && view.door_open
       const place = holds ? SPOTS.lever : this.homeOf(id)
-      const name = character.name.split(' ')[0]
-      this.put(id, place, id === view.player ? `${name} (vous)` : name)
+      this.put(id, place)
       if (holds) this.grip(id)
       this.actors[id].sprite.setVisible(!character.eliminated)
       this.lids[id].setVisible(!character.locker_open)
@@ -104,7 +103,7 @@ export class FloorOneScene extends RoomScene {
     this.overlay.setAlpha(this.dark ? DARK_LEVEL : LIGHT_LEVEL)
     this.lamps.forEach((light) => light.setAlpha(this.dark ? 0 : 0.26))
     this.lightBracelets(this.dark && view.holder ? [view.holder, view.player] : [])
-    setClock(this.dark)
+    enterRoom(1, this.dark)
     this.roomLever.setFrame(view.door_open ? 1 : 0)
     this.thresholdLever.setFrame(view.threshold_held ? 1 : 0)
     this.letters.forEach((letter) => letter.setAlpha(view.letter_lit ? 1 : 0))
@@ -168,6 +167,7 @@ export class FloorOneScene extends RoomScene {
   /** Réveil : la pièce est noire, seul le bracelet du joueur s'allume. */
   async wakeUp(): Promise<void> {
     this.dark = true
+    sounds.wakeUp()
     this.overlay.setAlpha(1)
     this.lamps.forEach((light) => light.setAlpha(0))
     this.lightBracelets([this.player])
@@ -225,7 +225,7 @@ export class FloorOneScene extends RoomScene {
         await this.walk(who, LOCKER_SPOTS[who])
         this.pose(who, 'interact')
         await this.wait(500)
-        sounds.reject()
+        sounds.codeRefused()
         this.emote(who, 'betrayal')
         await this.wait(700)
         return
@@ -255,12 +255,12 @@ export class FloorOneScene extends RoomScene {
         if (!who) return
         this.look(who)
         this.emote(who, 'fear')
-        sounds.reject()
+        sounds.fear()
         await this.wait(500)
         return
       case 'lock_complete':
         this.look(SPOTS.lock)
-        sounds.insert()
+        sounds.lockComplete()
         this.burst({ x: 688, y: 494 }, 0xffd27a)
         this.shake(180, 0.003)
         await this.wait(700)
@@ -303,7 +303,7 @@ export class FloorOneScene extends RoomScene {
         if (!who) return
         this.letGo(who)
         this.emote(who, 'fear', undefined, 1600)
-        sounds.lever()
+        sounds.leverReleased()
         this.roomLever.setFrame(0)
         await this.moveDoor(0.5, 650)
         return
@@ -311,6 +311,7 @@ export class FloorOneScene extends RoomScene {
         await this.wait(500)
         return
       case 'nobody_came':
+        sounds.failed()
         this.look(SPOTS.threshold)
         await this.wait(900)
         return
@@ -352,6 +353,9 @@ export class FloorOneScene extends RoomScene {
         this.roomLever.setFrame(0)
         WHO.forEach((id) => { this.letGo(id); this.rest(id) }) // plus rien à tenir
         if (who) await this.descend(who)
+        return
+      case 'memory':
+        sounds.memory()
         return
       case 'floor_finished':
         if (data.success) await this.climbStairs()
@@ -398,7 +402,7 @@ export class FloorOneScene extends RoomScene {
     this.pose(target, 'idle', from.x)
     if (whisper) sounds.whisper()
     else {
-      sounds.gain()
+      sounds.showCode()
       this.burst({ x: (from.x + to.x) / 2, y: from.y - 62 }, 0x7fe3ff)
     }
     await this.wait(whisper ? 1000 : 800)
@@ -435,7 +439,7 @@ export class FloorOneScene extends RoomScene {
     this.burst({ x: 688, y: 494 }, accepted ? 0xffd27a : 0xff5a3c)
     if (accepted) sounds.insert()
     else {
-      sounds.reject()
+      sounds.lockRefused()
       this.shake(160, 0.004)
       this.emote(who, 'fear')
     }
@@ -456,6 +460,7 @@ export class FloorOneScene extends RoomScene {
       this.letters[0].setAlpha(1)
     }
     if (this.dark) {
+      sounds.bracelet()
       const lit = WHO.filter((id) => this.actors[id].glow.getData('lit') === true)
       this.lightBracelets([...lit, who])
       this.look(SPOTS.threshold)
@@ -470,14 +475,14 @@ export class FloorOneScene extends RoomScene {
     await this.crossDoor(who)
     this.roomLever.setFrame(0)
     this.emote(who, 'victory', undefined, 1500)
-    sounds.gain()
+    sounds.saved()
     await this.moveDoor(0)
     await this.wait(400)
   }
 
   /** N s'allume dans le levier du seuil, puis dans le bois du cinquième lit. */
   private async revealLetter(): Promise<void> {
-    sounds.reveal()
+    sounds.letterRevealed()
     for (const letter of this.letters) {
       this.look({ x: letter.x, y: letter.y + 60 })
       await this.wait(500)

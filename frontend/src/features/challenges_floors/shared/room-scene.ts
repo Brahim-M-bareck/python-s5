@@ -6,8 +6,9 @@
 import * as Phaser from 'phaser'
 import { SERVER } from './server'
 import type { Box, FloorPlan, Point } from './floor-plan'
-import { setClock, sounds } from './sound'
-import { personOf, type CharacterId, type GameEvent, type GameOption } from './types'
+import { language, onLanguageChange, say } from './language'
+import { setDarkness, setHurried, sounds } from './sound'
+import { FIRST_NAME, personOf, type CharacterId, type GameEvent, type GameOption } from './types'
 
 export const WHO: CharacterId[] = ['victor', 'lena', 'adrian', 'emma']
 export const SCALE = 3
@@ -136,19 +137,29 @@ export abstract class RoomScene extends Phaser.Scene {
       this.stroll()
       void this.walk(this.player, { x: pointer.worldX, y: pointer.worldY }, false)
     })
+    const stop = onLanguageChange(() => WHO.forEach((who) => this.writeName(who)))
+    this.events.once(Phaser.Scenes.Events.DESTROY, stop)
     this.onReady()
   }
 
   /** Pose un personnage à sa place, sans animation. */
-  protected put(who: CharacterId, place: Point, name: string): void {
+  protected put(who: CharacterId, place: Point): void {
     const actor = this.actors[who]
     this.stopWalk(actor)
     actor.goal = place
     actor.hidden = false
     actor.holdsAt = null
     actor.sprite.setPosition(place.x, place.y).setAlpha(1)
-    actor.label.setText(name)
+    this.writeName(who)
     this.pose(who, 'idle')
+  }
+
+  /** Écrit le prénom au-dessus d'un personnage, dans la langue choisie. */
+  private writeName(who: CharacterId): void {
+    const name = FIRST_NAME[who]
+    const text = who === this.player ? say('{name} (vous)', { name }) : say(name)
+    // En arabe, ces deux signes invisibles gardent les parenthèses du bon côté.
+    this.actors[who].label.setText(language() === 'ar' ? `\u2067${text}\u2069` : text)
   }
 
   /** Dessine la tache de lumière ronde utilisée par toutes les lampes. */
@@ -192,7 +203,7 @@ export abstract class RoomScene extends Phaser.Scene {
     const glow = this.add.image(x, y - 58, 'light').setDisplaySize(130, 130).setTint(0x58d2ee)
       .setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.16)
     const label = this.add.text(x, y - 142, '', {
-      fontFamily: 'Georgia, serif', fontSize: '20px', color: '#f6e8cb', stroke: '#160d08', strokeThickness: 5,
+      fontFamily: 'Amiri, Georgia, serif', fontSize: '20px', color: '#f6e8cb', stroke: '#160d08', strokeThickness: 5,
     }).setOrigin(0.5, 1)
     this.actors[who] = {
       sprite, shadow, glow, label, facing: 'down', walk: 0, release: null, goal: { x, y },
@@ -278,6 +289,7 @@ export abstract class RoomScene extends Phaser.Scene {
       sprite.setDepth(lit ? DEPTH.front : sprite.y)
       shadow.setPosition(sprite.x, sprite.y - 2).setDepth(sprite.y - 1).setVisible(shown)
       glow.setPosition(sprite.x, sprite.y - 58).setDepth(DEPTH.glow + 1).setVisible(shown)
+      if (sprite.visible && sprite.anims.isPlaying && sprite.anims.getName().includes('-walk-')) this.playStep(this.actors[who])
     }
     this.placeLabels(delta)
   }
@@ -330,7 +342,7 @@ export abstract class RoomScene extends Phaser.Scene {
   protected playStep(actor: Actor): void {
     if (this.time.now - actor.stepAt < 290) return
     actor.stepAt = this.time.now
-    if (!this.dark) sounds.step()
+    if (!this.dark) sounds.step(actor === this.actors[this.player])
   }
 
   protected face(who: CharacterId, dx: number, dy: number): void {
@@ -372,6 +384,7 @@ export abstract class RoomScene extends Phaser.Scene {
     this.tweens.timeScale = pace
     this.time.timeScale = pace
     this.anims.globalTimeScale = pace
+    setHurried(fast)
   }
 
   /** Attend que tout le monde ait fini de marcher. */
@@ -486,7 +499,7 @@ export abstract class RoomScene extends Phaser.Scene {
 
   protected async moveDoor(opening: number, duration = 900): Promise<void> {
     if (Math.abs(this.doorOpening - opening) < 0.01) return
-    if (duration > 400) sounds.door()
+    if (duration > 400) sounds.door(opening > this.doorOpening)
     await new Promise<void>((resolve) => {
       this.tweens.addCounter({
         from: this.doorOpening, to: opening, duration,
@@ -499,7 +512,7 @@ export abstract class RoomScene extends Phaser.Scene {
 
   protected async setDark(dark: boolean): Promise<void> {
     this.dark = dark
-    setClock(dark)
+    setDarkness(dark)
     if (dark) sounds.dark()
     else sounds.light()
     this.tweens.killTweensOf(this.lamps)
@@ -601,6 +614,7 @@ export abstract class RoomScene extends Phaser.Scene {
 
   /** Oriente la caméra et la posture de celui qui parle. */
   speak(event: GameEvent): void {
+    if (event.actor === 'axiome') sounds.axiome()
     const who = personOf(event)
     if (!who || this.cinema || !this.isHere(who)) return
     if (!this.dark) this.look(who)
@@ -616,8 +630,8 @@ export abstract class RoomScene extends Phaser.Scene {
 
   /** Trois coups contre la vitre. */
   protected async knock(): Promise<void> {
-    sounds.knock()
     for (let i = 0; i < 3; i++) {
+      sounds.knock()
       this.burst(this.room.knockAt, 0x9fd9e6)
       await this.wait(450)
     }

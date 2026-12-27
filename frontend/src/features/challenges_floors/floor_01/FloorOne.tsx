@@ -3,6 +3,7 @@
 import { Actions } from '../shared/Actions'
 import type { Session } from '../shared/api'
 import { AutoTurn } from '../shared/AutoTurn'
+import { tr } from '../shared/language'
 import { RoomFrame } from '../shared/RoomFrame'
 import type { BaseView, GameEvent } from '../shared/types'
 import { useRoom } from '../shared/useRoom'
@@ -42,7 +43,7 @@ export function FloorOne({ view: initial, onQuit, onClimb, ...game }: Props) {
   return (
     <RoomFrame
       {...room} top={top} onNext={room.next} onQuit={onQuit}
-      status={lone && !room.busy ? `${lone.label}. ${lone.hint}` : undefined}
+      status={lone && !room.busy ? tr('{label}. {hint}', { label: lone.label, hint: lone.hint }) : undefined}
     >
       <PlayerCard view={view} points={points[view.player]} />
       {lone
