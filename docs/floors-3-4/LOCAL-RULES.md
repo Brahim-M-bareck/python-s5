@@ -1,0 +1,88 @@
+# AXIOME — Étages 3 et 4 : règles locales vérifiées et unifiées (branche `etage-3-4`)
+
+> **Statut : document local de branche, aligné sur l'implémentation et les tests.**
+> Il couvre exclusivement les étages 3 et 4. Les étages 1, 2 et 5+ ne sont pas modifiés.
+> L'interface joueur est entièrement en arabe (RTL), sans mélange français/anglais.
+
+## Principes généraux
+
+- Les quatre personnages (**فيكتور / Victor**, **لينا / Lena**, **أدريان / Adrian**, **إيما / Emma**)
+  sont **quatre compétiteurs indépendants** qui jouent chacun pour gagner, et non une équipe partageant
+  un objectif unique.
+- Le moteur serveur arbitre toutes les règles (`Floor3Handler`, `Floor4Handler`, `CampaignService`).
+  Le frontend n'est qu'une projection publique (impressions qualitatives uniquement, jamais de
+  pourcentages de confiance ni de secrets d'autrui, D08/D11/D17).
+- Les décisions IA passent par `llm_adapter.py` (Groq / OpenAI-compatible) lorsque configuré et
+  disponible, avec repli déterministe profil-par-profil (`agents.py`) et télémétrie honnête
+  (`ai_status`: `direct` / `hybride` / `secours` / `prêt`).
+
+## Continuité historique (Étages 1 → 2 → 3)
+
+- Les étages 1 et 2 sont représentés par des **fixtures statiques d'entrée** (`s01-rich.json` …
+  `s10-unfavorable.json` et `floor2-output.fixture.json`) contenant : crédits, intégrité, inventaire,
+  relations directionnelles, mémoires privées par agent (`fulfilled_by`, `betrayed_by`, conversations),
+  événements publics et notes privées isolées par propriétaire (`private_notes`).
+- Chaque agent reçoit **uniquement** sa propre mémoire et sa propre note privée. Seule la note privée
+  du joueur contrôlé (`player_private_note`) apparaît dans la projection publique.
+
+## Étage 3 — لغز الرموز الأربعة (Four-Symbol Gate Puzzle + Dilemme simultané)
+
+- **Objectif :** trouver et soumettre la séquence exacte de **4 رموز** parmi 8 (`☥ ✦ ☢ ✧ ◆ ★ ● ▲`)
+  avant la fin des **5 tours**.
+- **Solution côté serveur uniquement :** jamais exposée dans la projection ni dans les logs publics.
+- **Indice de départ individuel (Victor) :** Victor connaît d'entrée un indice exact
+  (« رمزان من الرموز الأربعة متطابقان في الحل الصحيح »), ce qui rend la résolution en solo possible.
+- **Indices privés des NPC (échange dynamique via `POST /games/{id}/talk`) :**
+  - **لينا (Lena)** : indice VRAI sur la position 1 (`☥`). Refuse sans preuve ; partage après échange
+    (`offer_clue`), promesse tenue ou confiance élevée.
+  - **إيما (Emma)** : indice VRAI sur la position 2 (identique à la position 1). Partage si elle
+    se souvient d'une coopération ou voit de la bonne volonté, refuse après ≥ 2 trahisons.
+  - **أدريان (Adrian)** : peut **tromper** (`☢` en position 3) lorsque la confiance est faible, ou
+    partager son indice VRAI sur la position 4 (`◆`) sous fort levier / réciprocité. Le drapeau de
+    tromperie reste **strictement côté serveur**.
+- **Retour déductif (Mastermind) :** chaque tentative erronée renvoie `{exact, misplaced}` et
+  s'ajoute immédiatement au journal de déduction (`attempts_history`).
+- **Synchronisation temps réel :** `/talk` retourne `projection` et diffuse `state.updated` via
+  WebSocket pour que le carnet d'indices se mette à jour instantanément.
+- **Vote simultané secret :** chaque tour, chaque compétiteur choisit `cooperate` / `keep_reward` /
+  `abstain` (votes cachés jusqu'à la résolution de l'étage). Si ≥ 2 coopèrent le même tour :
+  rapport +5 entre coopérants, et chaque `keep_reward` gagne **+2 CR une seule fois** sur l'étage.
+- **Engagements formels (`COOPERATE_NEXT`) :** résolus au tour suivant (tenu : +15 confiance,
+  rompu : −35 confiance / +25 hostilité, D06).
+- **Succès / pénalités :**
+  - Bonne séquence : porte ouverte (`solver_id`), **+3 CR** de bonus au résolveur, transition normale
+    vers l'étage 4.
+  - 3 tentatives erronées : pénalité unique **−10 سلامة** pour Victor.
+  - Expiration tour 5 : **−10 سلامة** pour chaque actif n'ayant pas déjà subi la pénalité, puis
+    transition normale vers l'étage 4.
+
+## Étage 4 — سوق الطاقة والمفاعل (Marché, inventaire utilisable et réacteur)
+
+- **Objectif :** atteindre `deposited >= required_cells` (3 par défaut) avant la fin des **8 tours**.
+- **Catalogue du marché (stock partagé fini, prix autoritaires) :**
+  - `energy_cell` (**3 CR**, stock 5) : consommable via `deposit_energy` pour alimenter le réacteur.
+  - `repair_kit` (**4 CR**, stock 4) : consommable via `use_repair_kit`, réduit `required_cells` de 1
+    (minimum 1) et peut valider immédiatement le réacteur si `deposited >= required_cells`.
+  - `confidential_document` (**2 CR**, stock 2) : consultable via modale dédiée / `inspect_document` ;
+    ne contient **que des faits déjà publics** (D08, zéro fuite de secret).
+  - `protection_token` (**5 CR**, stock 4) : consommé automatiquement à l'expiration (tour 8) pour
+    **bloquer la pénalité −20 سلامة** du porteur.
+- **Synchronisation inventaire :** chaque achat met à jour de façon atomique `char.inventory` et
+  `state.inventory` (ainsi que `char.energy_cells` pour les cellules).
+- **Engagements de dépôt (`DEPOSIT_PLEDGE`) :** résolus via `apply_commitment_outcome` (D06) avec
+  réelles conséquences de confiance et mémoire.
+- **Clairance individuelle et handoff vers l'étage 5 :**
+  La complétion du réacteur **n'accorde pas** automatiquement la clairance à tous les compétiteurs :
+  - `reactor_contributor` (`cleared: true`) : réacteur rempli **et** contribution directe (`deposited_cells >= 1` ou `repair_kits_used >= 1`).
+  - `document_clearance` (`cleared: true`) : détention ou inspection d'une `confidential_document`.
+  - `token_clearance` (`cleared: true`) : détention d'un `protection_token` lors d'un succès sans contribution.
+  - `protected_emergency_exit` (`cleared: true`) : échec au tour 8 mais protégé par `protection_token` (0 dégât).
+  - `not_cleared_no_contribution` (`cleared: false`) : réacteur complété par d'autres, aucune contribution ni document ni jeton.
+  - `emergency_exit` (`cleared: false`) : échec au tour 8 sans jeton ni document (**−20 سلامة**).
+
+## Contrats UI (Desktop & Mobile)
+
+- Desktop (`1280×720`) : barre HUD supérieure, scène Phaser dégagée, panneau de dialogue dédié,
+  dock inférieur en 3 cartes, modale d'énigme compacte à 2 colonnes (indices + symboles + historique).
+- Mobile (`390×844`) : onglets de section dans le dock, pavé directionnel tactile (`dir="ltr"`),
+  déplacement au tap sur la carte, modale d'énigme adaptée sans débordement horizontal/vertical.

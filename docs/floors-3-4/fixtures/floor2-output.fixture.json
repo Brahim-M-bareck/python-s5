@@ -1,0 +1,32 @@
+{
+  "_fixture": "TEST DATA ONLY - realistic floor-2 output conforming to the neighbour contract (docs/floors-3-4/LOCAL-RULES.md). Floor 2 itself is NOT implemented in this branch (P3-F02 WAITING); these values are not official game results.",
+  "characters": [
+    {"id": "victor", "integrity": 92, "credits": 8, "energy_cells": 0, "inventory": {},
+     "eliminated": false,
+     "relations": {"lena": {"trust": 72, "affinity": 55, "suspicion": 5, "hostility": 0},
+                   "adrian": {"trust": 30, "affinity": 40, "suspicion": 45, "hostility": 5},
+                   "emma": {"trust": 58, "affinity": 60, "suspicion": 0, "hostility": 0}}},
+    {"id": "lena", "integrity": 100, "credits": 3, "energy_cells": 0, "inventory": {},
+     "eliminated": false,
+     "relations": {"victor": {"trust": 41, "affinity": 45, "suspicion": 20, "hostility": 0},
+                   "adrian": {"trust": 25, "affinity": 30, "suspicion": 35, "hostility": 10},
+                   "emma": {"trust": 60, "affinity": 55, "suspicion": 0, "hostility": 0}}},
+    {"id": "adrian", "integrity": 88, "credits": 11, "energy_cells": 0, "inventory": {},
+     "eliminated": false,
+     "relations": {"victor": {"trust": 48, "affinity": 50, "suspicion": 10, "hostility": 0},
+                   "lena": {"trust": 52, "affinity": 48, "suspicion": 15, "hostility": 0},
+                   "emma": {"trust": 44, "affinity": 50, "suspicion": 8, "hostility": 0}}},
+    {"id": "emma", "integrity": 100, "credits": 6, "energy_cells": 0, "inventory": {},
+     "eliminated": false,
+     "relations": {"victor": {"trust": 64, "affinity": 62, "suspicion": 0, "hostility": 0},
+                   "lena": {"trust": 66, "affinity": 60, "suspicion": 0, "hostility": 0},
+                   "adrian": {"trust": 38, "affinity": 42, "suspicion": 25, "hostility": 0}}}
+  ],
+  "memories": {
+    "victor": {"fulfilled_by": {"emma": 2}, "betrayed_by": {}, "betrayals_suffered": 0},
+    "lena": {"fulfilled_by": {"emma": 1}, "betrayed_by": {"adrian": 1}, "betrayals_suffered": 1},
+    "adrian": {"fulfilled_by": {}, "betrayed_by": {}, "betrayals_suffered": 0},
+    "emma": {"fulfilled_by": {"victor": 1}, "betrayed_by": {}, "betrayals_suffered": 0}
+  },
+  "public_events": ["FLOOR2_DOCUMENT_VERIFIED_doc_1", "FLOOR2_FRAGMENT_SHARED", "FLOOR2_DOOR_OPENED"]
+}
