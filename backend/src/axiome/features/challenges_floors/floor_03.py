@@ -3,7 +3,9 @@
 Coherent competitive rules (server arbitrates everything; D08/D17 privacy preserved):
 - All four competitors (Victor, Lena, Adrian, Emma) act independently to win.
 - Solution is server-side only (never projected).
-- Victor starts with one accurate free hint so individual solving is possible.
+- Each character owns one accurate starting clue (the player always sees their own;
+  eliminated characters' clues become public at floor start). TEMPORARY integration
+  rules: position 3 (★) is public from the start so the fixed puzzle is always solvable.
 - Each NPC privately holds a distinct clue:
   * Lena (proof-first skeptic): TRUE clue about position 1 (☥).
   * Emma (reciprocal protector): TRUE clue about position 2 (matches position 1).
@@ -16,7 +18,8 @@ Coherent competitive rules (server arbitrates everything; D08/D17 privacy preser
   * >= 2 cooperations in the same turn grants +5 rapport between cooperators, and
     rewards each keep_reward competitor +2 CR once per floor (first breakthrough).
   * Formal COOPERATE_NEXT commitments resolve next turn via D06 effects.
-- Wrong attempts >= 3 applies a -10 integrity penalty to Victor ONCE.
+- Wrong attempts >= 3 applies a -10 integrity penalty to the player ONCE
+  (temporary integration rule: player-relative, not Victor-hardcoded).
 - Correct 4-symbol submission opens the door (success=True, +3 CR discovery bonus).
 - Timeout at turn 5 transitions normally to Floor 4 (success=False, -10 INT to
   active competitors who have not already paid the puzzle failure penalty).
@@ -53,6 +56,23 @@ LENA_CLUE_TEXT = "الموضع الأول في الترتيب هو الهلال 
 EMMA_CLUE_TEXT = "الموضع الثاني يطابق الموضع الأول تماماً (زوج متطابق)."
 ADRIAN_CLUE_TEXT = "الموضع الرابع في الترتيب هو المعيّن (◆)."
 ADRIAN_DECEPTION_TEXT = "أعتقد أن الموضع الثالث هو الإشعاع (☢) — جرّبه قبل غيره."
+
+# Temporary integration rules (approved, documented in docs/floors-3-4/LOCAL-RULES.md):
+# position 3 is public from the start so the fixed puzzle is always solvable;
+# every character owns one true clue, shown to its player and made public on elimination.
+PUBLIC_POSITION_3_CLUE = "الموضع الثالث في الترتيب هو النجمة (★)."
+CHARACTER_CLUE: dict[str, str] = {
+    "victor": VICTOR_HINT_TEXT,
+    "lena": LENA_CLUE_TEXT,
+    "emma": EMMA_CLUE_TEXT,
+    "adrian": ADRIAN_CLUE_TEXT,
+}
+CHARACTER_AR: dict[str, str] = {
+    "victor": "فيكتور",
+    "lena": "لينا",
+    "adrian": "أدريان",
+    "emma": "إيما",
+}
 
 
 # --- Condition predicates (kept exported & consistent with clue rules) ----
@@ -214,9 +234,19 @@ class Floor3Handler:
         })()
 
     @staticmethod
-    def public_projection(state: Floor3State, active: list[str]) -> dict:
+    def public_projection(
+        state: Floor3State,
+        active: list[str],
+        player_role: str | None = None,
+        eliminated_roles: list[str] | None = None,
+    ) -> dict:
         last = state.votes_by_turn.get(max(state.votes_by_turn, default=0), {})
         revealed = state.finished
+        gone = set(eliminated_roles or [])
+        public_clues = [PUBLIC_POSITION_3_CLUE]
+        for role in ROLE_ORDER:
+            if role in gone and role in CHARACTER_CLUE:
+                public_clues.append(f"{CHARACTER_AR[role]}: {CHARACTER_CLUE[role]}")
         return {
             "floor": 3,
             "turn": state.turn,
@@ -227,8 +257,10 @@ class Floor3Handler:
             "success": state.success if state.finished else None,
             "eliminated_id": state.eliminated_id,
             "solver_id": state.puzzle.solver_id if state.finished else None,
-            # Victor-authorized puzzle info only (NO solution, NO deception flag!)
-            "puzzle_hints": Floor3Handler._safe_puzzle_hints(state.puzzle),
+            # Public and player-owned clues only (NO full solution, NO deception flag!)
+            "puzzle_hints": Floor3Handler._safe_puzzle_hints(
+                state.puzzle, player_role=player_role, public_clues=public_clues
+            ),
             "pending_pledges": [
                 {"obligor": c.obligor, "beneficiary": c.beneficiary, "due_global_turn": c.due_global_turn}
                 for c in state.pledges if c.status == "PENDING"
@@ -236,9 +268,24 @@ class Floor3Handler:
         }
 
     @staticmethod
-    def _safe_puzzle_hints(puzzle: PuzzleState) -> dict:
+    def _safe_puzzle_hints(
+        puzzle: PuzzleState,
+        player_role: str | None = None,
+        public_clues: list[str] | None = None,
+    ) -> dict:
+        gone = set()
+        if public_clues:
+            gone = {r for r in ROLE_ORDER if f"{CHARACTER_AR[r]}:" in " ".join(public_clues)}
+        victor_public = "victor" in gone
         return {
-            "victor_hint": VICTOR_HINT_TEXT,
+            "public_clues": list(public_clues or [PUBLIC_POSITION_3_CLUE]),
+            "own_clue": CHARACTER_CLUE.get(player_role) if player_role else VICTOR_HINT_TEXT,
+            # Kept for legacy UI/tests; only when Victor is the player or eliminated.
+            "victor_hint": (
+                VICTOR_HINT_TEXT
+                if player_role is None or player_role == "victor" or victor_public
+                else None
+            ),
             "clues_received": len(puzzle.clues_received) > 0,
             "clues": [
                 {"from": giver, "text": text}
@@ -262,6 +309,7 @@ class Floor3Handler:
         events: list[dict],
         guess: list[str] | None = None,
         solver_actor: str = "victor",
+        player_actor: str | None = None,
     ) -> dict:
         if state.finished:
             raise ValueError("floor 3 already finished")
@@ -393,12 +441,16 @@ class Floor3Handler:
                 "audience": sorted(active),
             })
             if state.puzzle.wrong_attempts >= 3 and not state.puzzle.integrity_penalty_applied:
-                if "victor" in chars:
-                    chars["victor"].integrity = clamp(chars["victor"].integrity - self.config.timeout_penalty)
+                penalty_actor = player_actor or solver_actor
+                if penalty_actor in chars:
+                    chars[penalty_actor].integrity = clamp(
+                        chars[penalty_actor].integrity - self.config.timeout_penalty
+                    )
                 state.puzzle.integrity_penalty_applied = True
                 events.append({
                     "type": "FLOOR3_PUZZLE_FAILED_THRESHOLD",
                     "turn": turn,
+                    "actor": penalty_actor,
                     "integrity_penalty": self.config.timeout_penalty,
                     "audience": sorted(active),
                 })
@@ -408,8 +460,9 @@ class Floor3Handler:
             state.finished = True
             state.success = False
             state.eliminated_id = None
+            penalty_actor = player_actor or solver_actor
             for a in active:
-                if a == "victor" and state.puzzle.integrity_penalty_applied:
+                if a == penalty_actor and state.puzzle.integrity_penalty_applied:
                     continue  # avoid double penalty
                 chars[a].integrity = clamp(chars[a].integrity - self.config.timeout_penalty)
             events.append({

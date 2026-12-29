@@ -61,6 +61,19 @@ const visibleText = (html: string) => html.replace(/<[^>]+>/g, " ");
 const FRENCH_REGRESSIONS = /(Coopérer|Garder la récompense|S'abstenir|Confirmer le tour|prochain tour|Étage 4|Déposé|Scène de l'étage|emprunt|intérêt)/i;
 
 describe("floor 3 panel (Arabic RTL structured UI)", () => {
+  it.each(["victor", "lena", "adrian", "emma"])("uses %s and only living opponents as pledge targets", (player) => {
+    const state = fixture(false);
+    state.player_role = player;
+    const dead = state.group.find((g) => g.id !== player)!.id;
+    state.group = state.group.map((g) => ({ ...g, is_player: g.id === player, eliminated: g.id === dead }));
+    for (const Panel of [Floor3Panel, Floor4Panel]) {
+      const html = renderToStaticMarkup(<Panel state={state} onSubmit={() => undefined} />);
+      expect(html).toContain(`أنت · ${characterName(player)}`);
+      expect(html).not.toContain(`<option value="${player}"`);
+      expect(html).not.toContain(`<option value="${dead}"`);
+      expect(html).toMatch(/<option value="[a-z]+" selected=""/);
+    }
+  });
   it("renders Arabic choices, character dock, and puzzle launcher with no stacked overlays", () => {
     const html = renderToStaticMarkup(<Floor3Panel state={fixture(false)} onSubmit={() => undefined} />);
     expect(html).toContain('dir="rtl"');

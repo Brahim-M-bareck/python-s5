@@ -31,6 +31,7 @@ interface DialogueProps {
   queueTotal?: number;
   decision?: DialogueDecision | null;
   quickActions?: DialogueQuickAction[];
+  quickActionsHint?: string;
   onDismissAll?: () => void;
 }
 
@@ -47,6 +48,7 @@ export function DialogueOverlay({
   queueTotal = 1,
   decision = null,
   quickActions,
+  quickActionsHint,
   onDismissAll,
 }: DialogueProps) {
   const [reveal, setReveal] = useState<{ key: string; n: number }>({ key: "", n: 0 });
@@ -135,6 +137,9 @@ export function DialogueOverlay({
 
         {!decision && quickActions && quickActions.length > 0 && (
           <div className="dialogue-quick-actions" data-testid="dialogue-quick-actions">
+            {quickActionsHint && (
+              <p className="dock-card-subtitle" data-testid="dialogue-share-hint">{quickActionsHint}</p>
+            )}
             {quickActions.map((qa) => (
               <button
                 key={qa.label}

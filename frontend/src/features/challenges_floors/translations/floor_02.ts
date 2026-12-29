@@ -3,6 +3,7 @@
 import type { Translations } from './types'
 
 export const FLOOR_TWO: Translations = {
+  'Continuer vers les étages 3 et 4': ['Continue to floors 3 and 4', 'المتابعة إلى الطابقين الثالث والرابع'],
   authentique: ['genuine', 'وثيقة أصلية'],
   'un faux': ['a forgery', 'وثيقة مزوّرة'],
   // --- Faits importants ---

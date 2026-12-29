@@ -28,9 +28,10 @@ interface Props {
   replay: boolean
   onMoved: (view: BaseView) => void
   onQuit: () => void
+  onClimb?: (version: number) => Promise<void>
 }
 
-export function FloorTwo({ view: initial, onQuit, ...game }: Props) {
+export function FloorTwo({ view: initial, onQuit, onClimb, ...game }: Props) {
   // Le compteur avance à chaque document archivé, sans attendre la fin du tour.
   const [counted, setCounted] = useState(initial.archived_count)
   const tell = useCallback((event: GameEvent, player: CharacterId) => {
@@ -41,7 +42,10 @@ export function FloorTwo({ view: initial, onQuit, ...game }: Props) {
   const { view, points } = room
   const archived = Math.max(counted, view.archived_count)
   const top = <TopBar view={view} points={points} archived={archived} notes={room.notes} />
-  if (view.phase === 'finished' && !room.busy) return <SummaryScreen view={view} onRestart={onQuit} />
+  if (view.phase === 'finished' && !room.busy) {
+    return <SummaryScreen view={view} onRestart={onQuit}
+      onContinue={view.can_continue && onClimb ? () => onClimb(view.version) : undefined} />
+  }
   return (
     <RoomFrame {...room} onNext={room.next} onQuit={onQuit} top={top}>
       <PlayerCard view={view} points={points[view.player]} />

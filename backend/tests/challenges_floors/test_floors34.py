@@ -140,9 +140,12 @@ class Floor3Tests(unittest.TestCase):
 
     def test_solution_not_projected(self):
         proj = Floor3Handler.public_projection(self.state, list(ROLE_ORDER))
-        blob = str(proj)
+        # Temporary integration rule: position 3 (★) is public from the start.
+        self.assertIn("★", proj["puzzle_hints"]["public_clues"][0])
+        self.assertNotEqual(proj["puzzle_hints"].get("solution"), SOLUTION)
         for s in SOLUTION:
-            self.assertNotIn(s, blob)
+            if s != "★":
+                self.assertNotIn(s, str(proj))
 
 
 # ── Floor 4 ──────────────────────────────────────────────────────────────

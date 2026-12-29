@@ -19,8 +19,8 @@ from typing import Protocol
 
 from .agents import PROFILE_GOALS, DeterministicAgents
 from .floor_03 import (
+    CHARACTER_CLUE,
     COOPERATE,
-    VICTOR_HINT_TEXT,
     Floor3Handler,
     Floor3State,
     PuzzleState,
@@ -145,12 +145,24 @@ class CampaignService:
         self._sessions: dict[str, Session] = {}
 
     # -- lifecycle -----------------------------------------------------------
-    def create_session(self, player_role: str, previous_floor_result: dict | None = None) -> Session:
+    def create_session(
+        self,
+        player_role: str,
+        previous_floor_result: dict | None = None,
+        session_id: str | None = None,
+    ) -> Session:
         if player_role not in ROLE_ORDER:
             raise ValueError(f"unknown role {player_role!r}")
+        if previous_floor_result:
+            survivor_ids = [
+                str(c["id"]) for c in previous_floor_result.get("characters", [])
+                if not c.get("eliminated") and str(c.get("id")) in ROLE_ORDER
+            ]
+            if player_role not in survivor_ids:
+                raise ValueError(f"player {player_role!r} is not a survivor of the previous floor")
         prev = previous_floor_result or {}
         session = Session(
-            session_id=uuid.uuid4().hex,
+            session_id=session_id or uuid.uuid4().hex,
             player_role=player_role,
             chars=characters_from_previous_result(previous_floor_result),
             memories=memories_from_previous_result(previous_floor_result),
@@ -365,13 +377,17 @@ class CampaignService:
           - None / "cooperate" / "deposit": negotiate cooperation or deposit pledge.
           - "request_clue": ask `target` for their private Floor 3 clue (may share
             true clue, deceive, or refuse — never leaks deception flag to client!).
-          - "offer_clue": share Victor's free starting hint with `target` to build
+          - "offer_clue": share the player's own starting clue with `target` to build
             trust and unlock reciprocity.
         """
         s = self.get(session_id)
         player = s.player_role
+        if s.floor4.finished:
+            raise ValueError("game is finished")
         if target not in s.chars or target == player:
             raise ValueError(f"invalid talk target {target!r}")
+        if s.chars[player].eliminated:
+            raise ValueError(f"player {player} is eliminated")
         actor = s.chars[target]
         if actor.eliminated:
             raise ValueError(f"{target} is eliminated")
@@ -379,6 +395,7 @@ class CampaignService:
         pmem = s.memories[player]
         floor = 4 if s.floor3.finished else 3
         name = self._DISPLAY_AR.get(target, target)
+        pname = self._DISPLAY_AR.get(player, player)
         default_topic = "deposit" if floor == 4 else "cooperate"
 
         def record(topic_: str, answer_):
@@ -396,14 +413,20 @@ class CampaignService:
                 "floor": floor,
             }
 
-        # ---- Floor 3: Offer Victor's starting clue to earn reciprocity -----
+        # ---- Floor 3: Offer the player's own starting clue to earn reciprocity -----
         if topic == "offer_clue" and floor == 3:
             if target in s.floor3.puzzle.shared_clue_with:
                 record("offer_clue", "already_shared")
                 return reply("سبق أن شاركتني هذا التلميح. إن كنتَ تريد شيئاً مقابله، اطلبه مباشرة.", None, None, "offer_clue")
             s.floor3.puzzle.shared_clue_with.add(target)
             s.floor3.puzzle.clue_conversation_topics.add(f"offered:{target}")
-            actor.relation_to(player).apply(d_trust=12, d_suspicion=-6)
+            rel = actor.relation_to(player)
+            rel.apply(d_trust=12, d_suspicion=-6)
+            # TEMPORARY integration rule (option 1): offering the player's own clue
+            # clears THIS character's hostility toward the player, making their clue
+            # reachable via request_clue even when the carried relation was HOSTILE.
+            if impression(rel) == "HOSTILE":
+                rel.hostility = 0
             mem.note_fulfilled(player)
             record("offer_clue", "accepted")
             s.events.append({
@@ -413,12 +436,18 @@ class CampaignService:
                 "audience": sorted({player, target}),
             })
             if target == "lena":
-                txt = "أحسنتَ بتقديم الدليل أولاً. هذا ما كنتُ أنتظره — يمكنك الآن سؤالي عن معلومتي."
+                txt = f"أحسنتَ بتقديم الدليل أولاً يا {pname}. هذا ما كنتُ أنتظره — يمكنك الآن سؤالي عن معلومتي."
             elif target == "emma":
-                txt = "شكراً لثقتك يا فيكتور! سأخذ هذا بعين الاعتبار عند تبادل المعلومات."
+                txt = f"شكراً لثقتك يا {pname}! سأخذ هذا بعين الاعتبار عند تبادل المعلومات."
             else:
-                txt = "معلومة مثيرة للاهتمام يا فيكتور. لن أضمن لك شيئاً بعد، لكنك كسبتَ انتباهي."
-            return reply(txt, None, None, "offer_clue", {"shared_with": target, "hint": VICTOR_HINT_TEXT})
+                txt = f"معلومة مثيرة للاهتمام يا {pname}. لن أضمن لك شيئاً بعد، لكنك كسبتَ انتباهي."
+            return reply(
+                txt,
+                None,
+                None,
+                "offer_clue",
+                {"shared_with": target, "hint": CHARACTER_CLUE[player]},
+            )
 
         # ---- Floor 3: Request private clue from NPC ------------------------
         if topic == "request_clue" and floor == 3:
@@ -469,10 +498,10 @@ class CampaignService:
             elif target == "emma":
                 refuse_txt = "لا أستطيع المجازفة الآن. أظهر تعاوناً حقيقياً وسأشاركك ما أعرف."
             else:
-                refuse_txt = "معلوماتي ليست مجانية يا فيكتور. أثبت لي أولاً لماذا يجب أن أساعدك."
+                refuse_txt = f"معلوماتي ليست مجانية يا {pname}. أثبت لي أولاً لماذا يجب أن أساعدك."
             return reply(refuse_txt, None, None, "request_clue")
 
-        # ---- Victor answers a pending offer --------------------------------
+        # ---- Player answers a pending offer -------------------------------
         if answer is not None:
             topic_ = topic or mem.pending_offers.get(player) or default_topic
             verdict = "accepted" if answer else "refused"
@@ -486,12 +515,12 @@ class CampaignService:
                     else {"action": "pledge_deposit", "amount": 1, "beneficiary": target}
                 )
                 text_ = (
-                    "اتفقنا يا فيكتور. سجّلتُ وعدك للدور القادم، وسأراقب التزامك."
+                    f"اتفقنا يا {pname}. سجّلتُ وعدك للدور القادم، وسأراقب التزامك."
                     if floor == 3
-                    else "اتفقنا يا فيكتور. أضفنا تعهّد الإيداع لهذا الدور، وسأتصرف بناءً على فعلك."
+                    else f"اتفقنا يا {pname}. أضفنا تعهّد الإيداع لهذا الدور، وسأتصرف بناءً على فعلك."
                 )
                 return reply(text_, None, pledge_, topic_)
-            return reply("كما تشاء يا فيكتور. سأتذكّر رفضك هذا في قراراتي القادمة.", None, None, topic_)
+            return reply(f"كما تشاء يا {pname}. سأتذكّر رفضك هذا في قراراتي القادمة.", None, None, topic_)
 
         # ---- Start or revisit a cooperation/deposit negotiation ------------
         imp = impression(actor.relation_to(player))
@@ -503,11 +532,11 @@ class CampaignService:
         held_cells = actor.energy_cells.get(target, 0)
         if imp == "HOSTILE":
             record("hostile", None)
-            return reply("ابتعد عنّي يا فيكتور. لن أتعاون معك ولن أعدك بشيء.", None, None, "hostile")
+            return reply(f"ابتعد عنّي يا {pname}. لن أتعاون معك ولن أعدك بشيء.", None, None, "hostile")
         if player in mem.pending_offers:
             record(mem.pending_offers[player], None)
             return reply(
-                "كنتُ قد سألتُك عن التعاون ولم تُجب بعد يا فيكتور. ما قرارك؟",
+                f"كنتُ قد سألتُك عن التعاون ولم تُجب بعد يا {pname}. ما قرارك؟",
                 {"kind": mem.pending_offers[player], "from": target},
                 None,
                 mem.pending_offers[player],
@@ -522,7 +551,7 @@ class CampaignService:
         ):
             record(default_topic, None)
             return reply(
-                f"رفضتَ عرضي قبل قليل يا فيكتور، ولن أكرّره الآن. لديّ {actor.credits} قرشاً "
+                f"رفضتَ عرضي قبل قليل يا {pname}، ولن أكرّره الآن. لديّ {actor.credits} قرشاً "
                 f"و{held_cells} خلية طاقة، وأتصرّف على هذا الأساس."
             )
 
@@ -542,7 +571,7 @@ class CampaignService:
         if mem.betrayed_by.get(player, 0) > 0:
             base = "أخلفتَ وعدك معي سابقاً، لذا لن أثق بك بسهولة. " + base
         elif reconsider:
-            base = "رفضتَ من قبل يا فيكتور، لكن الظروف تغيّرت. " + base
+            base = f"رفضتَ من قبل يا {pname}، لكن الظروف تغيّرت. " + base
         elif mem.answered_offers.get(player) == "accepted":
             base = "احترمتَ اتفاقنا سابقاً. " + base
         record(default_topic, None)
@@ -611,6 +640,7 @@ class CampaignService:
             s.events,
             guess=puzzle_guess,
             solver_actor=s.player_role,
+            player_actor=s.player_role,
         )
         s.global_turn += 1
         self._persist(s)
@@ -722,7 +752,12 @@ class CampaignService:
             },
             "public_facts": list(s.public_facts),
             "player_private_note": player_note,
-            "floor3": Floor3Handler.public_projection(s.floor3, self._active(s)),
+            "floor3": Floor3Handler.public_projection(
+                s.floor3,
+                self._active(s),
+                player_role=s.player_role,
+                eliminated_roles=[r for r in ROLE_ORDER if s.chars[r].eliminated],
+            ),
             "floor4": {
                 "turn": s.floor4.turn,
                 "max_turns": self.f4.config.max_turns,

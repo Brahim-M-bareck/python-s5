@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { talk as talkApi, type PublicState } from "./api";
+import { talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
 import { DialogueOverlay, type IncomingMessage } from "./DialogueOverlay";
 import { Hud } from "./Hud";
 import {
@@ -19,6 +19,7 @@ export interface Floor4PanelProps {
   errorMessage?: string | null;
   onClearError?: () => void;
   onStateUpdate?: (next: PublicState) => void;
+  talk?: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
   onSubmit: (actions: Array<Record<string, unknown>>, destination?: [number, number] | null) => void;
 }
 
@@ -82,6 +83,7 @@ export function Floor4Panel({
   errorMessage,
   onClearError,
   onStateUpdate,
+  talk: talkProp,
   onSubmit,
 }: Floor4PanelProps) {
   const [humanTile, setHumanTile] = useState<[number, number] | null>(null);
@@ -89,7 +91,9 @@ export function Floor4Panel({
   const [queueTotal, setQueueTotal] = useState(0);
   const [decision, setDecision] = useState<{ from: string } | null>(null);
   const [actions, setActions] = useState<Array<Record<string, unknown>>>([]);
-  const [pledgeTarget, setPledgeTarget] = useState("emma");
+  const [pledgeTarget, setPledgeTarget] = useState(() =>
+    state.group.find((g) => g.id !== state.player_role && !g.eliminated)?.id ?? "",
+  );
   const [docOpen, setDocOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"market" | "inventory" | "chars">("market");
   const [localToast, setLocalToast] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -104,6 +108,11 @@ export function Floor4Panel({
     [state.group, state.player_role],
   );
   const meCells = me ? (me.energy_cells[me.id] ?? 0) : 0;
+
+  // Never select the player or an eliminated role as a pledge target.
+  const effectivePledgeTarget = others.some((g) => g.id === pledgeTarget)
+    ? pledgeTarget
+    : others[0]?.id ?? "";
 
   const pendingBuyCost = useMemo(() => {
     let total = 0;
@@ -132,15 +141,15 @@ export function Floor4Panel({
     } catch { /* storage unavailable */ }
     const intro: IncomingMessage[] = [
       {
-        speaker: characterName("victor"),
-        speakerId: "victor",
-        type: "character",
-        text: `هذا هو السوق. علينا إيداع ${required} خلايا طاقة في المفاعل قبل نهاية ${maxTurns} أدوار — ومجموعات الإصلاح تخفّض العدد المطلوب.`,
+        speaker: characterName("system"),
+        speakerId: "system",
+        type: "system",
+        text: `يا ${characterName(state.player_role)}، هذا هو السوق. علينا إيداع ${required} خلايا طاقة في المفاعل قبل نهاية ${maxTurns} أدوار — ومجموعات الإصلاح تخفّض العدد المطلوب.`,
       },
       {
-        speaker: characterName("emma"),
-        speakerId: "emma",
-        type: "character",
+        speaker: characterName("system"),
+        speakerId: "system",
+        type: "system",
         text: "كل منافس يحتفظ بموارده وعناصره لنفسه. فكّر جيداً قبل الإنفاق أو التعهد.",
       },
     ];
@@ -150,7 +159,7 @@ export function Floor4Panel({
       setQueueTotal(intro.length);
     }, 50);
     return () => window.clearTimeout(id);
-  }, [f4.turn, state.session_id, required, maxTurns]);
+  }, [f4.turn, state.session_id, state.player_role, required, maxTurns, others]);
 
   const enqueue = useCallback((msgs: IncomingMessage[]) => {
     setQueue((q) => {
@@ -175,9 +184,11 @@ export function Floor4Panel({
   }, []);
 
   const talkTo = useCallback(async (id: string) => {
-    if (f4.finished || decision || docOpen) return;
+    if (busy || f4.finished || decision || docOpen || !others.some((g) => g.id === id)) return;
     try {
-      const r = await talkApi(state.session_id, id);
+      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
+        standaloneTalk(state.session_id, target, answer, topic));
+      const r = await talk(id);
       if (r.projection) onStateUpdate?.(r.projection);
       if (r.decision) setDecision({ from: id });
       enqueue([{
@@ -194,7 +205,7 @@ export function Floor4Panel({
         text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [state.session_id, f4.finished, decision, docOpen, enqueue, onStateUpdate]);
+  }, [state.session_id, f4.finished, decision, docOpen, enqueue, onStateUpdate, talkProp, busy, others]);
 
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
@@ -202,17 +213,19 @@ export function Floor4Panel({
     const fromName = characterName(from);
     setDecision(null);
     try {
-      const r = await talkApi(state.session_id, from, yes);
+      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
+        standaloneTalk(state.session_id, target, answer, topic));
+      const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
-      // Actually queue the returned deposit pledge when Victor accepts!
+      // Queue the returned deposit pledge when the player accepts.
       if (yes && r.pledge && r.pledge.action === "pledge_deposit") {
         setActions((prev) => [...prev, r.pledge as Record<string, unknown>]);
         setLocalToast({ kind: "success", text: `تم إضافة تعهّد إيداع مع ${fromName} إلى إجراءات هذا الدور.` });
       }
       const msgs: IncomingMessage[] = [
         {
-          speaker: characterName("victor"),
-          speakerId: "victor",
+          speaker: characterName(state.player_role),
+          speakerId: state.player_role,
           type: "character",
           text: yes ? `موافق، سأتعهّد بالإيداع مع ${fromName}.` : `لا، لن ألتزم بذلك مع ${fromName} حالياً.`,
         },
@@ -233,7 +246,7 @@ export function Floor4Panel({
         text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [decision, state.session_id, enqueue, onStateUpdate]);
+  }, [decision, state.session_id, state.player_role, enqueue, onStateUpdate, talkProp]);
 
   const addAction = (a: Record<string, unknown>) => setActions((q) => [...q, a]);
   const removeAction = (idx: number) => setActions((q) => q.filter((_, i) => i !== idx));
@@ -303,20 +316,20 @@ export function Floor4Panel({
             <div className="stage-toast error" role="alert">
               <span>{errorMessage}</span>
               {onClearError && (
-                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>×</button>
+                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>{"×"}</button>
               )}
             </div>
           )}
           {!errorMessage && localToast && !docOpen && (
             <div className={`stage-toast ${localToast.kind}`} role="status">
               <span>{localToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>×</button>
+              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>{"×"}</button>
             </div>
           )}
           {!errorMessage && !localToast && activeToast && !current && !docOpen && (
             <div className={`stage-toast ${activeToast.kind}`} role="status">
               <span>{activeToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>×</button>
+              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
             </div>
           )}
         </div>
@@ -349,7 +362,7 @@ export function Floor4Panel({
             <div className="puzzle-card" data-testid="f4-doc-modal">
               <div className="puzzle-card-header">
                 <h2>وثيقة عامة موثّقة</h2>
-                <button type="button" className="btn-ghost btn-sm" onClick={() => setDocOpen(false)}>إغلاق ×</button>
+                <button type="button" className="btn-ghost btn-sm" onClick={() => setDocOpen(false)}>إغلاق {"×"}</button>
               </div>
               <p className="puzzle-instruction">
                 تحتوي هذه الوثيقة على الحقائق المنشورة رسمياً فقط (دون كشف أسرار المنافسين).
@@ -500,7 +513,7 @@ export function Floor4Panel({
               <div className="pledge-row">
                 <select
                   className="pledge-select"
-                  value={pledgeTarget}
+                  value={effectivePledgeTarget}
                   onChange={(e) => setPledgeTarget(e.target.value)}
                   aria-label="اختر منافساً للتعهد أمامه"
                 >
@@ -511,8 +524,8 @@ export function Floor4Panel({
                 <button
                   type="button"
                   className="btn-secondary btn-sm"
-                  disabled={busy}
-                  onClick={() => addAction({ action: "pledge_deposit", amount: 1, beneficiary: pledgeTarget })}
+                  disabled={busy || !effectivePledgeTarget}
+                  onClick={() => addAction({ action: "pledge_deposit", amount: 1, beneficiary: effectivePledgeTarget })}
                 >
                   تعهّد بإيداع
                 </button>
@@ -550,7 +563,7 @@ export function Floor4Panel({
                   {actions.map((a, i) => (
                     <span key={`${String(a.action)}-${i}`} className="action-chip">
                       <span>{actionChipLabel(a)}</span>
-                      <button type="button" aria-label="إزالة الإجراء" onClick={() => removeAction(i)}>×</button>
+                      <button type="button" aria-label="إزالة الإجراء" onClick={() => removeAction(i)}>{"×"}</button>
                     </span>
                   ))}
                 </div>

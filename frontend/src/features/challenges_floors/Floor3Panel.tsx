@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { talk as talkApi, type PublicState } from "./api";
+import { talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
 import { DialogueOverlay, type DialogueQuickAction, type IncomingMessage } from "./DialogueOverlay";
 import { Hud } from "./Hud";
 import {
@@ -19,6 +19,7 @@ export interface Floor3PanelProps {
   errorMessage?: string | null;
   onClearError?: () => void;
   onStateUpdate?: (next: PublicState) => void;
+  talk?: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
   onSubmit: (
     choice: string,
     pledges: Array<Record<string, string>>,
@@ -77,12 +78,15 @@ export function Floor3Panel({
   errorMessage,
   onClearError,
   onStateUpdate,
+  talk: talkProp,
   onSubmit,
   onContinue,
 }: Floor3PanelProps) {
   const [choice, setChoice] = useState("abstain");
   const [pledges, setPledges] = useState<Array<Record<string, string>>>([]);
-  const [pledgeTarget, setPledgeTarget] = useState("lena");
+  const [pledgeTarget, setPledgeTarget] = useState(() =>
+    state.group.find((g) => g.id !== state.player_role && !g.eliminated)?.id ?? "",
+  );
   const [selected, setSelected] = useState<string[]>([]);
   const [puzzleOpen, setPuzzleOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"decision" | "chars" | "puzzle">("decision");
@@ -106,49 +110,48 @@ export function Floor3Panel({
   const wrongAttempts = hints?.wrong_attempts ?? 0;
   const attemptsHistory = hints?.attempts_history ?? [];
   const receivedClues = hints?.clues ?? [];
+  const publicClues = hints?.public_clues ?? [];
+  const ownClue = hints?.own_clue ?? "";
   const sharedWith = hints?.shared_with ?? [];
-  const victorHint = hints?.victor_hint ?? "رمزان من الرموز الأربعة متطابقان في الحل الصحيح.";
   const current = queue[0] ?? null;
 
-  // Sequential introduction on floor entry (once per session).
+  // Never select the player or an eliminated role as a pledge target.
+  const effectivePledgeTarget = others.some((g) => g.id === pledgeTarget)
+    ? pledgeTarget
+    : others[0]?.id ?? "";
+
+  const shareHint = "قدّم تلميحك أولاً إلى الشخصية المعادية لتخفيف عدائها، ثم اطلب تلميحها.";
+
+  // Sequential introduction on floor entry (once per session), adapted to the chosen player.
   useEffect(() => {
     if (f3.turn !== 0) return;
     try {
       if (localStorage.getItem("axiome-intro3-" + state.session_id)) return;
     } catch { /* storage unavailable */ }
-    const intro: IncomingMessage[] = [
-      {
-        speaker: characterName("victor"),
-        speakerId: "victor",
-        type: "character",
-        text: "وصلنا إلى غرفة الألغاز. فتح البوابة يتطلّب ترتيب أربعة رموز بالترتيب الصحيح — لديك تلميح أولي في لوحة اللغز.",
-      },
-      {
-        speaker: characterName("emma"),
-        speakerId: "emma",
-        type: "character",
-        text: "تذكّر أننا جميعاً ننافس للفوز، لكنّ تبادل المعلومات قد يختصر الطريق.",
-      },
-      {
-        speaker: characterName("adrian"),
-        speakerId: "adrian",
-        type: "character",
-        text: "لديّ ما قد يساعدك... لكنّني لا أقدّم معلوماتي مجاناً.",
-      },
-      {
-        speaker: characterName("lena"),
-        speakerId: "lena",
-        type: "character",
-        text: "لن أشارك معلومتي إلا لمن يقدّم دليلاً حقيقياً أولاً.",
-      },
-    ];
+    const playerId = state.player_role;
+    const intro: IncomingMessage[] = [{
+      speaker: characterName("system"),
+      speakerId: "system",
+      type: "system",
+      text: `يا ${characterName(playerId)}، وصلنا إلى غرفة الألغاز. فتح البوابة يتطلّب ترتيب أربعة رموز — تلميحك والمعلومات العامة في دفتر اللغز. ${shareHint}`,
+    }];
+    const lines: Record<string, string> = {
+      emma: "تذكّر أننا جميعاً ننافس للفوز، لكنّ تبادل المعلومات قد يختصر الطريق.",
+      adrian: "لديّ ما قد يساعدك... لكنّني لا أقدّم معلوماتي مجاناً.",
+      lena: "لن أشارك معلومتي إلا لمن يقدّم دليلاً حقيقياً أولاً.",
+    };
+    for (const g of others) {
+      if (lines[g.id]) {
+        intro.push({ speaker: characterName(g.id), speakerId: g.id, type: "character", text: lines[g.id] });
+      }
+    }
     const id = window.setTimeout(() => {
       try { localStorage.setItem("axiome-intro3-" + state.session_id, "1"); } catch { /* ignore */ }
       setQueue(intro);
       setQueueTotal(intro.length);
     }, 50);
     return () => window.clearTimeout(id);
-  }, [f3.turn, state.session_id]);
+  }, [f3.turn, state.session_id, state.player_role, others, shareHint]);
 
   const enqueue = useCallback((msgs: IncomingMessage[]) => {
     setQueue((q) => {
@@ -177,10 +180,12 @@ export function Floor3Panel({
   }, []);
 
   const talkTo = useCallback(async (id: string, topic?: string) => {
-    if (f3.finished || decision || puzzleOpen) return;
+    if (busy || f3.finished || decision || puzzleOpen || !others.some((g) => g.id === id)) return;
     setActiveNpc(id);
     try {
-      const r = await talkApi(state.session_id, id, undefined, topic);
+      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
+        standaloneTalk(state.session_id, target, answer, topic));
+      const r = await talk(id, undefined, topic);
       if (r.projection) onStateUpdate?.(r.projection);
       if (r.decision) setDecision({ from: id });
       const msg: IncomingMessage = {
@@ -204,7 +209,7 @@ export function Floor3Panel({
         text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [state.session_id, f3.finished, decision, puzzleOpen, enqueue, onStateUpdate]);
+  }, [state.session_id, f3.finished, decision, puzzleOpen, enqueue, onStateUpdate, talkProp, busy, others]);
 
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
@@ -212,9 +217,11 @@ export function Floor3Panel({
     const fromName = characterName(from);
     setDecision(null);
     try {
-      const r = await talkApi(state.session_id, from, yes);
+      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
+        standaloneTalk(state.session_id, target, answer, topic));
+      const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
-      // Actually register the returned pledge into Victor's turn commitments!
+      // Register the returned pledge into the player's turn commitments.
       if (yes && r.pledge && r.pledge.beneficiary) {
         const ben = String(r.pledge.beneficiary);
         setPledges((prev) =>
@@ -226,8 +233,8 @@ export function Floor3Panel({
       }
       const msgs: IncomingMessage[] = [
         {
-          speaker: characterName("victor"),
-          speakerId: "victor",
+          speaker: characterName(state.player_role),
+          speakerId: state.player_role,
           type: "character",
           text: yes ? `موافق، سنتعاون يا ${fromName}.` : `لا، لن أتعاون مع ${fromName} الآن.`,
         },
@@ -248,11 +255,11 @@ export function Floor3Panel({
         text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [decision, state.session_id, state.player_role, enqueue, onStateUpdate]);
+  }, [decision, state.session_id, state.player_role, enqueue, onStateUpdate, talkProp]);
 
   const addPledge = () => {
-    if (pledges.some((p) => p.beneficiary === pledgeTarget)) return;
-    setPledges((p) => [...p, { obligor: state.player_role, beneficiary: pledgeTarget }]);
+    if (!effectivePledgeTarget || pledges.some((p) => p.beneficiary === effectivePledgeTarget)) return;
+    setPledges((p) => [...p, { obligor: state.player_role, beneficiary: effectivePledgeTarget }]);
   };
 
   const removePledge = (beneficiary: string) => {
@@ -348,20 +355,20 @@ export function Floor3Panel({
             <div className="stage-toast error" role="alert">
               <span>{errorMessage}</span>
               {onClearError && (
-                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>×</button>
+                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>{"×"}</button>
               )}
             </div>
           )}
           {!errorMessage && localToast && !puzzleOpen && (
             <div className={`stage-toast ${localToast.kind}`} role="status">
               <span>{localToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>×</button>
+              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>{"×"}</button>
             </div>
           )}
           {!errorMessage && !localToast && activeToast && !current && !puzzleOpen && (
             <div className={`stage-toast ${activeToast.kind}`} role="status">
               <span>{activeToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>×</button>
+              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
             </div>
           )}
         </div>
@@ -375,6 +382,7 @@ export function Floor3Panel({
           queueIndex={queueIndex}
           queueTotal={queueTotal}
           quickActions={quickActions}
+          quickActionsHint={shareHint}
           decision={decision ? {
             prompt: `${characterName(decision.from)} ${waitingVerb(decision.from)} ردّك على عرض التعاون:`,
             onAccept: () => void answerDecision(true),
@@ -396,7 +404,7 @@ export function Floor3Panel({
               <div className="puzzle-card-header">
                 <h2>لغز البوابة — ترتيب أربعة رموز</h2>
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setPuzzleOpen(false)}>
-                  إغلاق ×
+                  إغلاق {"×"}
                 </button>
               </div>
 
@@ -451,9 +459,16 @@ export function Floor3Panel({
                   {/* Clue Notebook */}
                   <div className="clue-notebook" data-testid="f3-clue-notebook">
                     <div className="clue-notebook-title">دفتر التلميحات:</div>
-                    <div className="clue-entry">
-                      <strong>تلميحك:</strong> {victorHint}
-                    </div>
+                    {ownClue && (
+                      <div className="clue-entry">
+                        <strong>تلميحك:</strong> {ownClue}
+                      </div>
+                    )}
+                    {publicClues.map((cl, i) => (
+                      <div key={i} className="clue-entry">
+                        <strong>معلومة عامة:</strong> {cl}
+                      </div>
+                    ))}
                     {receivedClues.map((cl) => (
                       <div key={cl.from} className="clue-entry">
                         <strong>من {characterName(cl.from)}:</strong> {cl.text}
@@ -558,7 +573,7 @@ export function Floor3Panel({
                 <span className="dock-card-subtitle">التزام للدور التالي:</span>
                 <select
                   className="pledge-select"
-                  value={pledgeTarget}
+                  value={effectivePledgeTarget}
                   onChange={(e) => setPledgeTarget(e.target.value)}
                   aria-label="اختر الشخصية للالتزام معها"
                 >
@@ -586,7 +601,7 @@ export function Floor3Panel({
                     return (
                       <span key={target} className="action-chip">
                         <span>التزام مع {characterName(target)} (الدور التالي)</span>
-                        <button type="button" aria-label={`إلغاء الالتزام مع ${characterName(target)}`} onClick={() => removePledge(target)}>×</button>
+                        <button type="button" aria-label={`إلغاء الالتزام مع ${characterName(target)}`} onClick={() => removePledge(target)}>{"×"}</button>
                       </span>
                     );
                   })}
@@ -598,7 +613,7 @@ export function Floor3Panel({
             <div className="dock-card dock-pane-chars" data-testid="f3-characters">
               <h3 className="dock-card-title">
                 <span>التفاعل مع الشخصيات</span>
-                <span className="dock-card-subtitle">المحادثة، طلب التلميح أو التفاوض</span>
+                <span className="dock-card-subtitle">مشاركة تلميحك أولاً ثم طلب تلميح، أو التفاوض</span>
               </h3>
               <div className="char-list">
                 {others.map((g) => {

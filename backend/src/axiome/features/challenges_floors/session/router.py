@@ -7,6 +7,7 @@ Chaque phrase part dans les trois langues : voir `common/translate.py`.
     POST /api/v1/games                  crée une partie, retourne le jeton une seule fois
     GET  /api/v1/games/{id}             état courant (reprise après rechargement)
     POST /api/v1/games/{id}/turns       joue un tour, ou « next_floor » pour monter
+    POST /api/v1/games/{id}/plan        joue une intention structurée (étages 3-4)
 """
 
 from typing import Annotated, Any, Literal
@@ -38,6 +39,14 @@ class PlayTurn(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     action: str = Field(min_length=1, max_length=40)
+    expected_state_version: int = Field(ge=0)
+
+
+class PlayPlan(BaseModel):
+    """Corps d'une intention structurée pour les étages 3-4 (même partie)."""
+
+    model_config = ConfigDict(extra="forbid")
+    plan: dict[str, Any]
     expected_state_version: int = Field(ge=0)
 
 
@@ -75,7 +84,7 @@ def create_game(body: CreateGame, service: Service) -> dict[str, Any]:
     return {
         "game_id": game.game_id,
         "session_token": game.token,
-        "events": _events_to_json(game.events, game.view["player"]),
+        "events": _events_to_json(game.events, _player_of(game.view)),
         "state": _view_to_json(game.view),
     }
 
@@ -98,20 +107,48 @@ def play_turn(game_id: UUID, body: PlayTurn, service: Service, token: Token) -> 
         raise _error(404, "NOT_FOUND", "Partie introuvable.") from error
     except StaleVersion as error:
         raise _error(409, "STATE_CONFLICT", "Ce tour a déjà été joué.") from error
-    except IllegalAction as error:
+    except (IllegalAction, ValueError) as error:
         raise _error(422, "INVALID_PLAN", "Cette action n'est pas possible.") from error
     except SaveFailed as error:
         raise _not_saved() from error
-    return {"events": _events_to_json(events, view["player"]), "state": _view_to_json(view)}
+    return {"events": _events_to_json(events, _player_of(view)), "state": _view_to_json(view)}
+
+
+@router.post("/games/{game_id}/plan")
+def play_plan(game_id: UUID, body: PlayPlan, service: Service, token: Token) -> dict[str, Any]:
+    """Joue une intention des étages 3-4 sous le même jeton, verrou et sauvegarde."""
+    try:
+        events, view = service.play(str(game_id), token, body.plan, body.expected_state_version)
+    except GameNotFound as error:
+        raise _error(404, "NOT_FOUND", "Partie introuvable.") from error
+    except StaleVersion as error:
+        raise _error(409, "STATE_CONFLICT", "Ce tour a déjà été joué.") from error
+    except (IllegalAction, ValueError) as error:
+        raise _error(422, "INVALID_PLAN", "Cette action n'est pas possible.") from error
+    except SaveFailed as error:
+        raise _not_saved() from error
+    return {"events": _events_to_json(events, _player_of(view)), "state": _view_to_json(view)}
+
+
+def _player_of(view: dict[str, Any]) -> str:
+    """Identifiant du joueur, quel que soit le format de vue de l'étage."""
+    return str(view.get("player") or view.get("player_role") or "")
 
 
 def _view_to_json(view: dict[str, Any]) -> dict[str, Any]:
     """Traduit une vue. Ses phrases s'adressent toutes au joueur."""
+    # Exception temporaire : les étages 3-4 sont arabes (RTL) uniquement.
+    if view.get("floor") in (3, 4):
+        return view
     return translator.localize_all(view, you=first_name(view["player"]))
 
 
-def _events_to_json(events: list[Event], player: str) -> list[dict[str, Any]]:
-    """Traduit les événements. Une réplique s'adresse à sa cible, un récit au joueur."""
+def _events_to_json(
+    events: list[Event] | list[dict[str, Any]], player: str
+) -> list[dict[str, Any]]:
+    """Traduit les événements. Ceux des étages 3-4 sont déjà filtrés et en arabe."""
+    if events and isinstance(events[0], dict):
+        return events
     listeners = [event.target if event.type == "line" else player for event in events]
     return [
         translator.localize_all(vars(event), you=first_name(listener) if listener else "")

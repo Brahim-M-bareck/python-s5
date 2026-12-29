@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
 import { listing, together, tr, useSay } from '../shared/language'
 import { Portrait } from '../shared/Portrait'
@@ -16,7 +16,17 @@ function forgeryText({ title, depositor, signer }: NonNullable<Summary['forgery'
 }
 
 /** Bilan de l'étage 2 : issue, points expliqués, votes, aveux, paroles rompues et souvenir. */
-export function SummaryScreen({ view, onRestart }: { view: FloorTwoView; onRestart: () => void }) {
+export function SummaryScreen({
+  view, onRestart, onContinue,
+}: { view: FloorTwoView; onRestart: () => void; onContinue?: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const continueGame = async () => {
+    setBusy(true)
+    setError(false)
+    try { await onContinue?.() } catch { setError(true) }
+    finally { setBusy(false) }
+  }
   const say = useSay()
   const { summary } = view
   const heading = useRef<HTMLHeadingElement>(null)
@@ -75,6 +85,12 @@ export function SummaryScreen({ view, onRestart }: { view: FloorTwoView; onResta
           ? <ol>{summary.decisions.map((text, index) => <li key={index}>{say(text)}</li>)}</ol>
           : <p>{say('Vous n’avez rien décidé. C’est aussi un choix.')}</p>}
       </div>
+      {onContinue && !summary.game_over && (
+        <button className="primary" disabled={busy} onClick={() => void continueGame()}>
+          {say('Continuer vers les étages 3 et 4')}
+        </button>
+      )}
+      {error && <p role="alert">{say('Réessayer')}</p>}
       <button className="primary" onClick={onRestart}>{say('Recommencer depuis l’étage 1')}</button>
     </main>
   )

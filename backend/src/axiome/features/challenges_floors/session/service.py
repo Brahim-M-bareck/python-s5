@@ -45,7 +45,7 @@ class SavedGame:
     token_hash: str  # jamais le jeton lui-même
     player: str
     seed: int
-    actions: list[str] = field(default_factory=list)
+    actions: list[str | dict[str, Any]] = field(default_factory=list)
 
 
 class GameStore(Protocol):
@@ -124,8 +124,9 @@ class GameService:
         """Crée une partie et retourne sa scène d'ouverture."""
         token = secrets.token_urlsafe(32)
         chosen_seed = secrets.randbits(48) if seed is None else seed
-        game = Campaign(player, chosen_seed)
-        saved = SavedGame(str(uuid4()), _hash(token), player, chosen_seed)
+        game_id = str(uuid4())
+        game = Campaign(player, chosen_seed, game_id=game_id)
+        saved = SavedGame(game_id, _hash(token), player, chosen_seed)
         with self._lock:
             self._save(saved)
             self._live[saved.game_id] = game
@@ -137,8 +138,8 @@ class GameService:
             return self._open(game_id, token)[0].view()
 
     def play(
-        self, game_id: str, token: str, action: str, expected_version: int
-    ) -> tuple[list[Event], dict[str, Any]]:
+        self, game_id: str, token: str, action: str | dict[str, Any], expected_version: int
+    ) -> tuple[list[Event] | list[dict[str, Any]], dict[str, Any]]:
         """Joue un tour, le sauvegarde, puis retourne les événements et la nouvelle vue.
 
         Un tour refusé n'est jamais enregistré. Un tour impossible à enregistrer est
@@ -178,7 +179,7 @@ class GameService:
 
 def _replay(saved: SavedGame) -> Campaign:
     """Reconstruit une partie en rejouant ses actions depuis la graine."""
-    game = Campaign(saved.player, saved.seed)
+    game = Campaign(saved.player, saved.seed, game_id=saved.game_id)
     for action in saved.actions:
         game.play(action)
     return game

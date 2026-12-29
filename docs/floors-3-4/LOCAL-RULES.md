@@ -1,5 +1,70 @@
 # AXIOME — Étages 3 et 4 : règles locales vérifiées et unifiées (branche `etage-3-4`)
 
+## Mise à jour temporaire — `integration/floors-3-4`
+
+Cette section prévaut sur les descriptions historiques ci-dessous pour la partie
+connectée. Elle ne modifie ni CDC ni D03/D09 ; **P2-03 reste BLOCKED**.
+
+- Une seule campagne serveur 1→2→3→4 : même `game_id`, jeton, version et journal
+  de sauvegarde rejouable. Le navigateur envoie des intentions à `/api/v1/games/{id}/plan`.
+- 1→2 conserve son transfert existant. 2→3 : crédits = points finaux (plancher 0),
+  intégrité initialisée à 100, éliminations conservées ; inventaires et cellules
+  initialisés vides, mémoires, notes privées, faits publics et historique local
+  initialisés vides. Le journal de campagne reste sauvegardé côté serveur.
+- Confiance transférée dans les deux directions : −3→10, −2→20, −1→35, 0→50,
+  +1→65, +2→80, +3→90 ; affinité 50, suspicion 0, hostilité 60 uniquement
+  pour −3/−2, sinon 0. Les sept impressions qualitatives gardent leur sens.
+- **Option 1 approuvée :** offrir son indice à un interlocuteur HOSTILE remet
+  à zéro uniquement son hostilité envers le joueur. La relation inverse et
+  les autres personnages ne changent pas. Sans offre, HOSTILE refuse toujours.
+  L'offre conserve les effets existants (+12 confiance, −6 suspicion, mémoire
+  de réciprocité). Une nouvelle demande d'indice utilise cette réciprocité.
+- Position 3 publique au départ ; indices des éliminés publics ; indice propre
+  visible pour chaque personnage choisi. Les autres indices s'obtiennent par
+  `offer_clue` puis `request_clue`, sans consommer de tour de puzzle.
+- Vérification exhaustive : 672 configurations (4 joueurs ; 2 ou 3 survivants ;
+  7 valeurs de confiance pour chaque interlocuteur vivant), résolues au premier
+  tour via les actions réelles du service et les seuls indices accessibles.
+  Victor n'a pas d'indice positionnel supplémentaire à livrer par demande.
+- Pénalité de trois erreurs et exemption de double pénalité : joueur choisi,
+  plus exclusivement Victor. Dialogues et cibles de promesse suivent ce joueur.
+- Joueur éliminé à l'étage 2 : fin de partie. Agents déterministes uniquement
+  (`llm_adapter=None`) dans la campagne connectée, pour permettre la reprise exacte.
+- 3→4 conserve personnages, crédits, intégrité, relations et mémoires acquises.
+  La fin de l'étage 4 produit le handoff existant, sans étage 5 jouable ici.
+- Exception D09/CDC : étages 3–4 arabes RTL uniquement ; étages 1–2 restent
+  FR/EN/AR (français par défaut), avec bouton de transition traduit.
+
+### Écarts temporaires maintenus par rapport à D03 A
+
+Puzzle de quatre symboles, indices via dialogue, bonus résolveur +3 CR,
+`abstain`, rapport +5 entre coopérants, `keep_reward` +2 CR une fois ; trois
+erreurs −10 INT sur le joueur ; expiration à cinq tours −10 INT par actif
+sans double pénalité ni élimination. Étage 4 : kits de réparation, jetons de
+protection, sortie d'urgence −20 INT, `DEPOSIT_PLEDGE`, clairance individuelle
+et handoff. Ce document ne ratifie aucune règle normative en attente.
+
+### Deux tests existants adaptés
+
+1. `test_floors34.py::Floor3Tests::test_solution_not_projected` : auparavant
+   aucun symbole de la solution dans la projection initiale ; désormais ★
+   explicitement public, les autres symboles et la solution restent absents
+   de cette projection initiale sans indices propres/éliminés.
+2. `translations/test_translations.py::test_nothing_french_is_sent_alone_during_real_games` :
+   auparavant toute la campagne parcourue devait passer le contrôle FR/EN/AR ;
+   désormais ce contrôle s'arrête à l'entrée du 3, conformément à l'exception
+   arabe temporaire. Il reste inchangé pour les étages 1 et 2.
+
+### Essai manuel
+
+Depuis la racine : `npm --prefix frontend run build`, puis
+`AXIOME_SAVE_DIR=/tmp/opencode/axiome-saves backend/.venv/bin/uvicorn axiome.main:app --app-dir backend/src --port 8000`.
+Ouvrir `http://127.0.0.1:8000`, choisir un personnage, survivre aux étages 1–2,
+puis cliquer sur « Continuer vers les étages 3 et 4 ». Dans le 3, choisir un
+interlocuteur, partager son indice puis demander le sien ; consulter le carnet,
+proposer la séquence déduite. Jouer le marché du 4 et recharger la page, puis
+redémarrer le serveur avec le même dossier de sauvegarde pour vérifier la reprise.
+
 > **Statut : document local de branche, aligné sur l'implémentation et les tests.**
 > Il couvre exclusivement les étages 3 et 4. Les étages 1, 2 et 5+ ne sont pas modifiés.
 > L'interface joueur est entièrement en arabe (RTL), sans mélange français/anglais.

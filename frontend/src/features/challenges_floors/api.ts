@@ -1,3 +1,5 @@
+import { SERVER } from "./shared/server";
+
 export interface GroupMember {
   id: string;
   is_player: boolean;
@@ -19,6 +21,8 @@ export interface PuzzleAttempt {
 
 export interface PuzzleHints {
   victor_hint?: string;
+  public_clues?: string[];
+  own_clue?: string;
   clues_received: boolean;
   clues?: Array<{ from: string; text: string }>;
   shared_with?: string[];
@@ -110,7 +114,7 @@ export interface PublicState {
   floor5_handoff: Floor5Handoff | null;
 }
 
-const BASE = "http://127.0.0.1:8000";
+const BASE = SERVER;
 
 export async function loadTransitionFixture(): Promise<Record<string, unknown>> {
   const r = await fetch("/design/floor2-output.fixture.json");
