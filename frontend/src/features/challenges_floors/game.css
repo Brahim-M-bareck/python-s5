@@ -157,7 +157,9 @@ button:disabled {
 .boot-status { margin: 0; color: var(--amber); font-size: 13px; }
 
 /* ---- Full-viewport Floor Shell (HUD | Map Stage | Bottom Command Dock) ---- */
-.app.game-app {
+/* Game embeds this sheet in @scope (.game-app). Explicitly include the
+   scope root so the viewport sizing also applies to the host itself. */
+:scope.app.game-app, .app.game-app {
   position: fixed;
   inset: 0;
   width: 100vw;
