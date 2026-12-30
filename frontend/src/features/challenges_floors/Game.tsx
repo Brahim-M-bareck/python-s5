@@ -1,12 +1,11 @@
 /** La partie entière : choix du personnage, étages 1 et 2, puis étages 3 et 4. */
 
-import { useCallback, useEffect, useState } from 'react'
-import type { PublicState, TalkReply } from './api'
-import { Floor3Panel } from './Floor3Panel'
-import { Floor4Panel } from './Floor4Panel'
+import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { FloorOne } from './floor_01/FloorOne'
 import type { FloorOneView } from './floor_01/types'
 import { FloorTwo } from './floor_02/FloorTwo'
+import { FloorThree } from './floor_03/FloorThree'
+import { FloorFour } from './floor_04/FloorFour'
 import type { FloorTwoView } from './floor_02/types'
 import {
   ApiError, createGame, forgetSession, pendingEvents, playPlan, playTurn, readGame, savedSession, type Session,
@@ -17,9 +16,8 @@ import { useSay } from './shared/language'
 import { startAudio, stopAudio } from './shared/sound'
 import type { BaseView, CharacterId, GameEvent } from './shared/types'
 import { ALREADY_PLAYED } from './shared/useRoom'
+import type { PublicState, TalkReply } from './social/types'
 import './shared/game.css'
-import legacyStyles from './styles.css?inline'
-import floorStyles from './game.css?inline'
 
 type Floors34View = PublicState & { floor: 3 | 4; version: number }
 type View = FloorOneView | FloorTwoView | Floors34View
@@ -188,24 +186,25 @@ export function Game() {
   if (!playing) return <CharacterSelect busy={busy} error={error} onChoose={choose} />
 
   const { view, session, opening, replay } = playing
-  if (view.floor === 3 || view.floor === 4) {
-    const f34 = view as PublicState
-    const common = {
-      state: f34,
-      busy,
-      errorMessage: error,
-      onClearError: () => setError(null),
-      talk: talkViaPlan,
-    }
-    return <main className="app game-app" dir="rtl" lang="ar">
-      <style>{`@scope (.game-app) { ${legacyStyles.replaceAll(':root', ':scope').replaceAll('body {', ':scope {')} ${floorStyles.replaceAll(':root', ':scope').replace('html, body, #root', ':scope')} }`}</style>
-      {view.floor === 4
-      ? <Floor4Panel key={`${session.gameId}-4`} {...common} onSubmit={(a, d) => void submitFloor4(a, d)} />
-      : <Floor3Panel key={`${session.gameId}-3`} {...common} onSubmit={(c, p, d, pz) => void submitFloor3(c, p, d, pz)} />}</main>
+  const room = { session, opening, replay, onQuit: quit, onMoved: (next: BaseView) => moveTo(session, next as View) }
+  const social = {
+    state: view as PublicState,
+    busy,
+    errorMessage: error,
+    onClearError: () => setError(null),
+    talk: talkViaPlan,
   }
-  const common = { session, opening, replay, onQuit: quit, onMoved: (next: BaseView) => moveTo(session, next as View) }
-  return view.floor === 1
-    ? <FloorOne key={session.gameId} {...common} view={view} onClimb={climb} />
-    : <FloorTwo key={`${session.gameId}-2`} {...common} view={view as FloorTwoView}
-        onClimb={climb} />
+  // Floors 3-4 are written in Arabic only for now; their styles are scoped to `.game-app`.
+  const socialRoot = (screen: ReactElement) => <main className="app game-app" dir="rtl" lang="ar">{screen}</main>
+  // One line per floor: floor 5 adds its screen here (FLOOR-CONTRACT §2).
+  const SCREENS: Record<number, () => ReactElement> = {
+    1: () => <FloorOne key={session.gameId} {...room} view={view as FloorOneView} onClimb={climb} />,
+    2: () => <FloorTwo key={`${session.gameId}-2`} {...room} view={view as FloorTwoView} onClimb={climb} />,
+    3: () => socialRoot(<FloorThree key={`${session.gameId}-3`} {...social}
+      onSubmit={(c, p, d, pz) => void submitFloor3(c, p, d, pz)} />),
+    4: () => socialRoot(<FloorFour key={`${session.gameId}-4`} {...social}
+      onSubmit={(a, d) => void submitFloor4(a, d)} />),
+  }
+  const screen = SCREENS[view.floor]
+  return screen ? screen() : <main className="select"><p role="alert">{say('Cet étage n’est pas encore jouable.')}</p></main>
 }

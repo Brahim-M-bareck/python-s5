@@ -1,4 +1,4 @@
-import type { PublicState } from "./api";
+import type { PublicState } from "./types";
 import { characterName, portraitPath } from "./labels";
 
 export interface HudProps {

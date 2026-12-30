@@ -1,15 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Floor3Panel } from "../../../src/features/challenges_floors/Floor3Panel";
-import { Floor4Panel } from "../../../src/features/challenges_floors/Floor4Panel";
+import { FloorThree as Floor3Panel } from "../../../src/features/challenges_floors/floor_03/FloorThree";
+import { FloorFour as Floor4Panel } from "../../../src/features/challenges_floors/floor_04/FloorFour";
 import {
   characterName,
   choiceLabel,
   impressionLabel,
   itemLabel,
   portraitPath,
-} from "../../../src/features/challenges_floors/labels";
-import { panelText, type PublicState } from "../../../src/features/challenges_floors/api";
+} from "../../../src/features/challenges_floors/social/labels";
+import { panelText, type PublicState } from "../../../src/features/challenges_floors/social/types";
 
 const member = (id: string, isPlayer = false) => ({
   id,
@@ -58,6 +58,7 @@ function fixture(finished = false): PublicState {
 
 const visibleText = (html: string) => html.replace(/<[^>]+>/g, " ");
 
+const noTalk = () => Promise.reject(new Error("not used in static rendering"));
 const FRENCH_REGRESSIONS = /(Coopérer|Garder la récompense|S'abstenir|Confirmer le tour|prochain tour|Étage 4|Déposé|Scène de l'étage|emprunt|intérêt)/i;
 
 describe("floor 3 panel (Arabic RTL structured UI)", () => {
@@ -67,7 +68,7 @@ describe("floor 3 panel (Arabic RTL structured UI)", () => {
     const dead = state.group.find((g) => g.id !== player)!.id;
     state.group = state.group.map((g) => ({ ...g, is_player: g.id === player, eliminated: g.id === dead }));
     for (const Panel of [Floor3Panel, Floor4Panel]) {
-      const html = renderToStaticMarkup(<Panel state={state} onSubmit={() => undefined} />);
+      const html = renderToStaticMarkup(<Panel state={state} onSubmit={() => undefined} talk={noTalk} />);
       expect(html).toContain(`أنت · ${characterName(player)}`);
       expect(html).not.toContain(`<option value="${player}"`);
       expect(html).not.toContain(`<option value="${dead}"`);
@@ -75,7 +76,7 @@ describe("floor 3 panel (Arabic RTL structured UI)", () => {
     }
   });
   it("renders Arabic choices, character dock, and puzzle launcher with no stacked overlays", () => {
-    const html = renderToStaticMarkup(<Floor3Panel state={fixture(false)} onSubmit={() => undefined} />);
+    const html = renderToStaticMarkup(<Floor3Panel state={fixture(false)} onSubmit={() => undefined} talk={noTalk} />);
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("الطابق 03");
     expect(html).toContain("التعاون");
@@ -95,7 +96,7 @@ describe("floor 3 panel (Arabic RTL structured UI)", () => {
 
   it("reveals Arabic outcome and transition button when floor 3 is finished", () => {
     const html = renderToStaticMarkup(
-      <Floor3Panel state={fixture(true)} onSubmit={() => undefined} onContinue={() => undefined} />,
+      <Floor3Panel state={fixture(true)} onSubmit={() => undefined} talk={noTalk} onContinue={() => undefined} />,
     );
     expect(html).toContain("فُتحت البوابة");
     expect(html).toContain("الانتقال إلى الطابق الرابع");
@@ -107,7 +108,7 @@ describe("floor 3 panel (Arabic RTL structured UI)", () => {
     expect(choiceLabel("keep_reward")).toBe("الاحتفاظ بالمكافأة");
     expect(characterName("victor")).toBe("فيكتور");
     expect(portraitPath("lena", "neutre")).toBe("/design/characters/lena-neutre.png");
-    const html = renderToStaticMarkup(<Floor3Panel state={fixture(false)} onSubmit={() => undefined} />);
+    const html = renderToStaticMarkup(<Floor3Panel state={fixture(false)} onSubmit={() => undefined} talk={noTalk} />);
     expect(html).not.toMatch(/\btrust\b/i);
     expect(visibleText(html)).not.toMatch(/\d+\s*%/);
   });
@@ -120,7 +121,7 @@ describe("floor 4 panel (Arabic RTL structured UI)", () => {
     st.group[0].inventory = { repair_kit: 1, confidential_document: 1, protection_token: 1 };
     st.floor4.verified_document = { public_facts: ["FLOOR2_DOOR_OPENED"], floor4_deposited: 0, floor4_required: 3 };
     st.ai_status = { mode: "groq", model: "openai/gpt-oss-20b", llm_proposals: 3, fallback_proposals: 0 };
-    const html = renderToStaticMarkup(<Floor4Panel state={st} onSubmit={() => undefined} />);
+    const html = renderToStaticMarkup(<Floor4Panel state={st} onSubmit={() => undefined} talk={noTalk} />);
     expect(html).toContain('dir="rtl"');
     expect(html).toContain("الطابق 04");
     expect(html).toContain("الذكاء: مباشر");

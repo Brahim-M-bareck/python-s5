@@ -77,4 +77,5 @@ export const COMMON: Translations = {
   'La partie n’a pas pu être sauvegardée. Réessayez.': [
     'The game could not be saved. Try again.', 'تعذّر حفظ اللعبة. يُرجى المحاولة من جديد.',
   ],
+  'Cet étage n’est pas encore jouable.': ['This floor is not playable yet.', 'هذا الطابق غير قابل للعب بعد.'],
 }

@@ -1,5 +1,6 @@
-import { tr, type Sayable } from "./shared/language";
-import { SERVER } from "./shared/server";
+/** Floors 3-4 public view and talk reply, as sent by `/games/{id}/plan`. */
+
+import { tr, type Sayable } from "../shared/language";
 
 export interface GroupMember {
   id: string;
@@ -122,62 +123,6 @@ export interface PublicState {
   floor5_handoff: Floor5Handoff | null;
 }
 
-const BASE = SERVER;
-
-export async function loadTransitionFixture(): Promise<Record<string, unknown>> {
-  const r = await fetch("/design/floor2-output.fixture.json");
-  if (!r.ok) throw new Error(`تعذّر تحميل بيانات الانتقال (${r.status})`);
-  return r.json() as Promise<Record<string, unknown>>;
-}
-
-export async function createGame(
-  playerRole = "victor",
-  previousFloorResult?: Record<string, unknown> | null,
-): Promise<PublicState> {
-  const r = await fetch(`${BASE}/games`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ player_role: playerRole, previous_floor_result: previousFloorResult ?? null }),
-  });
-  if (!r.ok) throw new Error(`تعذّر إنشاء الجلسة (${r.status})`);
-  return r.json() as Promise<PublicState>;
-}
-
-export async function getGame(id: string): Promise<PublicState> {
-  const r = await fetch(`${BASE}/games/${id}`);
-  if (!r.ok) throw new Error(`تعذّر جلب حالة اللعبة (${r.status})`);
-  return r.json() as Promise<PublicState>;
-}
-
-export async function playFloor3(
-  id: string,
-  choice: string,
-  pledges: Array<Record<string, string>>,
-  destination?: [number, number] | null,
-  puzzle?: string[] | null,
-) {
-  const r = await fetch(`${BASE}/games/${id}/floor3/turn`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ choice, pledges, destination: destination ?? null, puzzle: puzzle ?? null }),
-  });
-  if (!r.ok) throw new Error(`تعذّر تنفيذ دور الطابق 3 (${r.status}): ${await r.text()}`);
-  return r.json() as Promise<{ status: string; projection: PublicState }>;
-}
-
-export async function playFloor4(
-  id: string,
-  actions: Array<Record<string, unknown>>,
-  destination?: [number, number] | null,
-) {
-  const r = await fetch(`${BASE}/games/${id}/floor4/turn`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ actions, destination: destination ?? null }),
-  });
-  if (!r.ok) throw new Error(`تعذّر تنفيذ دور الطابق 4 (${r.status}): ${await r.text()}`);
-  return r.json() as Promise<{ status: string; projection: PublicState }>;
-}
 
 export interface TalkReply {
   message: { speaker: string; speakerId: string; text: Sayable; type: "system" | "character" };
@@ -190,17 +135,3 @@ export interface TalkReply {
 }
 
 /** Conversation with a character: server-side, memory-backed. */
-export async function talk(
-  id: string,
-  target: string,
-  answer?: boolean,
-  topic?: string,
-): Promise<TalkReply> {
-  const r = await fetch(`${BASE}/games/${id}/talk`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ target, answer: answer ?? null, topic: topic ?? null }),
-  });
-  if (!r.ok) throw new Error(`تعذّر التواصل مع الشخصية (${r.status}): ${await r.text()}`);
-  return r.json() as Promise<TalkReply>;
-}

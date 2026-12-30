@@ -1,7 +1,8 @@
+import "../social/social.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { panelText, talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
-import { DialogueOverlay, type IncomingMessage } from "./DialogueOverlay";
-import { Hud } from "./Hud";
+import { panelText, type PublicState, type TalkReply } from "../social/types";
+import { DialogueOverlay, type IncomingMessage } from "../social/DialogueOverlay";
+import { Hud } from "../social/Hud";
 import {
   characterName,
   clearanceLabel,
@@ -10,8 +11,8 @@ import {
   portraitPath,
   publicFactLabel,
   waitingVerb,
-} from "./labels";
-import MapScene from "./MapScene";
+} from "../social/labels";
+import MapScene from "../social/MapScene";
 
 export interface Floor4PanelProps {
   state: PublicState;
@@ -19,7 +20,7 @@ export interface Floor4PanelProps {
   errorMessage?: string | null;
   onClearError?: () => void;
   onStateUpdate?: (next: PublicState) => void;
-  talk?: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
+  talk: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
   onSubmit: (actions: Array<Record<string, unknown>>, destination?: [number, number] | null) => void;
 }
 
@@ -77,7 +78,7 @@ function triggerMoveKey(code: string, down: boolean) {
   window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code }));
 }
 
-export function Floor4Panel({
+export function FloorFour({
   state,
   busy,
   errorMessage,
@@ -186,8 +187,7 @@ export function Floor4Panel({
   const talkTo = useCallback(async (id: string) => {
     if (busy || f4.finished || decision || docOpen || !others.some((g) => g.id === id)) return;
     try {
-      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
-        standaloneTalk(state.session_id, target, answer, topic));
+      const talk = talkProp;
       const r = await talk(id);
       if (r.projection) onStateUpdate?.(r.projection);
       if (r.decision) setDecision({ from: id });
@@ -205,7 +205,7 @@ export function Floor4Panel({
         text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [state.session_id, f4.finished, decision, docOpen, enqueue, onStateUpdate, talkProp, busy, others]);
+  }, [f4.finished, decision, docOpen, enqueue, onStateUpdate, talkProp, busy, others]);
 
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
@@ -213,8 +213,7 @@ export function Floor4Panel({
     const fromName = characterName(from);
     setDecision(null);
     try {
-      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
-        standaloneTalk(state.session_id, target, answer, topic));
+      const talk = talkProp;
       const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
       // Queue the returned deposit pledge when the player accepts.
@@ -246,7 +245,7 @@ export function Floor4Panel({
         text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [decision, state.session_id, state.player_role, enqueue, onStateUpdate, talkProp]);
+  }, [decision, state.player_role, enqueue, onStateUpdate, talkProp]);
 
   const addAction = (a: Record<string, unknown>) => setActions((q) => [...q, a]);
   const removeAction = (idx: number) => setActions((q) => q.filter((_, i) => i !== idx));

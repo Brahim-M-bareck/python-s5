@@ -1,7 +1,8 @@
+import "../social/social.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { panelText, talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
-import { DialogueOverlay, type DialogueQuickAction, type IncomingMessage } from "./DialogueOverlay";
-import { Hud } from "./Hud";
+import { panelText, type PublicState, type TalkReply } from "../social/types";
+import { DialogueOverlay, type DialogueQuickAction, type IncomingMessage } from "../social/DialogueOverlay";
+import { Hud } from "../social/Hud";
 import {
   PUZZLE_SYMBOLS,
   characterName,
@@ -10,8 +11,8 @@ import {
   portraitPath,
   symbolLabel,
   waitingVerb,
-} from "./labels";
-import MapScene from "./MapScene";
+} from "../social/labels";
+import MapScene from "../social/MapScene";
 
 export interface Floor3PanelProps {
   state: PublicState;
@@ -19,7 +20,7 @@ export interface Floor3PanelProps {
   errorMessage?: string | null;
   onClearError?: () => void;
   onStateUpdate?: (next: PublicState) => void;
-  talk?: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
+  talk: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
   onSubmit: (
     choice: string,
     pledges: Array<Record<string, string>>,
@@ -79,7 +80,7 @@ function triggerMoveKey(code: string, down: boolean) {
   window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code }));
 }
 
-export function Floor3Panel({
+export function FloorThree({
   state,
   busy,
   errorMessage,
@@ -190,8 +191,7 @@ export function Floor3Panel({
     if (busy || f3.finished || decision || puzzleOpen || !others.some((g) => g.id === id)) return;
     setActiveNpc(id);
     try {
-      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
-        standaloneTalk(state.session_id, target, answer, topic));
+      const talk = talkProp;
       const r = await talk(id, undefined, topic);
       if (r.projection) onStateUpdate?.(r.projection);
       if (r.decision) setDecision({ from: id });
@@ -216,7 +216,7 @@ export function Floor3Panel({
         text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [state.session_id, f3.finished, decision, puzzleOpen, enqueue, onStateUpdate, talkProp, busy, others]);
+  }, [f3.finished, decision, puzzleOpen, enqueue, onStateUpdate, talkProp, busy, others]);
 
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
@@ -224,8 +224,7 @@ export function Floor3Panel({
     const fromName = characterName(from);
     setDecision(null);
     try {
-      const talk = talkProp ?? ((target: string, answer?: boolean, topic?: string) =>
-        standaloneTalk(state.session_id, target, answer, topic));
+      const talk = talkProp;
       const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
       // Register the returned pledge into the player's turn commitments.
@@ -262,7 +261,7 @@ export function Floor3Panel({
         text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
       }]);
     }
-  }, [decision, state.session_id, state.player_role, enqueue, onStateUpdate, talkProp]);
+  }, [decision, state.player_role, enqueue, onStateUpdate, talkProp]);
 
   const addPledge = () => {
     if (!effectivePledgeTarget || pledges.some((p) => p.beneficiary === effectivePledgeTarget)) return;
