@@ -70,9 +70,11 @@ Rules:
 - One file, one responsibility; a module above ~400 lines is a signal to split.
 - Turn orchestration that needs an LLM receives it as an injected `decide` function
   (see `floor_03/turn.py`); the floor never imports the adapter.
-- **Transitional (until `R-05`):** floors 3–4 keep their state in the shared social `Session`
+- **Transitional:** floors 3–4 keep their state in the shared social `Session`
   (`session/social_service.py`); their `FloorGame` objects are `Floor3Game` / `Floor4Game` in
   `session/social_floors.py`. New floors use the floor 1–2 shape: a pure `floor_NN/engine.py`.
+- A floor builds its own exit contract in `floor_NN/handoff.py` (see `floor_02/handoff.py`,
+  `floor_04/handoff.py`). Relations cross a floor boundary only as D11 `Relations`.
 
 ---
 

@@ -5,85 +5,22 @@ floor-3 door resolves, then the campaign moves on by itself to `Floor4Game` (no 
 action, D13 normal transition). Agents are strictly deterministic here (`llm_adapter=None`) so
 `seed + actions` replays the same state after a reload (FLOOR-CONTRACT §6).
 
-The floor-2 carry-over still maps symmetric trust (−3…+3) onto D11 directional metrics with the
-owner-approved temporary table below; task R-05 removes this bridge.
+What floor 2 hands over (D11 relations, credits, survivors) is built by floor 2 itself:
+`floor_02/handoff.py` (R-05).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from ..common.characters import CHARACTERS
 from ..common.options import IllegalAction
-from ..common.social.models import ROLE_ORDER
-from ..floor_02.state import FloorTwoState
 from .repositories import InMemoryRepository
 from .social_service import CampaignService, Session
-
-# Temporary mapping: floor 2 symmetric trust [-3, 3] -> floors 3-4 directional metrics.
-# Both directions receive the same values; hostility only for HOSTILE impressions.
-TRUST_TO_RELATIONS: dict[int, tuple[int, int]] = {
-    -3: (10, 60),  # HOSTILE
-    -2: (20, 60),  # HOSTILE (just enough: HOSTILE_HOSTILITY = 60)
-    -1: (35, 0),  # WARY (WARY_MAX_TRUST = 35)
-    0: (50, 0),  # NEUTRAL
-    1: (65, 0),  # ALLIED (ALLY_TRUST = 65)
-    2: (80, 0),  # ALLIED
-    3: (90, 0),  # ALLIED
-}
 
 _ALLOWED_CHOICES = frozenset({"cooperate", "keep_reward", "abstain"})
 _FLOOR3_KEYS = frozenset({"kind", "choice", "pledges", "destination", "puzzle_guess"})
 _FLOOR4_KEYS = frozenset({"kind", "actions", "destination"})
 _TALK_KEYS = frozenset({"kind", "target", "answer", "topic"})
-
-
-def previous_floor_result_from_floor_two(state: FloorTwoState) -> dict[str, Any]:
-    """Translate final floor-2 state into the floors 3-4 neighbour contract.
-
-    Temporary approved values: integrity = 100, credits = floor-2 points,
-    trust = TRUST_TO_RELATIONS[trust_between], affinity = 50, suspicion = 0;
-    memories, private_notes, public_events and floor_history start empty.
-    """
-    survivors = [r for r in CHARACTERS if r in state.survivors and r != state.eliminated]
-    chars = []
-    for role in ROLE_ORDER:
-        eliminated = role not in survivors
-        relations = {}
-        for target in ROLE_ORDER:
-            if target == role:
-                continue
-            # Floor 2 stores trust only between surviving pairs (CarryOver contract).
-            value = (
-                state.trust_between(role, target)
-                if role in survivors and target in survivors
-                else 0
-            )
-            trust, hostility = TRUST_TO_RELATIONS.get(max(-3, min(3, value)), (50, 0))
-            relations[target] = {
-                "trust": trust,
-                "affinity": 50,
-                "suspicion": 0,
-                "hostility": hostility,
-            }
-        chars.append(
-            {
-                "id": role,
-                "integrity": 100,
-                "credits": max(0, int(state.points.get(role, 0))),
-                "energy_cells": {r: 0 for r in ROLE_ORDER},
-                "inventory": {},
-                "eliminated": eliminated,
-                "relations": relations,
-            }
-        )
-    return {
-        "characters": chars,
-        "memories": {},
-        "public_events": [],
-        "floor_history": {},
-        "private_notes": {},
-    }
 
 
 class SocialTable:

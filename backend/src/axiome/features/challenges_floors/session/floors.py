@@ -13,9 +13,10 @@ from ..common.floor import FloorGame
 from ..floor_01.engine import FloorOneGame
 from ..floor_01.projection import player_view as view_floor_one
 from ..floor_02.engine import FloorTwoGame
+from ..floor_02.handoff import carry_to_floor_three
 from ..floor_02.projection import player_view as view_floor_two
 from ..floor_02.state import CarryOver
-from .social_floors import Floor3Game, Floor4Game, previous_floor_result_from_floor_two
+from .social_floors import Floor3Game, Floor4Game
 
 
 @dataclass
@@ -59,7 +60,7 @@ def _enter_floor_three(previous: FloorTwoGame, context: CampaignContext) -> Floo
         context.game_id = uuid4().hex
     return Floor3Game(
         context.player,
-        previous_floor_result_from_floor_two(previous.state),
+        carry_to_floor_three(previous.state),
         game_id=context.game_id,
         base_version=previous.version + 1,
     )

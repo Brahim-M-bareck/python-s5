@@ -14,14 +14,14 @@ from types import SimpleNamespace
 
 from axiome.features.challenges_floors.common.bonds import impression as floor2_impression
 from axiome.features.challenges_floors.common.social.models import ROLE_ORDER, impression
+from axiome.features.challenges_floors.floor_02.handoff import (
+    LEVEL_TO_RELATION,
+    carry_to_floor_three,
+)
 from axiome.features.challenges_floors.floor_03.rules import (
     ADRIAN_DECEPTION_TEXT,
     CHARACTER_CLUE,
     PUBLIC_POSITION_3_CLUE,
-)
-from axiome.features.challenges_floors.session.social_floors import (
-    TRUST_TO_RELATIONS,
-    previous_floor_result_from_floor_two,
 )
 from axiome.features.challenges_floors.session.social_service import (
     CampaignService,
@@ -64,7 +64,7 @@ class TrustMappingTests(unittest.TestCase):
     def test_all_seven_values_keep_the_same_impression_and_are_symmetric(self):
         for value in TRUST_VALUES:
             with self.subTest(trust=value):
-                trust, hostility = TRUST_TO_RELATIONS[value]
+                trust, hostility = LEVEL_TO_RELATION[value]
                 self.assertEqual(hostility, 60 if value in (-2, -3) else 0)
                 rel_a_to_b = SimpleNamespace(
                     trust=trust, affinity=50, suspicion=0, hostility=hostility
@@ -79,7 +79,7 @@ class TrustMappingTests(unittest.TestCase):
     def test_adapter_sets_100_integrity_points_credits_and_empty_memories(self):
         state = _floor2_state(ROLE_ORDER, 1)
         state.points = {"victor": 7, "lena": 4, "adrian": 9, "emma": 2}
-        result = previous_floor_result_from_floor_two(state)
+        result = carry_to_floor_three(state)
         self.assertEqual(result["memories"], {})
         self.assertEqual(result["private_notes"], {})
         self.assertEqual(result["public_events"], [])
@@ -97,7 +97,7 @@ class TrustMappingTests(unittest.TestCase):
                             chars[role]["relations"][target]["trust"],
                             chars[role]["relations"][target]["hostility"],
                         ),
-                        TRUST_TO_RELATIONS[1],
+                        LEVEL_TO_RELATION[1],
                     )
 
 
@@ -116,7 +116,7 @@ class Floor3SolvabilityTests(unittest.TestCase):
                             state = _floor2_state(survivors, 0)
                             for target, value in zip(others, trust_values, strict=True):
                                 state.trust[frozenset((player, target))] = value
-                            result = previous_floor_result_from_floor_two(state)
+                            result = carry_to_floor_three(state)
                             svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
                             session = svc.create_session(player, result)
                             sid = session.session_id
@@ -215,7 +215,7 @@ class PlayerRelativeRulesTests(unittest.TestCase):
     def test_offer_changes_only_target_hostility_toward_player(self):
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         session = svc.create_session(
-            "lena", previous_floor_result_from_floor_two(_floor2_state(ROLE_ORDER, -3))
+            "lena", carry_to_floor_three(_floor2_state(ROLE_ORDER, -3))
         )
         svc.talk(session.session_id, "adrian", topic="offer_clue")
         for source in ROLE_ORDER:
@@ -226,14 +226,14 @@ class PlayerRelativeRulesTests(unittest.TestCase):
 
     def setUp(self):
         self.svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
-        previous = previous_floor_result_from_floor_two(_floor2_state(ROLE_ORDER, 0))
+        previous = carry_to_floor_three(_floor2_state(ROLE_ORDER, 0))
         self.session = self.svc.create_session("lena", previous)
         self.sid = self.session.session_id
 
     def test_hostile_character_refuses_without_offer(self):
         state = _floor2_state(ROLE_ORDER, -3)
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
-        session = svc.create_session("lena", previous_floor_result_from_floor_two(state))
+        session = svc.create_session("lena", carry_to_floor_three(state))
         for target in ("victor", "adrian", "emma"):
             reply = svc.talk(session.session_id, target, topic="request_clue")
             self.assertIsNone(reply["clue"])

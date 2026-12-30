@@ -42,7 +42,7 @@ same day are in `docs/DECISIONS_APPROVED.md` §5.
 | `R-02` | FloorGame protocol and registry-driven campaign | `DONE on merge` | `R-01` | Unclaimed |
 | `R-03` | Floors 3–4 as packages behind FloorGame | `DONE on merge` | `R-02` | Unclaimed |
 | `R-04` | Floor 3 conforms to ratified D03 | `DONE on merge` | `R-03` | Unclaimed |
-| `R-05` | One relationship model for the campaign | `READY` | `R-03` | Unclaimed |
+| `R-05` | One relationship model for the campaign | `DONE on merge` | `R-03` | Unclaimed |
 | `R-06` | Floors 3–4 in French source with EN/AR catalogues | `DONE on merge` | `R-03` | Unclaimed |
 | `R-07` | One frontend shape for floors 1–4 | `READY` | `R-06` | Unclaimed |
 | `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `READY` | `R-03` | Unclaimed |
