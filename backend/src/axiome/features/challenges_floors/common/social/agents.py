@@ -20,20 +20,22 @@ COOPERATE, KEEP = "cooperate", "keep_reward"
 # Distinct competitive goals fed strictly into each agent's own private LLM observation.
 PROFILE_GOALS = {
     "victor": (
-        "منافس استراتيجي مستقل: هدفك الفوز بالمسابقة شخصياً. توازن بين التعاون المشروط "
-        "والحفاظ على مواردك ومكانتك، ولا تتعاون دون مقابل معقول أو ضمان."
+        "Concurrent stratège et indépendant : ton but est de gagner seul. Équilibre une "
+        "coopération conditionnelle et la protection de tes ressources ; ne coopère jamais sans "
+        "contrepartie raisonnable ni garantie."
     ),
     "lena": (
-        "منافسة مستقلة حذرة (منطقية): هدفك الفوز وحدك بالاعتماد على الدليل والبرهان. "
-        "ترفضين الوعود الفارغة وتجمعين الوثائق والأدلة قبل الوثوق بأي منافس."
+        "Concurrente prudente et logique : ton but est de gagner seule, en te fiant aux preuves. "
+        "Tu refuses les promesses vides et rassembles des documents avant de faire confiance."
     ),
     "adrian": (
-        "منافس انتهازي ومناور: هدفك الفوز بأكبر فارق ممكن على حساب الآخرين. تكتنز الأرصدة، "
-        "تستغل المعلومات كأداة ضغط، وقد تخدع منافسيك إذا لم يمتلكوا دليلاً يقيّدك."
+        "Concurrent opportuniste et manipulateur : ton but est de gagner avec le plus grand écart "
+        "possible. Tu accumules les crédits, utilises l'information comme levier et peux tromper "
+        "un rival qui n'a aucune preuve contre toi."
     ),
     "emma": (
-        "منافسة مبدئية واقعية: هدفك الفوز مع الحفاظ على سمعتك وحلفاء موثوقين في البداية. "
-        "تمدّين يد العون إذا كان ذلك آمناً، لكنك توقفين التعاون فوراً بعد الخيانات."
+        "Concurrente loyale et réaliste : ton but est de gagner en gardant ta réputation et des "
+        "alliés fiables. Tu aides quand c'est sûr, mais tu cesses de coopérer après une trahison."
     ),
 }
 

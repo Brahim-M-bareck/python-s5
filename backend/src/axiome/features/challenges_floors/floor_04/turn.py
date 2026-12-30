@@ -16,7 +16,8 @@ from ..common.social.table import SocialTable, active_roles
 from .rules import MARKET, Floor4Handler, Floor4State
 
 LLM_INSTRUCTION = (
-    "أنت متنافس مستقل في الطابق الرابع. اقترح إجراءً واحداً بصيغة JSON فقط من بين: "
+    "Tu es un concurrent indépendant au quatrième étage. Propose une seule action, en JSON "
+    "uniquement, parmi : "
     '{"action":"buy","item_id":"energy_cell|repair_kit|confidential_document|protection_token","amount":1}, '
     '{"action":"deposit_energy","amount":1}, {"action":"use_repair_kit","amount":1}, '
     '{"action":"pledge_deposit","amount":1,"beneficiary":"<role>"}, {"action":"wait"}.'

@@ -12,6 +12,7 @@ from axiome.features.challenges_floors.common.text import Message
 from axiome.features.challenges_floors.common.translate import LANGUAGES
 from axiome.features.challenges_floors.floor_01 import narrative as floor_01
 from axiome.features.challenges_floors.floor_02 import lines, narrative, scenes
+from axiome.features.challenges_floors.floor_03 import rules as floor_03
 from axiome.features.challenges_floors.session.campaign import Campaign
 from axiome.features.challenges_floors.session.router import (
     _events_to_json,
@@ -85,6 +86,8 @@ def plain(value: Any) -> Iterator[str]:
         scenes.ARCHIVIST,
         scenes.AWAKENINGS,
         scenes.CONFESSION_STAMPS,
+        floor_03.CHARACTER_CLUE,
+        [floor_03.PUBLIC_POSITION_3_CLUE, floor_03.ADRIAN_DECEPTION_TEXT],
     ],
 )
 def test_every_written_text_is_translated(texts: Any) -> None:
@@ -100,9 +103,11 @@ def test_nothing_french_is_sent_alone_during_real_games(player: str) -> None:
         events = game.start()
         while True:
             view = game.view()
-            # Exception temporaire `integration/floors-3-4` : les étages 3-4 sont
-            # en arabe uniquement et ne passent pas par le traducteur FR/EN/AR.
             if view["floor"] in (3, 4):
+                # Les étages sociaux passent aussi par le traducteur (R-06).
+                for reply in (_view_to_json(view), _events_to_json(events, player)):
+                    for text in plain(reply):
+                        assert not re.search(r"[a-zà-ÿ]{3,} [a-zà-ÿ]{3,}", text), text
                 break
             for reply in (_view_to_json(view), _events_to_json(events, player)):
                 for text in plain(reply):
@@ -131,3 +136,21 @@ def test_the_riddle_of_five_and_four_survives_in_every_language() -> None:
         for language, (five, four) in words.items():
             assert any(word in false[language].lower() for word in four), text
             assert not any(word in false[language].lower() for word in five), text
+
+
+@pytest.mark.parametrize("player", CHARACTERS)
+def test_social_talk_lines_are_sent_in_three_languages(player: str) -> None:
+    """Every line a floor 3 character says to the player is translated, with agreement."""
+    from axiome.features.challenges_floors.session.repositories import InMemoryRepository
+    from axiome.features.challenges_floors.session.social_service import CampaignService
+
+    service = CampaignService(llm_adapter=None, repository=InMemoryRepository())
+    session = service.create_session(player)
+    for target in [role for role in CHARACTERS if role != player]:
+        for topic in ("offer_clue", "request_clue", "cooperate", None):
+            reply = service.talk(session.session_id, target, topic=topic)
+            text = reply["message"]["text"]
+            assert translator.knows(text), text
+            sent = _view_to_json({"player_role": player, "text": text})["text"]
+            assert set(sent) == {"fr", *LANGUAGES}
+            assert ARABIC.search(sent["ar"]) and not re.search(r"[\[\]{}|]", sent["ar"])

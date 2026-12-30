@@ -74,17 +74,19 @@ def _climb_to_floor3(player: str, seeds: range = range(40), save_dir: str | None
     raise AssertionError(f"aucune graine n'a permis à {player} d'atteindre l'étage 3")
 
 
-def _parse_clue(text: str) -> tuple[dict[int, str], bool]:
+def _parse_clue(text: str | dict[str, str]) -> tuple[dict[int, str], bool]:
+    if isinstance(text, dict):  # sent through the API in three languages
+        text = text["fr"]
     known: dict[int, str] = {}
     pair = False
     symbol = re.search(r"\((.)\)", text)
-    if "الموضع الثالث" in text:
+    if "troisième position" in text:
         known[2] = "★"
-    elif "الموضع الأول" in text and symbol:
+    elif "première position" in text and symbol:
         known[0] = symbol.group(1)
-    elif "الموضع الثاني يطابق الموضع الأول" in text:
+    elif "deuxième position est identique" in text:
         pair = True
-    elif "الموضع الرابع" in text and symbol:
+    elif "quatrième position" in text and symbol:
         known[3] = symbol.group(1)
     return known, pair
 
@@ -216,17 +218,12 @@ class TestContinuousCampaign:
                     expected = floor2_impression(floor2_state.trust_between(role, target))
                     assert c["impressions"][target] == expected
         hints = view["floor3"]["puzzle_hints"]
-        assert "★" in hints["public_clues"][0]
+        assert "★" in hints["public_clues"][0]["fr"]
         assert hints["own_clue"]
         for role in ROLE_ORDER:
             if role not in survivors:
                 assert any(
-                    clue.startswith(
-                        {"victor": "فيكتور", "lena": "لينا", "adrian": "أدريان", "emma": "إيما"}[
-                            role
-                        ]
-                        + ":"
-                    )
+                    clue["fr"].startswith(role.capitalize())
                     for clue in hints["public_clues"]
                 )
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
+import { panelText, talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
 import { DialogueOverlay, type DialogueQuickAction, type IncomingMessage } from "./DialogueOverlay";
 import { Hud } from "./Hud";
 import {
@@ -118,7 +118,7 @@ export function Floor3Panel({
   const attemptsHistory = hints?.attempts_history ?? [];
   const receivedClues = hints?.clues ?? [];
   const publicClues = hints?.public_clues ?? [];
-  const ownClue = hints?.own_clue ?? "";
+  const ownClue = hints?.own_clue ? panelText(hints.own_clue) : "";
   const sharedWith = hints?.shared_with ?? [];
   const current = queue[0] ?? null;
 
@@ -199,7 +199,7 @@ export function Floor3Panel({
         speaker: characterName(r.message.speakerId),
         speakerId: r.message.speakerId,
         type: r.message.type,
-        text: r.message.text,
+        text: panelText(r.message.text),
       };
       setQueue([msg]);
       setQueueTotal(1);
@@ -249,7 +249,7 @@ export function Floor3Panel({
           speaker: characterName(r.message.speakerId),
           speakerId: r.message.speakerId,
           type: r.message.type,
-          text: r.message.text,
+          text: panelText(r.message.text),
         },
       ];
       setQueue(msgs);
@@ -473,12 +473,12 @@ export function Floor3Panel({
                     )}
                     {publicClues.map((cl, i) => (
                       <div key={i} className="clue-entry">
-                        <strong>معلومة عامة:</strong> {cl}
+                        <strong>معلومة عامة:</strong> {panelText(cl)}
                       </div>
                     ))}
                     {receivedClues.map((cl) => (
                       <div key={cl.from} className="clue-entry">
-                        <strong>من {characterName(cl.from)}:</strong> {cl.text}
+                        <strong>من {characterName(cl.from)}:</strong> {panelText(cl.text)}
                       </div>
                     ))}
                     {state.player_private_note && (

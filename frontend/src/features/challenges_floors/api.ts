@@ -1,3 +1,4 @@
+import { tr, type Sayable } from "./shared/language";
 import { SERVER } from "./shared/server";
 
 export interface GroupMember {
@@ -12,6 +13,12 @@ export interface GroupMember {
   impressions: Record<string, string>;
 }
 
+/**
+ * Transitional (until R-07): the floor 3-4 panels are written in Arabic only, so the server's
+ * three-language sentences are shown in Arabic there. R-07 moves the panels to `say`.
+ */
+export const panelText = (text: Sayable): string => tr(text).ar;
+
 export interface PuzzleAttempt {
   guess: string[];
   exact: number;
@@ -20,11 +27,12 @@ export interface PuzzleAttempt {
 }
 
 export interface PuzzleHints {
-  victor_hint?: string;
-  public_clues?: string[];
-  own_clue?: string;
+  // Server sentences arrive in three languages (R-06): render them with `say`.
+  victor_hint?: Sayable | null;
+  public_clues?: Sayable[];
+  own_clue?: Sayable | null;
   clues_received: boolean;
-  clues?: Array<{ from: string; text: string }>;
+  clues?: Array<{ from: string; text: Sayable }>;
   shared_with?: string[];
   positions_known: number;
   wrong_attempts?: number;
@@ -172,10 +180,10 @@ export async function playFloor4(
 }
 
 export interface TalkReply {
-  message: { speaker: string; speakerId: string; text: string; type: "system" | "character" };
+  message: { speaker: string; speakerId: string; text: Sayable; type: "system" | "character" };
   decision: { kind: string; from: string } | null;
   pledge: Record<string, unknown> | null;
-  clue?: { from?: string; text?: string; shared_with?: string; hint?: string } | null;
+  clue?: { from?: string; text?: Sayable; shared_with?: string; hint?: Sayable } | null;
   topic: string;
   floor: number;
   projection?: PublicState;

@@ -137,18 +137,15 @@ def _player_of(view: dict[str, Any]) -> str:
 
 def _view_to_json(view: dict[str, Any]) -> dict[str, Any]:
     """Traduit une vue. Ses phrases s'adressent toutes au joueur."""
-    # Exception temporaire : les étages 3-4 sont arabes (RTL) uniquement.
-    if view.get("floor") in (3, 4):
-        return view
-    return translator.localize_all(view, you=first_name(view["player"]))
+    return translator.localize_all(view, you=first_name(_player_of(view)))
 
 
 def _events_to_json(
     events: list[Event] | list[dict[str, Any]], player: str
 ) -> list[dict[str, Any]]:
-    """Traduit les événements. Ceux des étages 3-4 sont déjà filtrés et en arabe."""
+    """Traduit les événements. Ceux des étages 3-4 sont des dicts déjà filtrés par audience."""
     if events and isinstance(events[0], dict):
-        return events
+        return [translator.localize_all(event, you=first_name(player)) for event in events]
     listeners = [event.target if event.type == "line" else player for event in events]
     return [
         translator.localize_all(vars(event), you=first_name(listener) if listener else "")

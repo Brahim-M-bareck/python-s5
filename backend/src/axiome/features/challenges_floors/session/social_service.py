@@ -12,11 +12,12 @@ import logging
 import os
 import uuid
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..common.characters import first_name
 from ..common.social.agents import DeterministicAgents
 from ..common.social.models import (
     ROLE_ORDER,
@@ -30,10 +31,11 @@ from ..common.social.models import (
 )
 from ..common.social.observation import agent_observation
 from ..common.social.table import active_roles, visible_events
+from ..common.text import tr
 from ..floor_03 import dialogue as floor3_dialogue
 from ..floor_03 import persistence as floor3_persistence
 from ..floor_03 import turn as floor3_turn
-from ..floor_03.rules import CHARACTER_AR, Floor3Handler, Floor3State
+from ..floor_03.rules import Floor3Handler, Floor3State
 from ..floor_04 import persistence as floor4_persistence
 from ..floor_04 import turn as floor4_turn
 from ..floor_04.handoff import floor5_handoff
@@ -318,8 +320,8 @@ class CampaignService:
             raise ValueError(f"{target} is eliminated")
         memory = s.memories[target]
         floor = s.floor
-        name = CHARACTER_AR.get(target, target)
-        pname = CHARACTER_AR.get(player, player)
+        name = first_name(target)
+        pname = first_name(player)
         default_topic = "deposit" if floor == 4 else "cooperate"
 
         def record(topic_: str, answer_) -> None:
@@ -337,7 +339,9 @@ class CampaignService:
             }
 
         if floor == 3 and topic in ("offer_clue", "request_clue"):
-            act = floor3_dialogue.offer_clue if topic == "offer_clue" else floor3_dialogue.request_clue
+            act = (
+                floor3_dialogue.offer_clue if topic == "offer_clue" else floor3_dialogue.request_clue
+            )
             verdict, text, clue = act(s, s.floor3, target)
             record(topic, verdict)
             return reply(text, None, None, topic, clue)
@@ -354,15 +358,26 @@ class CampaignService:
             memory.pending_offers.pop(player, None)
             record(topic_, verdict)
             if not answer:
-                return reply(
-                    f"كما تشاء يا {pname}. سأتذكّر رفضك هذا في قراراتي القادمة.", None, None, topic_
+                text = tr(
+                    "Comme tu veux, {name}. Je me souviendrai de ce refus dans mes prochaines "
+                    "décisions.",
+                    name=pname,
                 )
+                return reply(text, None, None, topic_)
             if floor == 3:
                 pledge = {"obligor": player, "beneficiary": target}
-                text = f"اتفقنا يا {pname}. سجّلتُ وعدك للدور القادم، وسأراقب التزامك."
+                text = tr(
+                    "Marché conclu, {name}. J'ai noté ta promesse pour le prochain tour, et je "
+                    "surveillerai ton engagement.",
+                    name=pname,
+                )
             else:
                 pledge = {"action": "pledge_deposit", "amount": 1, "beneficiary": target}
-                text = f"اتفقنا يا {pname}. أضفنا تعهّد الإيداع لهذا الدور، وسأتصرف بناءً على فعلك."
+                text = tr(
+                    "Marché conclu, {name}. Ton engagement de dépôt compte pour ce tour, et "
+                    "j'agirai selon ton geste.",
+                    name=pname,
+                )
             return reply(text, None, pledge, topic_)
 
         # ---- start or revisit a cooperation / deposit negotiation ----------
@@ -376,49 +391,75 @@ class CampaignService:
         held_cells = actor.energy_cells.get(target, 0)
         if mood == "HOSTILE":
             record("hostile", None)
-            return reply(f"ابتعد عنّي يا {pname}. لن أتعاون معك ولن أعدك بشيء.", None, None, "hostile")
+            text = tr(
+                "Éloigne-toi, {name}. Je ne coopérerai pas avec toi et je ne te promets rien.",
+                name=pname,
+            )
+            return reply(text, None, None, "hostile")
         if player in memory.pending_offers:
             pending = memory.pending_offers[player]
             record(pending, None)
-            return reply(
-                f"كنتُ قد سألتُك عن التعاون ولم تُجب بعد يا {pname}. ما قرارك؟",
-                {"kind": pending, "from": target},
-                None,
-                pending,
+            text = tr(
+                "Je t'ai proposé de coopérer et tu n'as pas encore répondu, {name}. "
+                "Que décides-tu ?",
+                name=pname,
             )
+            return reply(text, {"kind": pending, "from": target}, None, pending)
         if memory.answered_offers.get(player) == "accepted" and pending_pledge:
             record(default_topic, "accepted")
-            return reply("تذكّر: اتفقنا مسبقاً، ووعدك ما زال قائماً. التزم به في هذا الدور.")
+            return reply(
+                "Rappelle-toi : nous avons un accord, et ta promesse tient toujours. "
+                "Respecte-la à ce tour."
+            )
         if (
             memory.answered_offers.get(player) == "refused"
             and last is not None
             and s.global_turn - int(last.get("turn", 0)) < 3
         ):
             record(default_topic, None)
-            return reply(
-                f"رفضتَ عرضي قبل قليل يا {pname}، ولن أكرّره الآن. لديّ {actor.credits} قرشاً "
-                f"و{held_cells} خلية طاقة، وأتصرّف على هذا الأساس."
-            )
+            return reply(tr(
+                "Tu as refusé mon offre tout à l'heure, {name}, et je ne la répéterai pas. "
+                "J'ai {credits} CR et {cells} cellules d'énergie, et j'agis en conséquence.",
+                name=pname, credits=actor.credits, cells=held_cells,
+            ))
 
         reconsider = memory.answered_offers.get(player) == "refused"
         memory.pending_offers[player] = default_topic
         if floor == 3:
-            base = {
-                "adrian": f"لديّ {actor.credits} قرشاً ومعلومات قد تغيّر النتيجة. هل تتعاون معي في الدور القادم؟",
-                "emma": "قد يكون التعاون مفيداً لنا في هذه المرحلة. هل تتفق على التعاون في الدور القادم؟",
-                "lena": f"أحتفظ بأولويتي لنفسي، ولديّ {actor.credits} قرشاً. هل تلتزم بالتعاون في الدور القادم كدليل؟",
-            }.get(target, "هل تتفق على التعاون في الدور القادم؟")
+            offers = {
+                "adrian": tr(
+                    "J'ai {credits} CR et des informations qui peuvent changer l'issue. "
+                    "Coopères-tu avec moi au prochain tour ?",
+                    credits=actor.credits,
+                ),
+                "emma": "Coopérer pourrait nous servir à ce stade. Es-tu d'accord pour coopérer "
+                "au prochain tour ?",
+                "lena": tr(
+                    "Je garde ma priorité pour moi, et j'ai {credits} CR. T'engages-tu à coopérer "
+                    "au prochain tour, comme preuve ?",
+                    credits=actor.credits,
+                ),
+            }
+            base = offers.get(target) or "Es-tu d'accord pour coopérer au prochain tour ?"
         else:
-            base = (
-                f"لديّ {actor.credits} قرشاً و{held_cells} خلية طاقة. "
-                "هل تتعهّد بإيداع خلية في المفاعل خلال الدورين القادمين؟"
+            base = tr(
+                "J'ai {credits} CR et {cells} cellules d'énergie. T'engages-tu à déposer une "
+                "cellule dans le réacteur dans les deux prochains tours ?",
+                credits=actor.credits, cells=held_cells,
             )
         if memory.betrayed_by.get(player, 0) > 0:
-            base = "أخلفتَ وعدك معي سابقاً، لذا لن أثق بك بسهولة. " + base
+            base = tr(
+                "Tu as déjà trahi ta promesse envers moi : je ne te ferai pas confiance "
+                "facilement. {offer}",
+                offer=base,
+            )
         elif reconsider:
-            base = f"رفضتَ من قبل يا {pname}، لكن الظروف تغيّرت. " + base
+            base = tr(
+                "Tu as refusé avant, {name}, mais la situation a changé. {offer}",
+                name=pname, offer=base,
+            )
         elif memory.answered_offers.get(player) == "accepted":
-            base = "احترمتَ اتفاقنا سابقاً. " + base
+            base = tr("Tu as respecté notre accord la dernière fois. {offer}", offer=base)
         record(default_topic, None)
         return reply(base, {"kind": default_topic, "from": target}, None, default_topic)
 

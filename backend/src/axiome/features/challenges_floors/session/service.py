@@ -22,6 +22,7 @@ from typing import Any, Protocol
 from uuid import UUID, uuid4
 
 from ..common.events import Event
+from ..common.options import IllegalAction
 from .campaign import Campaign
 
 
@@ -151,8 +152,13 @@ class GameService:
                 raise StaleVersion(f"Version actuelle : {game.version}")
             try:
                 events = game.play(action)
+            except IllegalAction:
+                # Engines refuse before changing anything (social floors roll back through
+                # their snapshot), so the live game stays valid: no costly replay here.
+                raise
             except BaseException:
-                # A refused action must leave no trace: rebuild from the saved log next time.
+                # Unexpected failure mid-turn: the live game may be half-changed. Forget it;
+                # the next request rebuilds it from the saved log.
                 self._live.pop(game_id, None)
                 raise
             try:

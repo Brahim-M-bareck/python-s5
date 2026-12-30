@@ -32,6 +32,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ..common.characters import first_name
 from ..common.social.models import (
     ROLE_ORDER,
     AgentMemory,
@@ -41,6 +42,7 @@ from ..common.social.models import (
     clamp,
     impression,
 )
+from ..common.text import tr
 
 # Server-side 4-symbol solution (never projected raw to clients)
 SOLUTION = ["☥", "☥", "★", "◆"]
@@ -53,28 +55,23 @@ KEEP = "keep_reward"
 ABSTAIN = "abstain"
 VALID_CHOICES = (COOPERATE, KEEP, ABSTAIN)
 
-# Accurate Arabic private clues (consistent with SOLUTION = ["☥", "☥", "★", "◆"])
-VICTOR_HINT_TEXT = "رمزان من الرموز الأربعة متطابقان في الحل الصحيح."
-LENA_CLUE_TEXT = "الموضع الأول في الترتيب هو الهلال (☥)."
-EMMA_CLUE_TEXT = "الموضع الثاني يطابق الموضع الأول تماماً (زوج متطابق)."
-ADRIAN_CLUE_TEXT = "الموضع الرابع في الترتيب هو المعيّن (◆)."
-ADRIAN_DECEPTION_TEXT = "أعتقد أن الموضع الثالث هو الإشعاع (☢) — جرّبه قبل غيره."
+# Accurate private clues (consistent with SOLUTION = ["☥", "☥", "★", "◆"]). French source text:
+# English and Arabic come from `translations/floor_03.py` when the view is sent.
+VICTOR_HINT_TEXT = "Deux des quatre symboles de la solution sont identiques."
+LENA_CLUE_TEXT = "La première position de la séquence est (☥)."
+EMMA_CLUE_TEXT = "La deuxième position est identique à la première (une paire)."
+ADRIAN_CLUE_TEXT = "La quatrième position de la séquence est (◆)."
+ADRIAN_DECEPTION_TEXT = "Je crois que la troisième position est (☢). Essaie-la en premier."
 
 # Temporary integration rules (approved, documented in docs/floors-3-4/LOCAL-RULES.md):
 # position 3 is public from the start so the fixed puzzle is always solvable;
 # every character owns one true clue, shown to its player and made public on elimination.
-PUBLIC_POSITION_3_CLUE = "الموضع الثالث في الترتيب هو النجمة (★)."
+PUBLIC_POSITION_3_CLUE = "La troisième position de la séquence est (★)."
 CHARACTER_CLUE: dict[str, str] = {
     "victor": VICTOR_HINT_TEXT,
     "lena": LENA_CLUE_TEXT,
     "emma": EMMA_CLUE_TEXT,
     "adrian": ADRIAN_CLUE_TEXT,
-}
-CHARACTER_AR: dict[str, str] = {
-    "victor": "فيكتور",
-    "lena": "لينا",
-    "adrian": "أدريان",
-    "emma": "إيما",
 }
 
 
@@ -265,7 +262,9 @@ class Floor3Handler:
         public_clues = [PUBLIC_POSITION_3_CLUE]
         for role in ROLE_ORDER:
             if role in gone and role in CHARACTER_CLUE:
-                public_clues.append(f"{CHARACTER_AR[role]}: {CHARACTER_CLUE[role]}")
+                public_clues.append(
+                    tr("{name} : {clue}", name=first_name(role), clue=CHARACTER_CLUE[role])
+                )
         return {
             "floor": 3,
             "turn": state.turn,
@@ -278,7 +277,7 @@ class Floor3Handler:
             "solver_id": state.puzzle.solver_id if state.finished else None,
             # Public and player-owned clues only (NO full solution, NO deception flag!)
             "puzzle_hints": Floor3Handler._safe_puzzle_hints(
-                state.puzzle, player_role=player_role, public_clues=public_clues
+                state.puzzle, player_role=player_role, public_clues=public_clues, gone=gone
             ),
             "pending_pledges": [
                 {"obligor": c.obligor, "beneficiary": c.beneficiary, "due_global_turn": c.due_global_turn}
@@ -291,11 +290,9 @@ class Floor3Handler:
         puzzle: PuzzleState,
         player_role: str | None = None,
         public_clues: list[str] | None = None,
+        gone: set[str] | None = None,
     ) -> dict:
-        gone = set()
-        if public_clues:
-            gone = {r for r in ROLE_ORDER if f"{CHARACTER_AR[r]}:" in " ".join(public_clues)}
-        victor_public = "victor" in gone
+        victor_public = "victor" in (gone or set())
         return {
             "public_clues": list(public_clues or [PUBLIC_POSITION_3_CLUE]),
             "own_clue": CHARACTER_CLUE.get(player_role) if player_role else VICTOR_HINT_TEXT,

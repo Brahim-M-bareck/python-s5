@@ -16,7 +16,6 @@ from axiome.features.challenges_floors.common.bonds import impression as floor2_
 from axiome.features.challenges_floors.common.social.models import ROLE_ORDER, impression
 from axiome.features.challenges_floors.floor_03.rules import (
     ADRIAN_DECEPTION_TEXT,
-    CHARACTER_AR,
     CHARACTER_CLUE,
     PUBLIC_POSITION_3_CLUE,
 )
@@ -49,14 +48,14 @@ def _parse_clue(text: str) -> tuple[dict[int, str], bool]:
     known: dict[int, str] = {}
     pair = False
     symbol = re.search(r"\((.)\)", text)
-    if "الموضع الثالث" in text:
+    if "troisième position" in text:
         assert symbol and symbol.group(1) == "★"
         known[2] = "★"
-    elif "الموضع الأول" in text and symbol:
+    elif "première position" in text and symbol:
         known[0] = symbol.group(1)
-    elif "الموضع الثاني يطابق الموضع الأول" in text:
+    elif "deuxième position est identique" in text:
         pair = True
-    elif "الموضع الرابع" in text and symbol:
+    elif "quatrième position" in text and symbol:
         known[3] = symbol.group(1)
     return known, pair
 
@@ -133,7 +132,7 @@ class Floor3SolvabilityTests(unittest.TestCase):
                                 if role not in survivors:
                                     self.assertTrue(
                                         any(
-                                            text.startswith(f"{CHARACTER_AR[role]}:")
+                                            text.startswith(role.capitalize())
                                             for text in hints["public_clues"]
                                         ),
                                         f"clue of eliminated {role} must be public",
@@ -147,7 +146,7 @@ class Floor3SolvabilityTests(unittest.TestCase):
                                 equal_first_two |= pair
 
                             # Real /talk actions: never target self; offer before request.
-                            player_name = CHARACTER_AR[player]
+                            player_name = player.capitalize()
                             for target in others:
                                 self.assertNotEqual(target, player)
                                 before = svc.get(sid).chars[target].relation_to(player)
@@ -156,13 +155,13 @@ class Floor3SolvabilityTests(unittest.TestCase):
                                     self.assertIsNone(refused["clue"])
                                     self.assertEqual(refused["message"]["speakerId"], target)
                                     if player != "victor":
-                                        self.assertNotIn("يا فيكتور", refused["message"]["text"])
+                                        self.assertNotIn("Victor", refused["message"]["text"])
                                 offered = svc.talk(sid, target, topic="offer_clue")
                                 self.assertEqual(offered["clue"]["hint"], CHARACTER_CLUE[player])
                                 if player != "victor":
-                                    self.assertNotIn("يا فيكتور", offered["message"]["text"])
+                                    self.assertNotIn("Victor", offered["message"]["text"])
                                 else:
-                                    self.assertIn(f"يا {player_name}", offered["message"]["text"])
+                                    self.assertIn(player_name, offered["message"]["text"])
                                 after = svc.get(sid).chars[target].relation_to(player)
                                 self.assertEqual(
                                     after.hostility,
@@ -266,13 +265,13 @@ class PlayerRelativeRulesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.svc.talk(self.sid, "lena")
         reply = self.svc.talk(self.sid, "victor", topic="request_clue")
-        self.assertIn("يا لينا", reply["message"]["text"])
-        self.assertNotIn("يا فيكتور", reply["message"]["text"])
+        self.assertIn("Lena", reply["message"]["text"])
+        self.assertNotIn("Victor", reply["message"]["text"])
         negotiation = self.svc.talk(self.sid, "victor")
-        self.assertNotIn("يا فيكتور", negotiation["message"]["text"])
+        self.assertNotIn("Victor", negotiation["message"]["text"])
         refusal = self.svc.talk(self.sid, "victor", answer=False)
-        self.assertIn("يا لينا", refusal["message"]["text"])
-        self.assertNotIn("يا فيكتور", refusal["message"]["text"])
+        self.assertIn("Lena", refusal["message"]["text"])
+        self.assertNotIn("Victor", refusal["message"]["text"])
 
     def test_engine_never_registers_a_self_pledge(self):
         from axiome.features.challenges_floors.common.social.models import AgentMemory

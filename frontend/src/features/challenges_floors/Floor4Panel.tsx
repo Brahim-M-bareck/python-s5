@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
+import { panelText, talk as standaloneTalk, type PublicState, type TalkReply } from "./api";
 import { DialogueOverlay, type IncomingMessage } from "./DialogueOverlay";
 import { Hud } from "./Hud";
 import {
@@ -195,7 +195,7 @@ export function Floor4Panel({
         speaker: characterName(r.message.speakerId),
         speakerId: r.message.speakerId,
         type: r.message.type,
-        text: r.message.text,
+        text: panelText(r.message.text),
       }]);
     } catch {
       enqueue([{
@@ -233,7 +233,7 @@ export function Floor4Panel({
           speaker: characterName(r.message.speakerId),
           speakerId: r.message.speakerId,
           type: r.message.type,
-          text: r.message.text,
+          text: panelText(r.message.text),
         },
       ];
       setQueue(msgs);

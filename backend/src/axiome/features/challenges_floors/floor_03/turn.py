@@ -15,8 +15,9 @@ from .rules import ABSTAIN, COOPERATE, KEEP, Floor3Handler, Floor3State
 
 CHOICES = [COOPERATE, KEEP, ABSTAIN]
 LLM_INSTRUCTION = (
-    "أنت متنافس مستقل تلعب للفوز شخصياً، ولست جزءاً من فريق دائم. "
-    "قيّم ذاكرتك ومواردك وخيانات الآخرين قبل اختيار cooperate أو keep_reward أو abstain."
+    "Tu es un concurrent indépendant qui joue pour gagner seul, pas le membre d'une équipe. "
+    "Évalue ta mémoire, tes ressources et les trahisons des autres avant de choisir "
+    "cooperate, keep_reward ou abstain."
 )
 
 Decide = Callable[[dict[str, str]], dict[str, str]]

@@ -9,7 +9,7 @@ import {
   itemLabel,
   portraitPath,
 } from "../../../src/features/challenges_floors/labels";
-import type { PublicState } from "../../../src/features/challenges_floors/api";
+import { panelText, type PublicState } from "../../../src/features/challenges_floors/api";
 
 const member = (id: string, isPlayer = false) => ({
   id,
@@ -137,5 +137,13 @@ describe("floor 4 panel (Arabic RTL structured UI)", () => {
     expect(html).not.toContain("energy_cell");
     expect(html).not.toContain("3 CR");
     expect(html).not.toMatch(FRENCH_REGRESSIONS);
+  });
+});
+
+describe("server sentences on the social floors (R-06)", () => {
+  it("shows the Arabic version of a three-language sentence, and keeps a plain string", () => {
+    const clue = { fr: "La troisième position est (★).", en: "The third position is (★).", ar: "الموضع الثالث هو (★)." };
+    expect(panelText(clue)).toBe("الموضع الثالث هو (★).");
+    expect(panelText("victor")).toBe("victor");
   });
 });
