@@ -15,14 +15,17 @@ Coherent competitive rules (server arbitrates everything; D08/D17 privacy preser
   deduce the sequence solo or verify/refute NPC claims.
 - Simultaneous secret choice each turn: cooperate / keep_reward / abstain.
   * Votes stay hidden until reveal at floor resolution (D17).
-  * >= 2 cooperations in the same turn grants +5 rapport between cooperators, and
-    rewards each keep_reward competitor +2 CR once per floor (first breakthrough).
-  * Formal COOPERATE_NEXT commitments resolve next turn via D06 effects.
-- Wrong attempts >= 3 applies a -10 integrity penalty to the player ONCE
-  (temporary integration rule: player-relative, not Victor-hardcoded).
-- Correct 4-symbol submission opens the door (success=True, +3 CR discovery bonus).
-- Timeout at turn 5 transitions normally to Floor 4 (success=False, -10 INT to
-  active competitors who have not already paid the puzzle failure penalty).
+  * D03 A (ratified 2026-12-30, DECISIONS_APPROVED §5.2): the door opens as soon as
+    min(2, active) characters cooperate in the same turn. Each cooperation is one point
+    (P-D03-1); points start at 0 on this floor and are never carried over.
+  * The breakthrough turn rewards each keep_reward competitor +2 CR once, and adds
+    +5 rapport between cooperators. Formal COOPERATE_NEXT commitments resolve next turn
+    via D06 effects; those still pending when the floor resolves are CANCELLED (D05).
+- Local extension kept by the owner: a correct 4-symbol submission also opens the door
+  (solver +3 CR); three wrong submissions cost the submitter -10 INT once.
+- Expiration after turn 5 without success eliminates exactly one active character:
+  fewest points, then lowest integrity, then fewest credits, then the LAST role in stable
+  order (P-D03-2). No collective integrity penalty. Success on turn 5 wins over expiration.
 """
 
 from __future__ import annotations
@@ -229,9 +232,25 @@ class Floor3Handler:
             "base_threshold": 2,
             "reward_credits": 2,
             "solver_bonus_credits": 3,
-            "timeout_penalty": 10,
+            "puzzle_failure_penalty": 10,
             "solo_adaptive": True,
         })()
+
+    @staticmethod
+    def _close_floor(state: Floor3State, global_turn: int, events: list[dict]) -> None:
+        """D05: obligations made impossible by the floor change are cancelled, no penalty."""
+        for c in state.pledges:
+            if c.status == "PENDING":
+                c.status = "CANCELLED"
+                events.append({
+                    "type": "COMMITMENT_CANCELLED",
+                    "commitment_id": c.commitment_id,
+                    "kind": c.kind,
+                    "obligor": c.obligor,
+                    "beneficiary": c.beneficiary,
+                    "reason": "floor_resolved",
+                    "audience": sorted({c.obligor, c.beneficiary}),
+                })
 
     @staticmethod
     def public_projection(
@@ -419,8 +438,10 @@ class Floor3Handler:
                     "solver": solver_actor,
                     "bonus_credits": self.config.solver_bonus_credits,
                     "solution_verified": True,
+                    "via": "puzzle",
                     "audience": sorted(active),
                 })
+                self._close_floor(state, global_turn, events)
                 return {"status": "success", "next_floor": 4, "turn": turn, "solver": solver_actor}
 
             feedback = evaluate_guess(submission, solution_tuple)
@@ -444,38 +465,67 @@ class Floor3Handler:
                 penalty_actor = player_actor or solver_actor
                 if penalty_actor in chars:
                     chars[penalty_actor].integrity = clamp(
-                        chars[penalty_actor].integrity - self.config.timeout_penalty
+                        chars[penalty_actor].integrity - self.config.puzzle_failure_penalty
                     )
                 state.puzzle.integrity_penalty_applied = True
                 events.append({
                     "type": "FLOOR3_PUZZLE_FAILED_THRESHOLD",
                     "turn": turn,
                     "actor": penalty_actor,
-                    "integrity_penalty": self.config.timeout_penalty,
+                    "integrity_penalty": self.config.puzzle_failure_penalty,
                     "audience": sorted(active),
                 })
 
-        # 5. Timeout check at max turns (normal transition to Floor 4).
-        if turn >= self.config.max_turns and not state.finished:
+        # 5. D03 A: enough cooperation in the same turn opens the door.
+        if coop >= threshold:
             state.finished = True
-            state.success = False
-            state.eliminated_id = None
-            penalty_actor = player_actor or solver_actor
-            for a in active:
-                if a == penalty_actor and state.puzzle.integrity_penalty_applied:
-                    continue  # avoid double penalty
-                chars[a].integrity = clamp(chars[a].integrity - self.config.timeout_penalty)
+            state.success = True
+            state.puzzle.door_opened = True
             events.append({
-                "type": "FLOOR3_TIMEOUT",
+                "type": "FLOOR3_DOOR_OPENED",
                 "turn": turn,
-                "integrity_penalty": self.config.timeout_penalty,
+                "via": "cooperation",
+                "cooperators": sorted(cooperators),
                 "audience": sorted(active),
             })
+            self._close_floor(state, global_turn, events)
+            return {"status": "success", "next_floor": 4, "turn": turn, "via": "cooperation"}
+
+        # 6. Expiration: exactly one elimination (P-D03-1/2), then the normal transition.
+        if turn >= self.config.max_turns:
+            loser = expiration_loser(state, chars, active)
+            state.finished = True
+            state.success = False
+            state.eliminated_id = loser
+            chars[loser].eliminated = True
+            events.append({
+                "type": "FLOOR3_EXPIRED",
+                "turn": turn,
+                "eliminated": loser,
+                "points": {a: state.points.get(a, 0) for a in active},
+                "audience": sorted(active),
+            })
+            self._close_floor(state, global_turn, events)
             return {
-                "status": "failure_timeout",
+                "status": "failure_expired",
                 "next_floor": 4,
-                "eliminated_id": None,
+                "eliminated_id": loser,
                 "turn": turn,
             }
 
         return {"status": "ongoing", "turn": turn, "cooperations": coop}
+
+
+def expiration_loser(
+    state: Floor3State, chars: dict[str, CharacterState], active: list[str]
+) -> str:
+    """P-D03-2: fewest points, then lowest INT, then fewest CR, then last in role order."""
+    return min(
+        active,
+        key=lambda a: (
+            state.points.get(a, 0),
+            chars[a].integrity,
+            chars[a].credits,
+            -ROLE_ORDER.index(a),
+        ),
+    )

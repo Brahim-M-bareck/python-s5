@@ -11,7 +11,8 @@ from __future__ import annotations
 import logging
 import os
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
@@ -45,6 +46,7 @@ __all__ = ["CampaignService", "InMemoryRepository", "Session", "SqliteRepository
 
 logger = logging.getLogger("axiome.decisions")
 PAYLOAD_VERSION = 2
+TALK_TOPICS = frozenset({"cooperate", "deposit", "offer_clue", "request_clue"})
 
 
 @dataclass
@@ -153,6 +155,21 @@ class CampaignService:
         self._sessions[session_id] = session
         return session
 
+    @contextmanager
+    def _atomic(self, session_id: str) -> Iterator[Session]:
+        """All-or-nothing change: a rejected action leaves the last saved state live.
+
+        The live session is dropped on any error, so the next `get` reloads the snapshot that
+        was persisted after the previous accepted action.
+        """
+        session = self.get(session_id)
+        try:
+            yield session
+        except BaseException:
+            self._sessions.pop(session_id, None)
+            raise
+        self._persist(session)
+
     # -- turns ---------------------------------------------------------------
     def play_floor3_turn(
         self,
@@ -162,7 +179,12 @@ class CampaignService:
         human_destination=None,
         puzzle_guess=None,
     ) -> dict:
-        s = self.get(session_id)
+        with self._atomic(session_id) as s:
+            return self._floor3_turn(
+                s, human_choice, human_pledges, human_destination, puzzle_guess
+            )
+
+    def _floor3_turn(self, s, human_choice, human_pledges, human_destination, puzzle_guess):
         max_turns = self.f3.config.max_turns
         result = floor3_turn.play_turn(
             s, s.floor3, self.f3, self.agents,
@@ -178,7 +200,6 @@ class CampaignService:
             human_destination=human_destination,
             puzzle_guess=puzzle_guess,
         )
-        self._persist(s)
         return {**result, "projection": self.public_state(s)}
 
     def play_floor4_turn(
@@ -187,7 +208,10 @@ class CampaignService:
         human_actions: list[dict] | None = None,
         human_destination=None,
     ) -> dict:
-        s = self.get(session_id)
+        with self._atomic(session_id) as s:
+            return self._floor4_turn(s, human_actions, human_destination)
+
+    def _floor4_turn(self, s, human_actions, human_destination):
         if not s.floor3.finished:
             raise ValueError("floor 4 starts only after floor 3 resolution (D13 normal transition)")
         max_turns = self.f4.config.max_turns
@@ -212,7 +236,6 @@ class CampaignService:
                 "next_floor": 5,
                 "audience": sorted(active_roles(s)),
             })
-        self._persist(s)
         return {**result, "projection": self.public_state(s)}
 
     def _decider(
@@ -275,7 +298,14 @@ class CampaignService:
         Topics: None / "cooperate" / "deposit" (negotiate a pledge), and on floor 3
         "offer_clue" / "request_clue" (see `floor_03.dialogue`).
         """
-        s = self.get(session_id)
+        if topic is not None and topic not in TALK_TOPICS:
+            raise ValueError(f"unknown talk topic {topic!r}")
+        if answer is not None and not isinstance(answer, bool):
+            raise ValueError("answer must be true or false")
+        with self._atomic(session_id) as s:
+            return self._talk(s, target, answer, topic)
+
+    def _talk(self, s: Session, target: str, answer, topic: str | None) -> dict:
         player = s.player_role
         if s.floor4.finished:
             raise ValueError("game is finished")
@@ -295,7 +325,6 @@ class CampaignService:
         def record(topic_: str, answer_) -> None:
             memory.note_conversation(player, topic_, answer_, s.global_turn)
             s.memories[player].note_conversation(target, topic_, answer_, s.global_turn)
-            self._persist(s)
 
         def reply(text, decision=None, pledge=None, topic_=default_topic, clue=None) -> dict:
             return {
@@ -315,7 +344,11 @@ class CampaignService:
 
         # ---- the player answers a pending offer ----------------------------
         if answer is not None:
-            topic_ = topic or memory.pending_offers.get(player) or default_topic
+            # Only an offer this character actually made can be answered; its topic comes
+            # from the agent's memory, never from the request.
+            if player not in memory.pending_offers:
+                raise ValueError(f"{target} has no pending offer to answer")
+            topic_ = memory.pending_offers[player]
             verdict = "accepted" if answer else "refused"
             memory.answered_offers[player] = verdict
             memory.pending_offers.pop(player, None)

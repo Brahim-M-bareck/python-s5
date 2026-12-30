@@ -199,7 +199,7 @@ export function Game() {
     }
     return <main className="app game-app" dir="rtl" lang="ar">
       <style>{`@scope (.game-app) { ${legacyStyles.replaceAll(':root', ':scope').replaceAll('body {', ':scope {')} ${floorStyles.replaceAll(':root', ':scope').replace('html, body, #root', ':scope')} }`}</style>
-      {f34.floor3.finished
+      {view.floor === 4
       ? <Floor4Panel key={`${session.gameId}-4`} {...common} onSubmit={(a, d) => void submitFloor4(a, d)} />
       : <Floor3Panel key={`${session.gameId}-3`} {...common} onSubmit={(c, p, d, pz) => void submitFloor3(c, p, d, pz)} />}</main>
   }

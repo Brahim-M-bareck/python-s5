@@ -64,10 +64,13 @@ class Floor3Tests(unittest.TestCase):
     # -- votes / choices ------------------------------------------------
 
     def test_votes_counted_per_actor(self):
+        # D03 A (ratified 2026-12-30): two cooperations in the same turn open the door.
         r = self.play({"victor": COOPERATE, "lena": COOPERATE,
                        "adrian": KEEP, "emma": ABSTAIN})
-        self.assertEqual(r["status"], "ongoing")
-        self.assertEqual(r["cooperations"], 2)
+        self.assertEqual(r["status"], "success")
+        self.assertEqual(r["via"], "cooperation")
+        self.assertTrue(self.state.finished)
+        self.assertIsNone(self.state.eliminated_id)
         self.assertEqual(self.state.points["victor"], 1)
         self.assertEqual(self.state.points["lena"], 1)
         self.assertEqual(self.state.points.get("adrian", 0), 0)

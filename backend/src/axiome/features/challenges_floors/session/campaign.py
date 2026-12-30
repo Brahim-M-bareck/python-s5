@@ -31,8 +31,12 @@ class Campaign:
 
     @property
     def can_continue(self) -> bool:
-        """Vrai si l'étage en cours est terminé et que le joueur peut monter."""
-        return entry_for(self._floor).can_leave(self._floor, self._context)
+        """Vrai si le joueur peut demander l'étage suivant (`next_floor`).
+
+        Toujours faux pour un étage à passage automatique : il n'y a pas de bouton à presser.
+        """
+        entry = entry_for(self._floor)
+        return not entry.auto_advance and entry.can_leave(self._floor, self._context)
 
     def start(self) -> list[Any]:
         """Scène d'ouverture de l'étage en cours."""
@@ -46,7 +50,11 @@ class Campaign:
         if isinstance(action, dict) and not entry.accepts_intents:
             raise IllegalAction("Les intentions structurées commencent à l'étage 3")
         events = self._floor.play(action)
-        if entry.auto_advance and entry.enter_next is not None and self._floor.finished:
+        if (
+            entry.auto_advance
+            and entry.enter_next is not None
+            and entry.can_leave(self._floor, self._context)
+        ):
             self._floor = entry.enter_next(self._floor, self._context)
         return events
 

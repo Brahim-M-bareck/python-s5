@@ -149,7 +149,12 @@ class GameService:
             game, saved = self._open(game_id, token)
             if game.version != expected_version:
                 raise StaleVersion(f"Version actuelle : {game.version}")
-            events = game.play(action)
+            try:
+                events = game.play(action)
+            except BaseException:
+                # A refused action must leave no trace: rebuild from the saved log next time.
+                self._live.pop(game_id, None)
+                raise
             try:
                 self._save(replace(saved, actions=[*saved.actions, action]))
             except SaveFailed:

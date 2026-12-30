@@ -39,9 +39,12 @@ class RestoreTests(unittest.TestCase):
         self.assertTrue(r.floor3.puzzle.door_opened)
         self.assertEqual(r.floor3.puzzle.solver_id, "victor")
         self.assertGreater(len(r.events), 0)
-        # Agent memory survived: Emma's pledge to the player is still pending.
-        self.assertTrue(any(c.status == "PENDING" and c.obligor == "emma"
+        # Commitments survived the restart; those floor 3 could no longer honour were
+        # CANCELLED without penalty when the floor resolved (D05).
+        self.assertTrue(r.floor3.pledges)
+        self.assertTrue(all(c.status in ("FULFILLED", "VIOLATED", "CANCELLED")
                             for c in r.floor3.pledges))
+        self.assertTrue(any(c.status == "CANCELLED" for c in r.floor3.pledges))
         # Playable again after restore: deposit (agents deposit theirs too).
         out = svc2.play_floor4_turn(s.session_id,
                                     [{"action": "deposit_energy", "amount": 1}])

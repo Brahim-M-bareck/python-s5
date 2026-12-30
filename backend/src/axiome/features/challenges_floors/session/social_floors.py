@@ -202,6 +202,10 @@ class Floor3Game(_SocialFloor):
     def finished(self) -> bool:
         return self.state.floor3.finished
 
+    @property
+    def player_eliminated(self) -> bool:
+        return self.state.chars[self.table.player].eliminated
+
     def _turn(self, plan: dict[str, Any]) -> list[dict[str, Any]]:
         _check_keys(plan, _FLOOR3_KEYS)
         choice = plan.get("choice")

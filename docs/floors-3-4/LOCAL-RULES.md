@@ -1,5 +1,12 @@
 # AXIOME — Étages 3 et 4 : règles locales vérifiées et unifiées (branche `etage-3-4`)
 
+> **Superseded in part (2026-12-30).** Floor-3 rules now follow `docs/DECISIONS_APPROVED.md`
+> §5.2 (task R-04): the door also opens when `min(2, active)` cooperate in the same turn,
+> expiration eliminates exactly one character (P-D03-2) and the "−10 INT to every active
+> character on timeout" rule is removed. Pending pledges are cancelled when the floor resolves
+> (D05), and a pledge always binds the player who sends it. Code paths in this file refer to the
+> pre-R-03 layout (`service.py`, `floor_03.py`); see `docs/specs/FLOOR-CONTRACT.md`.
+
 ## Mise à jour temporaire — `integration/floors-3-4`
 
 Cette section prévaut sur les descriptions historiques ci-dessous pour la partie

@@ -35,6 +35,21 @@ def llm_context(state: Floor3State, max_turns: int) -> dict:
     }
 
 
+def player_pledges(raw, player: str, active: list[str]) -> list[dict]:
+    """Keep only well-formed pledges by the player toward another active character."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError("pledges must be a list")
+    pledges = []
+    for item in raw:
+        beneficiary = item.get("beneficiary") if isinstance(item, dict) else None
+        if beneficiary not in active or beneficiary == player:
+            raise ValueError(f"invalid pledge beneficiary {beneficiary!r}")
+        pledges.append({"obligor": player, "beneficiary": beneficiary})
+    return pledges
+
+
 def play_turn(
     table: SocialTable,
     state: Floor3State,
@@ -63,8 +78,9 @@ def play_turn(
     }
     choices = {player: human_choice, **decide(deterministic)}
 
-    # Agents pledge only when their own strategy approves it.
-    pledges = list(human_pledges or [])
+    # The player may only commit themselves (an obligor sent by the client is never trusted);
+    # agents pledge only when their own strategy approves it.
+    pledges = player_pledges(human_pledges, player, active)
     for role in active:
         if role != player and agents.should_pledge_floor3(
             role, state.turn + 1, max_turns, table.memories[role], human_choice

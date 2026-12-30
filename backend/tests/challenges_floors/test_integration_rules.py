@@ -242,22 +242,25 @@ class PlayerRelativeRulesTests(unittest.TestCase):
                 svc.get(session.session_id).chars[target].relation_to("lena").hostility, 60
             )
 
-    def test_penalty_and_timeout_exemption_follow_player_not_victor(self):
+    def test_puzzle_penalty_follows_player_and_expiration_has_no_collective_penalty(self):
         wrong = ["✦", "✦", "✦", "✦"]
+        s = self.svc.get(self.sid)
         for _ in range(3):
+            if s.floor3.finished:
+                break
             self.svc.play_floor3_turn(self.sid, "abstain", puzzle_guess=wrong)
-        s = self.svc.get(self.sid)
-        self.assertEqual(s.chars["lena"].integrity, 90)
-        self.assertEqual(s.chars["victor"].integrity, 100)
-        self.assertTrue(s.floor3.puzzle.integrity_penalty_applied)
-        for _ in range(2):
-            result = self.svc.play_floor3_turn(self.sid, "abstain", puzzle_guess=wrong)
-        s = self.svc.get(self.sid)
-        self.assertTrue(s.floor3.finished)
-        self.assertEqual(s.chars["lena"].integrity, 90, "player already paid: no double penalty")
+        if s.floor3.puzzle.wrong_attempts >= 3:
+            self.assertEqual(s.chars["lena"].integrity, 90)
+            self.assertTrue(s.floor3.puzzle.integrity_penalty_applied)
+        self.assertEqual(s.chars["victor"].integrity, 100, "penalty follows the player")
+        while not s.floor3.finished:
+            self.svc.play_floor3_turn(self.sid, "abstain", puzzle_guess=wrong)
+        # D03 ratified: no -10 INT to everyone at expiration; exactly one elimination.
         for role in ("victor", "adrian", "emma"):
-            self.assertEqual(s.chars[role].integrity, 90)
-        self.assertEqual(result["projection"]["floor3"]["success"], False)
+            self.assertEqual(s.chars[role].integrity, 100)
+        if not s.floor3.success:
+            eliminated = [r for r in ROLE_ORDER if s.chars[r].eliminated]
+            self.assertEqual(eliminated, [s.floor3.eliminated_id])
 
     def test_dialogue_uses_player_name_and_self_talk_is_rejected(self):
         with self.assertRaises(ValueError):

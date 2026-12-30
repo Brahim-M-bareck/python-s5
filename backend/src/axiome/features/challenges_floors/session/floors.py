@@ -35,7 +35,7 @@ class FloorEntry:
     can_leave: Callable[[Any, CampaignContext], bool]
     enter_next: Callable[[Any, CampaignContext], FloorGame] | None = None
     accepts_intents: bool = False  # intentions structurées (dict) au lieu d'identifiants
-    # Vrai si l'étage suivant commence dès la fin de celui-ci, sans action « next_floor ».
+    # Vrai si l'étage suivant commence dès que `can_leave` le permet, sans action « next_floor ».
     auto_advance: bool = False
 
 
@@ -79,7 +79,8 @@ REGISTRY: dict[type, FloorEntry] = {
     # Le passage 3 -> 4 est la transition normale de D13 : automatique, sans action du joueur.
     Floor3Game: FloorEntry(
         view=lambda game: game.view(),
-        can_leave=lambda game, context: False,
+        # D02 : un joueur éliminé à l'expiration (D03) termine la partie ; il ne monte pas.
+        can_leave=lambda game, context: game.finished and not game.player_eliminated,
         enter_next=lambda game, context: Floor4Game.after(game),
         accepts_intents=True,
         auto_advance=True,

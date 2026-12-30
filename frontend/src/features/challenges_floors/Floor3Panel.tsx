@@ -43,7 +43,10 @@ function getLatestFloor3Notice(
     const ev = events[i];
     const t = String(ev.type ?? "");
     if (t === "FLOOR3_DOOR_OPENED") {
-      return { idx: i, kind: "success", text: "تم فكّ لغز البوابة بنجاح! ربحتَ +3 قرش ومكافأة الحل." };
+      const text = ev.via === "cooperation"
+        ? "تعاون شخصان في الدور نفسه: فُتحت البوابة."
+        : "تم فكّ لغز البوابة بنجاح! ربحتَ +3 قرش ومكافأة الحل.";
+      return { idx: i, kind: "success", text };
     }
     if (t === "FLOOR3_PUZZLE_FAILED_THRESHOLD") {
       return { idx: i, kind: "error", text: "تجاوزتَ 3 محاولات خاطئة: خسارة 10 نقاط من السلامة." };
@@ -61,8 +64,12 @@ function getLatestFloor3Notice(
     if (t === "FLOOR3_DEFECT_REWARD") {
       return { idx: i, kind: "success", text: "مكافأة الاحتفاظ: حصلتَ سرّاً على +2 قرش." };
     }
-    if (t === "FLOOR3_TIMEOUT") {
-      return { idx: i, kind: "error", text: "انتهت الأدوار الخمسة دون فتح البوابة (−10 سلامة)." };
+    if (t === "FLOOR3_EXPIRED") {
+      return {
+        idx: i,
+        kind: "error",
+        text: `انتهت الأدوار الخمسة دون فتح البوابة: أُقصي ${characterName(String(ev.eliminated ?? ""))}.`,
+      };
     }
   }
   return null;
@@ -526,12 +533,18 @@ export function Floor3Panel({
         <footer className="outcome-dock" data-testid="f3-outcome">
           <div className="outcome-dock-text">
             <h2 className="outcome-dock-title">
-              {f3.success ? "فُتحت البوابة! نجحتم في الطابق الثالث." : "انتهت المهلة دون حلّ اللغز."}
+              {f3.success
+                ? "فُتحت البوابة! نجحتم في الطابق الثالث."
+                : f3.eliminated_id === state.player_role
+                  ? "انتهت المهلة وأُقصيتَ: انتهت اللعبة."
+                  : "انتهت المهلة دون فتح البوابة."}
             </h2>
             <p className="outcome-dock-desc">
               {f3.success
-                ? `تم فكّ الترتيب بواسطة ${characterName(f3.solver_id ?? state.player_role)} (+3 قرش). يمكنك الانتقال إلى الطابق الرابع.`
-                : "لم يُعتمد الترتيب قبل انتهاء الأدوار. تنتقل المجموعة إلى الطابق الرابع بعقوبة السلامة."}
+                ? f3.solver_id
+                  ? `تم فكّ الترتيب بواسطة ${characterName(f3.solver_id)} (+3 قرش).`
+                  : "تعاون شخصان في الدور نفسه ففُتحت البوابة."
+                : `صاحب أقل نقاط تعاون أُقصي: ${characterName(f3.eliminated_id ?? "")}.`}
             </p>
           </div>
           {onContinue && (

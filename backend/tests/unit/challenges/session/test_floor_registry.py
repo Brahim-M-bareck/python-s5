@@ -60,12 +60,45 @@ def test_floor_three_hands_over_to_floor_four_without_a_next_floor_action():
     game = Campaign("emma", seed=3)
     game._floor = Floor3Game("emma", previous, game_id="f3-test", base_version=10)
     assert registry[Floor3Game].auto_advance
-    for turn in range(5):
-        assert game.floor_number == 3
+    turns = 0
+    while game.floor_number == 3 and not game._floor.finished:
         game.play({"kind": "floor3_turn", "choice": "keep_reward"})
-        assert game.version == 10 + turn + 1
-    assert game.floor_number == 4  # floor 3 expired on turn 5: normal transition (D13)
-    assert isinstance(game._floor, Floor4Game)
+        turns += 1
+        assert game.version == 10 + turns
+    assert turns <= 5
+    if game._floor.number == 3:  # the player was eliminated at expiration: game over (D02)
+        assert game._floor.player_eliminated and not game.can_continue
+        return
+    assert isinstance(game._floor, Floor4Game)  # normal transition, no next_floor (D13)
     assert game.view()["floor"] == 4
     with pytest.raises(IllegalAction):
         game.play({"kind": "floor3_turn", "choice": "cooperate"})
+
+
+class _AlwaysKeep:
+    """Agents that never cooperate, never pledge and never move (forces expiration)."""
+
+    def floor3_choice(self, *args):
+        return "keep_reward"
+
+    def should_pledge_floor3(self, *args):
+        return False
+
+    def floor3_destination(self, *args):
+        return None
+
+
+def test_player_eliminated_on_floor_three_ends_the_campaign():
+    from axiome.features.challenges_floors.session.social_floors import Floor3Game
+
+    previous = {"characters": [{"id": r} for r in ("victor", "lena", "adrian", "emma")]}
+    game = Campaign("emma", seed=3)
+    game._floor = Floor3Game("emma", previous, game_id="f3-out", base_version=0)
+    game._floor.table.service.agents = _AlwaysKeep()
+    for _ in range(5):
+        game.play({"kind": "floor3_turn", "choice": "keep_reward"})
+    # Everyone tied at 0 points, equal INT and CR: the last role (emma, the player) goes.
+    assert game.floor_number == 3 and game._floor.player_eliminated
+    assert not game.can_continue
+    with pytest.raises(IllegalAction):
+        game.play(NEXT_FLOOR)
