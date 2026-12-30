@@ -222,3 +222,20 @@ def apply_commitment_outcome(
             "audience": sorted({commitment.obligor, commitment.beneficiary}),
         }
     )
+
+
+def commitment_to_dict(c: Commitment) -> dict:
+    return {
+        "commitment_id": c.commitment_id,
+        "kind": c.kind,
+        "obligor": c.obligor,
+        "beneficiary": c.beneficiary,
+        "due_global_turn": c.due_global_turn,
+        "subject_id": c.subject_id,
+        "amount": c.amount,
+        "status": c.status,
+    }
+
+
+def commitment_from_dict(data: dict) -> Commitment:
+    return Commitment(**data)

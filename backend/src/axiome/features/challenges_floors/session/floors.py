@@ -15,7 +15,7 @@ from ..floor_01.projection import player_view as view_floor_one
 from ..floor_02.engine import FloorTwoGame
 from ..floor_02.projection import player_view as view_floor_two
 from ..floor_02.state import CarryOver
-from .floors34_adapter import Floors34Campaign, previous_floor_result_from_floor_two
+from .social_floors import Floor3Game, Floor4Game, previous_floor_result_from_floor_two
 
 
 @dataclass
@@ -35,6 +35,8 @@ class FloorEntry:
     can_leave: Callable[[Any, CampaignContext], bool]
     enter_next: Callable[[Any, CampaignContext], FloorGame] | None = None
     accepts_intents: bool = False  # intentions structurées (dict) au lieu d'identifiants
+    # Vrai si l'étage suivant commence dès la fin de celui-ci, sans action « next_floor ».
+    auto_advance: bool = False
 
 
 def first_floor(context: CampaignContext) -> FloorGame:
@@ -55,7 +57,7 @@ def _enter_floor_two(previous: FloorOneGame, context: CampaignContext) -> FloorG
 def _enter_floor_three(previous: FloorTwoGame, context: CampaignContext) -> FloorGame:
     if context.game_id is None:
         context.game_id = uuid4().hex
-    return Floors34Campaign(
+    return Floor3Game(
         context.player,
         previous_floor_result_from_floor_two(previous.state),
         game_id=context.game_id,
@@ -74,8 +76,16 @@ REGISTRY: dict[type, FloorEntry] = {
         can_leave=_survived,
         enter_next=_enter_floor_three,
     ),
-    # Les étages 3 et 4 s'enchaînent à l'intérieur de la même session (tâche R-03).
-    Floors34Campaign: FloorEntry(
+    # Le passage 3 -> 4 est la transition normale de D13 : automatique, sans action du joueur.
+    Floor3Game: FloorEntry(
+        view=lambda game: game.view(),
+        can_leave=lambda game, context: False,
+        enter_next=lambda game, context: Floor4Game.after(game),
+        accepts_intents=True,
+        auto_advance=True,
+    ),
+    # Fin de la tranche jouable : l'étage 5 s'ajoutera ici (enter_next) avec sa fonction d'entrée.
+    Floor4Game: FloorEntry(
         view=lambda game: game.view(),
         can_leave=lambda game, context: False,
         accepts_intents=True,

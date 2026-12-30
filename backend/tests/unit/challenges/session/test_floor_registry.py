@@ -50,3 +50,22 @@ def test_campaign_climbs_through_the_registry_and_keeps_the_version_stream():
 def test_structured_intents_are_refused_before_floor_three():
     with pytest.raises(IllegalAction, match="étage 3"):
         Campaign("victor", seed=1).play({"kind": "talk", "target": "lena"})
+
+
+def test_floor_three_hands_over_to_floor_four_without_a_next_floor_action():
+    from axiome.features.challenges_floors.session.floors import REGISTRY as registry
+    from axiome.features.challenges_floors.session.social_floors import Floor3Game, Floor4Game
+
+    previous = {"characters": [{"id": r} for r in ("victor", "lena", "adrian", "emma")]}
+    game = Campaign("emma", seed=3)
+    game._floor = Floor3Game("emma", previous, game_id="f3-test", base_version=10)
+    assert registry[Floor3Game].auto_advance
+    for turn in range(5):
+        assert game.floor_number == 3
+        game.play({"kind": "floor3_turn", "choice": "keep_reward"})
+        assert game.version == 10 + turn + 1
+    assert game.floor_number == 4  # floor 3 expired on turn 5: normal transition (D13)
+    assert isinstance(game._floor, Floor4Game)
+    assert game.view()["floor"] == 4
+    with pytest.raises(IllegalAction):
+        game.play({"kind": "floor3_turn", "choice": "cooperate"})

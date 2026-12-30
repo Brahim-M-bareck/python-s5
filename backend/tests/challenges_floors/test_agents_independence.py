@@ -8,10 +8,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from axiome.features.challenges_floors.agents import DeterministicAgents
-from axiome.features.challenges_floors.models import (ROLE_ORDER, AgentMemory,
-                                                      CharacterState, default_characters)
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
+from axiome.features.challenges_floors.common.social.agents import DeterministicAgents
+from axiome.features.challenges_floors.common.social.models import (
+    ROLE_ORDER,
+    AgentMemory,
+    CharacterState,
+    default_characters,
+)
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
+)
 
 
 class _View:
@@ -83,7 +90,7 @@ class IndependenceTests(unittest.TestCase):
         self.assertEqual(s.chars["adrian"].credits, 11)
         self.assertEqual(s.memories["lena"].betrayed_by, {"adrian": 1})
         # Victor trusts Lena (ALLY impression), distrusts Adrian: state crosses floors.
-        from axiome.features.challenges_floors.models import impression
+        from axiome.features.challenges_floors.common.social.models import impression
         self.assertEqual(impression(s.chars["victor"].relation_to("lena")), "ALLY")
         self.assertEqual(impression(s.chars["victor"].relation_to("adrian")), "WARY")
         # Inherited memory drives Lena: betrayed by Adrian, but Emma kept a
@@ -106,13 +113,19 @@ class LlmAdapterTests(unittest.TestCase):
         return opener
 
     def test_mock_mode_never_calls_network(self):
-        from axiome.features.challenges_floors.llm_adapter import adapter_from_env, choose_with_fallback
+        from axiome.features.challenges_floors.session.llm_adapter import (
+            adapter_from_env,
+            choose_with_fallback,
+        )
         self.assertIsNone(adapter_from_env({}))
         self.assertIsNone(adapter_from_env({"LLM_PROVIDER": "openai_compatible"}))  # no key/model
         self.assertEqual(choose_with_fallback(None, {}, ["cooperate"], "keep_reward"), "keep_reward")
 
     def test_propose_validates_choice_and_falls_back(self):
-        from axiome.features.challenges_floors.llm_adapter import OpenAICompatibleAdapter, choose_with_fallback
+        from axiome.features.challenges_floors.session.llm_adapter import (
+            OpenAICompatibleAdapter,
+            choose_with_fallback,
+        )
         captured = {}
         good = {"choices": [{"message": {"content": "{\"choice\": \"cooperate\"}"}}]}
         ad = OpenAICompatibleAdapter("https://api.x.ai/v1", "grok-test", "test-key",

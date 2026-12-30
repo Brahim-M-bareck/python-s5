@@ -1,10 +1,6 @@
-"""AXIOME.
+"""AXIOME — challenge floors of the campaign.
 
-Floors 3-4 challenge feature (branch etage-3-4): pure handlers + campaign
-slice service + FastAPI adapter. See docs/floors-3-4/LOCAL-RULES.md for the
-local provisional rules and the integration contracts with neighbour floors.
+Layout (docs/specs/FLOOR-CONTRACT.md): `common/` shared pure code (with `common/social/` for the
+social floors), one package per floor (`floor_01/` … `floor_04/`), and `session/` for the
+campaign, persistence, HTTP routes and the optional LLM adapter.
 """
-
-from .service import CampaignService, InMemoryRepository, SqliteRepository
-
-__all__ = ["CampaignService", "InMemoryRepository", "SqliteRepository"]

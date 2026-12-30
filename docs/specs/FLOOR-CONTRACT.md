@@ -35,6 +35,7 @@ backend/src/axiome/features/challenges_floors/
   common/                 # shared by every floor; no floor-specific rule here
     floor.py              # FloorGame protocol, FloorOutcome, CampaignCarry  (this contract)
     events.py  options.py  bonds.py  characters.py  text.py  translate.py
+    social/               # D11 relations, memories, commitments, agents, movement (floors 3+)
   floor_NN/
     __init__.py           # exports the game class only: `from .engine import FloorNNGame`
     config.py             # frozen dataclass of every tunable number (D11/D12 values)
@@ -46,7 +47,8 @@ backend/src/axiome/features/challenges_floors/
     projection.py         # `player_view(game)` — the ONLY function that builds client data
     engine.py             # FloorNNGame: implements the protocol, sequences the phases
   translations/floor_NN.py  # FR source -> (EN, AR)
-  session/                # campaign + persistence + HTTP; knows no floor rule
+  session/                # campaign + registry + persistence + HTTP + LLM adapter;
+                          # knows no floor rule (floors.py is the only file that knows two floors)
 
 backend/tests/unit/challenges/floor_NN/
   test_rules.py  test_projection_privacy.py  test_determinism.py  test_solvability.py
@@ -66,6 +68,11 @@ Rules:
   What a floor needs from the previous one arrives through `CampaignCarry` (section 4).
 - No module in `floor_NN/` imports FastAPI, an ORM, an LLM SDK, `os.environ` or the filesystem.
 - One file, one responsibility; a module above ~400 lines is a signal to split.
+- Turn orchestration that needs an LLM receives it as an injected `decide` function
+  (see `floor_03/turn.py`); the floor never imports the adapter.
+- **Transitional (until `R-05`):** floors 3–4 keep their state in the shared social `Session`
+  (`session/social_service.py`); their `FloorGame` objects are `Floor3Game` / `Floor4Game` in
+  `session/social_floors.py`. New floors use the floor 1–2 shape: a pure `floor_NN/engine.py`.
 
 ---
 
@@ -98,7 +105,8 @@ class FloorGame(Protocol):
 FLOORS: dict[int, Callable[[str, int, CampaignCarry], FloorGame]] = {1: ..., 2: ..., ...}
 ```
 
-The campaign holds no `isinstance` chains and no floor-specific branches.
+The campaign holds no `isinstance` chains and no floor-specific branches. A registry entry with
+`auto_advance=True` enters the next floor as soon as the current one finishes (3 → 4, D13).
 
 ---
 

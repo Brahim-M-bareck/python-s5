@@ -14,8 +14,8 @@ from random import Random
 from fastapi.testclient import TestClient
 
 from axiome.features.challenges_floors.common.bonds import impression as floor2_impression
+from axiome.features.challenges_floors.common.social.models import ROLE_ORDER, spawn_tile
 from axiome.features.challenges_floors.floor_02.engine import FloorTwoGame
-from axiome.features.challenges_floors.models import ROLE_ORDER, spawn_tile
 from axiome.features.challenges_floors.session.campaign import NEXT_FLOOR
 from axiome.main import create_app
 

@@ -7,8 +7,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from axiome.features.challenges_floors.models import spawn_tile
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
+from axiome.features.challenges_floors.common.social.models import spawn_tile
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
+)
 
 
 def run(human_dest):

@@ -8,7 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
+)
 
 
 class RestoreTests(unittest.TestCase):
@@ -17,7 +20,7 @@ class RestoreTests(unittest.TestCase):
         svc1 = CampaignService(llm_adapter=None, repository=repo)
         s = svc1.create_session("victor")
         # F3 with a human pledge to Emma; Emma (agent) pledges back next process.
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc1.play_floor3_turn(s.session_id, "cooperate",
                               [{"obligor": "victor", "beneficiary": "emma"}],
                               puzzle_guess=list(SOLUTION))

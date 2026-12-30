@@ -13,17 +13,20 @@ from itertools import combinations, product
 from types import SimpleNamespace
 
 from axiome.features.challenges_floors.common.bonds import impression as floor2_impression
-from axiome.features.challenges_floors.floor_03 import (
+from axiome.features.challenges_floors.common.social.models import ROLE_ORDER, impression
+from axiome.features.challenges_floors.floor_03.rules import (
     ADRIAN_DECEPTION_TEXT,
     CHARACTER_AR,
     CHARACTER_CLUE,
     PUBLIC_POSITION_3_CLUE,
 )
-from axiome.features.challenges_floors.models import ROLE_ORDER, impression
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
-from axiome.features.challenges_floors.session.floors34_adapter import (
+from axiome.features.challenges_floors.session.social_floors import (
     TRUST_TO_RELATIONS,
     previous_floor_result_from_floor_two,
+)
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
 )
 
 TRUST_VALUES = (-3, -2, -1, 0, 1, 2, 3)
@@ -269,8 +272,8 @@ class PlayerRelativeRulesTests(unittest.TestCase):
         self.assertNotIn("يا فيكتور", refusal["message"]["text"])
 
     def test_engine_never_registers_a_self_pledge(self):
-        from axiome.features.challenges_floors.floor_03 import Floor3Handler
-        from axiome.features.challenges_floors.models import AgentMemory
+        from axiome.features.challenges_floors.common.social.models import AgentMemory
+        from axiome.features.challenges_floors.floor_03.rules import Floor3Handler
 
         s = self.svc.get(self.sid)
         Floor3Handler().apply_turn(

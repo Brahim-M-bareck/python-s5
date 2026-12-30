@@ -14,7 +14,7 @@ DSN = os.environ.get("AXIOME_TEST_PG_DSN")
 @unittest.skipUnless(DSN, "AXIOME_TEST_PG_DSN not set (PostgreSQL 17 not configured)")
 class PostgresRepositoryTests(unittest.TestCase):
     def test_roundtrip_satisfies_official_games_checks(self):
-        from axiome.features.challenges_floors.postgres_repository import PostgresRepository
+        from axiome.features.challenges_floors.session.repositories import PostgresRepository
         repo = PostgresRepository(DSN)
         snap = {"player_role": "victor", "global_turn": 3,
                 "floor3_finished": True, "floor4_finished": False,

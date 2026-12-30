@@ -42,9 +42,13 @@ class Campaign:
         """Joue une action, une intention structurée, ou monte à l'étage suivant."""
         if action == NEXT_FLOOR:
             return self._climb()
-        if isinstance(action, dict) and not entry_for(self._floor).accepts_intents:
+        entry = entry_for(self._floor)
+        if isinstance(action, dict) and not entry.accepts_intents:
             raise IllegalAction("Les intentions structurées commencent à l'étage 3")
-        return self._floor.play(action)
+        events = self._floor.play(action)
+        if entry.auto_advance and entry.enter_next is not None and self._floor.finished:
+            self._floor = entry.enter_next(self._floor, self._context)
+        return events
 
     def _climb(self) -> list[Any]:
         """Entre à l'étage suivant avec ce que l'étage en cours lui laisse."""

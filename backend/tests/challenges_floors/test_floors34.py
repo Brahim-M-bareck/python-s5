@@ -14,13 +14,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from axiome.features.challenges_floors.floor_03 import (
-    Floor3Handler, Floor3State, COOPERATE, KEEP, ABSTAIN, SOLUTION,
-    PUZZLE_SYMBOLS, lena_should_share, adrian_should_share, emma_should_share,
+from axiome.features.challenges_floors.common.social.models import (
+    ROLE_ORDER,
+    AgentMemory,
+    CharacterState,
 )
-from axiome.features.challenges_floors.floor_04 import Floor4Handler, Floor4State, MARKET
-from axiome.features.challenges_floors.models import ROLE_ORDER, AgentMemory, CharacterState
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
+from axiome.features.challenges_floors.floor_03.rules import (
+    ABSTAIN,
+    COOPERATE,
+    KEEP,
+    PUZZLE_SYMBOLS,
+    SOLUTION,
+    Floor3Handler,
+    Floor3State,
+    adrian_should_share,
+    emma_should_share,
+    lena_should_share,
+)
+from axiome.features.challenges_floors.floor_04.rules import MARKET, Floor4Handler, Floor4State
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
+)
 
 
 def memories():
@@ -280,7 +295,7 @@ class ServiceTests(unittest.TestCase):
         self.assertIn("impressions", blob)
 
     def test_floor3_puzzle_success_via_service(self):
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         r = svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
@@ -291,7 +306,7 @@ class ServiceTests(unittest.TestCase):
         self.assertIsNotNone(out)
 
     def test_full_run_to_floor5_handoff(self):
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         for r_ in ROLE_ORDER:
@@ -310,7 +325,7 @@ class ServiceTests(unittest.TestCase):
     def test_floor4_timeout_failure_via_service(self):
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
         for _ in range(8):
             if s.floor4.finished:
@@ -329,7 +344,7 @@ class ServiceTests(unittest.TestCase):
                 self.assertEqual(c.integrity, 80)
 
     def test_clue_exchange_deception_and_feedback(self):
-        from axiome.features.challenges_floors.floor_03 import SOLUTION, evaluate_guess
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION, evaluate_guess
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         # 1. Lena refuses before proof
@@ -351,7 +366,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(fb, {"exact": 1, "misplaced": 1})
 
     def test_floor4_inventory_sync_document_repair_and_token(self):
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         s.public_facts.append("FLOOR2_VERIFIED_FACT")
@@ -379,7 +394,8 @@ class ServiceTests(unittest.TestCase):
     def test_individual_floor4_clearance_mixed_outcomes(self):
         """Reactor completion MUST NOT automatically clear non-contributing competitors."""
         import json
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         fixture = json.loads(
             (Path(__file__).resolve().parents[3] / "frontend/public/design/fixtures/s01-rich.json").read_text()
         )
@@ -409,7 +425,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_individual_floor4_clearance_on_timeout(self):
         """On timeout, protection_token holder clears with no INT loss; others fail."""
-        from axiome.features.challenges_floors.floor_03 import SOLUTION
+        from axiome.features.challenges_floors.floor_03.rules import SOLUTION
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         for r_ in ROLE_ORDER:
@@ -435,6 +451,7 @@ class ServiceTests(unittest.TestCase):
 class ApiTests(unittest.TestCase):
     def test_fastapi_endpoints(self):
         from fastapi.testclient import TestClient
+
         from axiome.features.challenges_floors.api import create_app
         client = TestClient(create_app(CampaignService(llm_adapter=None, repository=InMemoryRepository())))
         self.assertEqual(client.get("/health").json()["floors"], [3, 4])

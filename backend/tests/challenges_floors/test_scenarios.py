@@ -8,9 +8,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from axiome.features.challenges_floors.agents import DeterministicAgents
-from axiome.features.challenges_floors.models import ROLE_ORDER
-from axiome.features.challenges_floors.service import CampaignService, InMemoryRepository
+from axiome.features.challenges_floors.common.social.agents import DeterministicAgents
+from axiome.features.challenges_floors.common.social.models import ROLE_ORDER
+from axiome.features.challenges_floors.session.social_service import (
+    CampaignService,
+    InMemoryRepository,
+)
 
 FIXTURES = sorted((Path(__file__).resolve().parents[2].parent
                    / "docs/floors-3-4/fixtures/scenarios").glob("*.json"))

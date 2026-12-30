@@ -1,20 +1,70 @@
-"""Primary persistence: PostgreSQL 17 via the official ``games`` table.
+"""Where a floors 3-4 session snapshot is stored.
 
-Reuses the ratified design schema in AXIOME-docs/database/schema.sql
-(no duplicated tables, no local session table): each floors 3-4 session is
-one ``games`` row whose ``snapshot`` JSONB satisfies the table CHECKs
-(``snapshot_schema_version``, ``game_id``, ``state_version``,
-``engine_version``, ``content_version``) and carries our slice payload
-under ``payload``. SQLite exists only as a test adapter in service.py.
+`SessionRepository` is the port. `InMemoryRepository` serves the connected campaign (which saves
+its own action log through `session/service.py`), `SqliteRepository` serves isolated tests, and
+`PostgresRepository` stores one ``games`` row per session (AXIOME-docs/database/schema.sql): the
+``snapshot`` JSONB satisfies the table CHECKs and carries the slice payload under ``payload``.
 """
 
 from __future__ import annotations
 
 import json
+import sqlite3
+import threading
 import uuid
+from typing import Protocol
 
 ENGINE_VERSION = "floors34-slice-1"
 CONTENT_VERSION = "candidate-1.1"
+
+
+class SessionRepository(Protocol):
+    def save(self, session_id: str, snapshot: dict) -> None: ...
+    def load(self, session_id: str) -> dict | None: ...
+
+
+class InMemoryRepository:
+    """Copies through JSON so a caller can never mutate the stored snapshot."""
+
+    def __init__(self) -> None:
+        self._data: dict[str, dict] = {}
+
+    def save(self, session_id: str, snapshot: dict) -> None:
+        self._data[session_id] = json.loads(json.dumps(snapshot))
+
+    def load(self, session_id: str) -> dict | None:
+        raw = self._data.get(session_id)
+        return json.loads(json.dumps(raw)) if raw else None
+
+
+class SqliteRepository:
+    """TEST-ONLY adapter (isolated unit tests). Primary persistence is PostgreSQL."""
+
+    def __init__(self, path: str = ":memory:") -> None:
+        self._conn = sqlite3.connect(path, check_same_thread=False)
+        self._lock = threading.Lock()
+        with self._lock:
+            self._conn.execute(
+                "CREATE TABLE IF NOT EXISTS floor34_sessions "
+                "(session_id TEXT PRIMARY KEY, snapshot TEXT NOT NULL)"
+            )
+            self._conn.commit()
+
+    def save(self, session_id: str, snapshot: dict) -> None:
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO floor34_sessions VALUES (?, ?)",
+                (session_id, json.dumps(snapshot)),
+            )
+            self._conn.commit()
+
+    def load(self, session_id: str) -> dict | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT snapshot FROM floor34_sessions WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+        return json.loads(row[0]) if row else None
 
 
 def _uuid(session_id: str) -> uuid.UUID:
