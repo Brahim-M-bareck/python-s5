@@ -201,7 +201,6 @@ class CampaignService:
                 context=lambda: floor3_turn.llm_context(s.floor3, max_turns),
                 ask=lambda obs: self.llm.propose_choice(obs, list(floor3_turn.CHOICES)),
                 accept=lambda actor, proposal: proposal,
-                describe=str,
             ),
             human_choice=human_choice,
             human_pledges=human_pledges,
@@ -236,7 +235,6 @@ class CampaignService:
                 accept=lambda actor, proposal: floor4_turn.validate_action(
                     s, s.floor4, actor, proposal
                 ),
-                describe=lambda action: action.get("action"),
             ),
             human_actions=human_actions,
             human_destination=human_destination,
@@ -260,7 +258,6 @@ class CampaignService:
         context: Callable[[], dict],
         ask: Callable[[dict], Any],
         accept: Callable[[str, Any], Any],
-        describe: Callable[[Any], Any],
     ) -> Callable[[dict[str, Any]], dict[str, Any]]:
         """Turn deterministic agent decisions into final ones, asking the LLM when enabled.
 
@@ -285,13 +282,8 @@ class CampaignService:
                 else:
                     s.fallback_proposals += 1
                 final = proposal or deterministic[actor]
-                logger.info(
-                    "AXIOME-DECISION actor=%s floor=%s source=%s decision=%s",
-                    actor,
-                    floor,
-                    source,
-                    describe(final),
-                )
+                # The decision itself is secret (hidden votes, D17): never written to logs.
+                logger.info("AXIOME-DECISION actor=%s floor=%s source=%s", actor, floor, source)
                 s.events.append(
                     {
                         "type": "LLM_PROPOSAL",

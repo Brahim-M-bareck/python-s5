@@ -193,6 +193,7 @@ export function Game() {
     errorMessage: error,
     onClearError: () => setError(null),
     talk: talkViaPlan,
+    onQuit: quit,
   }
   // Floors 3-4 are written in Arabic only for now; their styles are scoped to `.game-app`.
   const socialRoot = (screen: ReactElement) => <main className="app game-app" dir="rtl" lang="ar">{screen}</main>

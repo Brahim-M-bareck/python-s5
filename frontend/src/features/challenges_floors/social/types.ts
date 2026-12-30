@@ -15,8 +15,8 @@ export interface GroupMember {
 }
 
 /**
- * Transitional (until R-07): the floor 3-4 panels are written in Arabic only, so the server's
- * three-language sentences are shown in Arabic there. R-07 moves the panels to `say`.
+ * Transitional (until R-07b): the floor 3-4 panels are written in Arabic only, so the server's
+ * three-language sentences are shown in Arabic there. R-07b moves the panels to `say`.
  */
 export const panelText = (text: Sayable): string => tr(text).ar;
 
@@ -125,7 +125,7 @@ export interface PublicState {
 
 
 export interface TalkReply {
-  message: { speaker: string; speakerId: string; text: Sayable; type: "system" | "character" };
+  message: { speaker: Sayable; speakerId: string; text: Sayable; type: "system" | "character" };
   decision: { kind: string; from: string } | null;
   pledge: Record<string, unknown> | null;
   clue?: { from?: string; text?: Sayable; shared_with?: string; hint?: Sayable } | null;

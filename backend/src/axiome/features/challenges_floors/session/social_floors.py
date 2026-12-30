@@ -21,6 +21,10 @@ _ALLOWED_CHOICES = frozenset({"cooperate", "keep_reward", "abstain"})
 _FLOOR3_KEYS = frozenset({"kind", "choice", "pledges", "destination", "puzzle_guess"})
 _FLOOR4_KEYS = frozenset({"kind", "actions", "destination"})
 _TALK_KEYS = frozenset({"kind", "target", "answer", "topic"})
+_FLOOR4_ACTIONS = frozenset(
+    {"buy", "deposit_energy", "use_repair_kit", "inspect_document", "pledge_deposit", "wait"}
+)
+_MAX_FLOOR4_ACTIONS = 8
 
 
 class SocialTable:
@@ -40,7 +44,7 @@ class SocialTable:
 
     def visible(self, events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         player = self.player
-        return [e for e in events if player in e.get("audience", []) or not e.get("audience")]
+        return [e for e in events if e.get("audience") is None or player in e["audience"]]
 
     def talk(self, plan: dict[str, Any]) -> list[dict[str, Any]]:
         _check_keys(plan, _TALK_KEYS)
@@ -153,13 +157,15 @@ class Floor3Game(_SocialFloor):
         guess = plan.get("puzzle_guess")
         if guess is not None and (not isinstance(guess, list) or len(guess) != 4):
             raise IllegalAction("proposition de casse invalide")
-        return self._run(lambda: self.table.service.play_floor3_turn(
-            self.table.game_id,
-            choice,
-            human_pledges=plan.get("pledges"),
-            human_destination=destination,
-            puzzle_guess=guess,
-        ))
+        return self._run(
+            lambda: self.table.service.play_floor3_turn(
+                self.table.game_id,
+                choice,
+                human_pledges=plan.get("pledges"),
+                human_destination=destination,
+                puzzle_guess=guess,
+            )
+        )
 
 
 class Floor4Game(_SocialFloor):
@@ -182,10 +188,15 @@ class Floor4Game(_SocialFloor):
     def _turn(self, plan: dict[str, Any]) -> list[dict[str, Any]]:
         _check_keys(plan, _FLOOR4_KEYS)
         actions = plan.get("actions", [])
-        if not isinstance(actions, list):
+        if not isinstance(actions, list) or len(actions) > _MAX_FLOOR4_ACTIONS:
             raise IllegalAction("actions invalides")
+        for act in actions:
+            if not isinstance(act, dict) or act.get("action") not in _FLOOR4_ACTIONS:
+                raise IllegalAction("action invalide")
         destination = plan.get("destination")
         _check_destination(destination)
-        return self._run(lambda: self.table.service.play_floor4_turn(
-            self.table.game_id, human_actions=actions, human_destination=destination
-        ))
+        return self._run(
+            lambda: self.table.service.play_floor4_turn(
+                self.table.game_id, human_actions=actions, human_destination=destination
+            )
+        )

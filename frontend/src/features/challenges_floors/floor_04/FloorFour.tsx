@@ -22,6 +22,8 @@ export interface Floor4PanelProps {
   onStateUpdate?: (next: PublicState) => void;
   talk: (target: string, answer?: boolean, topic?: string) => Promise<TalkReply>;
   onSubmit: (actions: Array<Record<string, unknown>>, destination?: [number, number] | null) => void;
+  /** Leaves the finished game: floor 5 is not playable yet. */
+  onQuit?: () => void;
 }
 
 function impressionClass(code: string): string {
@@ -86,6 +88,7 @@ export function FloorFour({
   onStateUpdate,
   talk: talkProp,
   onSubmit,
+  onQuit,
 }: Floor4PanelProps) {
   const [humanTile, setHumanTile] = useState<[number, number] | null>(null);
   const [queue, setQueue] = useState<IncomingMessage[]>([]);
@@ -412,6 +415,11 @@ export function FloorFour({
                 </div>
               ))}
             </div>
+          )}
+          {onQuit && (
+            <button type="button" className="btn-primary" onClick={onQuit} data-testid="f4-new-game">
+              لعبة جديدة
+            </button>
           )}
         </footer>
       ) : (

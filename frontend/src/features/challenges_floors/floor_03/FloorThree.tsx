@@ -28,6 +28,8 @@ export interface Floor3PanelProps {
     puzzle?: string[],
   ) => void;
   onContinue?: () => void;
+  /** Leaves the finished game (game over after an elimination). */
+  onQuit?: () => void;
 }
 
 function impressionClass(code: string): string {
@@ -89,6 +91,7 @@ export function FloorThree({
   talk: talkProp,
   onSubmit,
   onContinue,
+  onQuit,
 }: Floor3PanelProps) {
   const [choice, setChoice] = useState("abstain");
   const [pledges, setPledges] = useState<Array<Record<string, string>>>([]);
@@ -549,6 +552,11 @@ export function FloorThree({
           {onContinue && (
             <button type="button" className="btn-primary" onClick={onContinue}>
               الانتقال إلى الطابق الرابع ◂
+            </button>
+          )}
+          {onQuit && !f3.success && f3.eliminated_id === state.player_role && (
+            <button type="button" className="btn-primary" onClick={onQuit} data-testid="f3-new-game">
+              لعبة جديدة
             </button>
           )}
         </footer>

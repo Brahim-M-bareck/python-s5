@@ -10,7 +10,8 @@
 
 ## 1. Why this document exists
 
-Floors 1–4 were built in parallel by different people and ended up in two styles:
+Floors 1–4 were built in parallel by different people and ended up in two styles (state before
+Phase R; section 9 tracks what has been migrated since):
 
 | Aspect | Floors 1–2 (`floor_01/`, `floor_02/`) | Floors 3–4 (`floor_03.py`, `floor_04.py`, `service.py`) |
 |---|---|---|
@@ -33,7 +34,7 @@ below, and floors 3–4 are migrated onto it (section 9).
 ```text
 backend/src/axiome/features/challenges_floors/
   common/                 # shared by every floor; no floor-specific rule here
-    floor.py              # FloorGame protocol, FloorOutcome, CampaignCarry  (this contract)
+    floor.py              # FloorGame protocol (FloorOutcome / CampaignCarry: target types, §4)
     events.py  options.py  bonds.py  characters.py  text.py  translate.py
     social/               # D11 relations, memories, commitments, agents, movement (floors 3+)
   floor_NN/
@@ -92,7 +93,7 @@ class FloorGame(Protocol):
     def start(self) -> list[Event]: ...      # opening scene; must not change rules state
     def play(self, action: Action) -> list[Event]: ...   # raises IllegalAction, never partial
     def view(self) -> dict[str, Any]: ...    # player projection (audience-filtered)
-    def outcome(self) -> FloorOutcome: ...   # only when finished; feeds the next floor
+    def outcome(self) -> FloorOutcome: ...   # TARGET, not yet in code (see note below)
 ```
 
 - `Action` is either an option id (`str`) offered by the view, or a structured intent
@@ -106,6 +107,13 @@ class FloorGame(Protocol):
 ```python
 FLOORS: dict[int, Callable[[str, int, CampaignCarry], FloorGame]] = {1: ..., 2: ..., ...}
 ```
+
+> **Current code (after Phase R).** `outcome()`, `FloorOutcome` and `CampaignCarry` are the target
+> shape and do not exist yet. Today `session/floors.py` holds `REGISTRY: dict[type, FloorEntry]`
+> with `FloorEntry(view, can_leave, enter_next, accepts_intents, auto_advance)`; `enter_next`
+> builds the next floor from the finished one, using the handoff function the finished floor
+> exports (e.g. `floor_02/handoff.py::carry_to_floor_three`). Floor 5 follows the same pattern
+> (§10) until `CampaignCarry` is introduced.
 
 The campaign holds no `isinstance` chains and no floor-specific branches. A registry entry with
 `auto_advance=True` enters the next floor as soon as the current one finishes (3 → 4, D13).
@@ -132,8 +140,9 @@ class CampaignCarry:
 - **One relationship scale for the whole campaign:** directional metrics per D11
   (`trust`, `affinity`, `suspicion`, `hostility`, 0–100, start 50/50/0/0). Only the
   qualitative impression (§2.2 of DECISIONS_APPROVED) crosses to the client.
-  Floors 1–2 currently use a symmetric −3…+3 score; until task `R-05` migrates them, the
-  conversion table in `session/floors34_adapter.py` is the single legal bridge.
+  Floors 1–2 still use a symmetric −3…+3 score internally; since `R-05` the single legal
+  conversion is `floor_02/handoff.py` (`LEVEL_TO_RELATION`). Migrating their internals to D11
+  is owner proposal P-R05.
 - `flags` keys are namespaced `fNN.<name>` (e.g. `f02.fates`, `f01.lies`) and documented in the
   producing floor's `state.py`. A later floor that reads a flag lists it in its task file.
 - Eliminated characters stay eliminated; commitments made impossible by the floor change are
@@ -149,6 +158,9 @@ class CampaignCarry:
   re-derives audiences.
 - Event `type` names are `snake_case` and listed in the floor's `narrative.py` or `projection.py`
   docstring; public ones must exist in `docs/specs/AUDIENCE-MATRIX.md` once `P0-05` lands.
+- **Recorded exception (floors 3–4):** they still emit plain `dict` events with `UPPER_CASE`
+  types and a list `audience`. The same rule applies: a missing or `None` audience is public,
+  an empty list is visible to nobody. New floors (5+) use `Event`.
 
 ---
 
@@ -184,7 +196,7 @@ class CampaignCarry:
    floor's task file and ratified in `DECISIONS_APPROVED.md` before merge.
 3. Tests: rules (`F NN` cases of `TEST-PLAN.md`), projection privacy (no secret field / number in
    `view()` or events), determinism (replay equals live state), solvability (exhaustive or seeded
-   sweep), transition (`outcome()` → next floor starts), translations complete.
+   sweep), transition (registry `enter_next` → next floor starts), translations complete.
 4. `ruff`, `pytest`, `tsc`, `eslint`, `vitest` green on the PR.
 5. Frontend screen under `floor_NN/`, using `shared/` components; no CDN, assets in
    `assets/public/`.

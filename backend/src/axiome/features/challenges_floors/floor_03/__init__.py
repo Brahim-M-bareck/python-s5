@@ -5,6 +5,6 @@
     turn.py         one turn: agent choices, pledges, movement, then the rules
     persistence.py  state <-> JSON snapshot
 
-The campaign-facing game object is `session/social_floors.py::Floor3Game` until R-05 makes the
-social floors self-contained engines like floors 1-2.
+The campaign-facing game object is `session/social_floors.py::Floor3Game` (shared with floor 4
+through one social session); making it a self-contained engine like floors 1-2 is not scheduled yet.
 """

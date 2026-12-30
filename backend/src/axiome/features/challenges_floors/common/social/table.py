@@ -29,4 +29,4 @@ def active_roles(table: SocialTable) -> list[str]:
 def visible_events(table: SocialTable) -> list[dict]:
     """Events whose frozen audience includes the player (or public ones)."""
     player = table.player_role
-    return [e for e in table.events if player in e.get("audience", []) or not e.get("audience")]
+    return [e for e in table.events if e.get("audience") is None or player in e["audience"]]

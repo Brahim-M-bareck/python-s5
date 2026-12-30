@@ -8,19 +8,20 @@
 
 | Phase | Goal | Tasks | Status DONE / READY / WAITING / BLOCKED |
 |---|---|---|---|
-| **Phase R** | **Consolidate prototype floors 1–4 onto `docs/specs/FLOOR-CONTRACT.md` (added 2026-12-30)** | 8 | 0 / 1 / 7 / 0 |
+| **Phase R** | **Consolidate prototype floors 1–4 onto `docs/specs/FLOOR-CONTRACT.md` (added 2026-12-30)** | 8 | 8 / 0 / 0 / 0 (DONE on merge; follow-ups R-07b, R-08b READY) |
 | Phase 0 | Frozen shared foundation, approved contracts, specs, toolchain, types and mocks | 9 | 1 / 8 / 0 / 0 |
 | Phase 1 | Core engine, DB, API/WS, worker, LLM/agents, perception, client shell (9 parallel tracks) | 9 | 0 / 0 / 9 / 0 |
 | Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (P2-03 merged into R-04; 2 still blocked) | 9 | 0 / 1 / 5 / 2 |
-| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 11 / 0 |
+| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 8 / 0 + 3 PROTOTYPE (F01, F02, F04) |
 | Phase 4 | Full 10-floor E2E, performance, reliability, privacy, deployment, balance, docs (7 unblocked + 1 blocked) | 8 | 0 / 0 / 7 / 1 |
 
-**Parallel capacity:** after Phase 0, Phase 1 has **9 disjoint parallel tracks**, Phase 2 has **6 unblocked parallel tasks** (plus 3 blocked), Phase 3 has **10 parallel tasks** (9 floor tasks + D07/audio, with floor 7 waiting on D07), and Phase 4 has **7 unblocked parallel tasks** (plus 1 blocked). No phase requires fewer than 6 parallel contributors; no two parallel tasks edit the same file.
+**Parallel capacity:** after Phase 0, Phase 1 has **9 disjoint parallel tracks**, Phase 2 has **6 unblocked parallel tasks** (plus 2 blocked; P2-03 merged into R-04), Phase 3 has **10 parallel tasks** (9 floor tasks + D07/audio, with floor 7 waiting on D07), and Phase 4 has **7 unblocked parallel tasks** (plus 1 blocked). No phase requires fewer than 6 parallel contributors; no two parallel tasks edit the same file.
 
 ## Reality check (2026-12-30)
 
 Floors 1–4 already exist as **working prototypes** on branch `integration/floors-3-4`
-(floors 1–2: package style; floors 3–4: service style; 1 053 backend tests, 56 frontend tests).
+(floors 1–2: package style; floors 3–4: service style; 1 053 backend tests, 56 frontend tests
+before Phase R; 1 135 backend and 58 frontend after it).
 They were built before Phase 0 and do not yet follow the contracts. **Phase R** consolidates them
 first; new floors 5–10 then follow `docs/specs/FLOOR-CONTRACT.md`. Phase 0/1 tasks stay valid as
 the target platform but are re-scoped against existing code when claimed. Owner decisions of the

@@ -103,6 +103,20 @@ describe("floor 3 panel (Arabic RTL structured UI)", () => {
     expect(html).not.toMatch(FRENCH_REGRESSIONS);
   });
 
+  it("offers a new game when the player is eliminated on floor 3", () => {
+    const state = fixture(true);
+    state.floor3 = { ...state.floor3, success: false, eliminated_id: "victor" };
+    const html = renderToStaticMarkup(
+      <Floor3Panel state={state} onSubmit={() => undefined} talk={noTalk} onQuit={() => undefined} />,
+    );
+    expect(html).toContain("انتهت اللعبة");
+    expect(html).toContain('data-testid="f3-new-game"');
+    const won = renderToStaticMarkup(
+      <Floor3Panel state={fixture(true)} onSubmit={() => undefined} talk={noTalk} onQuit={() => undefined} />,
+    );
+    expect(won).not.toContain('data-testid="f3-new-game"');
+  });
+
   it("uses qualitative Arabic impressions and valid portrait asset slugs", () => {
     expect(impressionLabel("WARY")).toBe("متيقّظ");
     expect(choiceLabel("keep_reward")).toBe("الاحتفاظ بالمكافأة");
