@@ -1,0 +1,195 @@
+# AXIOME — Floor contract (one shape for all ten floors)
+
+**Status:** DRAFT v0.1 — direction approved by the project owner on 2026-12-30.
+**Owner:** integrator (Phase R, task `R-01`).
+**Applies to:** every floor package, existing (1–4) and new (5–10).
+**Authority:** subordinate to the CDC and `docs/DECISIONS_APPROVED.md`. This file defines *shape*
+(interfaces, layout, data that crosses floor boundaries), never game rules.
+
+---
+
+## 1. Why this document exists
+
+Floors 1–4 were built in parallel by different people and ended up in two styles:
+
+| Aspect | Floors 1–2 (`floor_01/`, `floor_02/`) | Floors 3–4 (`floor_03.py`, `floor_04.py`, `service.py`) |
+|---|---|---|
+| Layout | one package per floor, small modules | two rule files + one 1 000-line service |
+| Turn API | `start / options / play(action_id) / finished` | `play_floor3_turn / play_floor4_turn / talk` on a service |
+| Events | `common.events.Event` dataclass | plain `dict` with `audience` key |
+| Relations | symmetric trust −3…+3 per pair | directional `trust/affinity/suspicion/hostility` 0–100 (D11) |
+| Persistence | seed + action log, replayed (`GameStore`) | full JSON snapshot (`SessionRepository`), Postgres/SQLite |
+| Languages | FR source + EN/AR catalogues | Arabic strings hard-coded |
+| Frontend | `floor_0N/FloorN.tsx` + Phaser room scene | `App.tsx` + `Floor3Panel` / `Floor4Panel` + `MapScene` |
+| Glue | `session/campaign.py` | `session/floors34_adapter.py` (temporary trust mapping) |
+
+Six more floors must not add a third or fourth style. Every floor from now on follows the contract
+below, and floors 3–4 are migrated onto it (section 9).
+
+---
+
+## 2. Folder layout of a floor
+
+```text
+backend/src/axiome/features/challenges_floors/
+  common/                 # shared by every floor; no floor-specific rule here
+    floor.py              # FloorGame protocol, FloorOutcome, CampaignCarry  (this contract)
+    events.py  options.py  bonds.py  characters.py  text.py  translate.py
+  floor_NN/
+    __init__.py           # exports the game class only: `from .engine import FloorNNGame`
+    config.py             # frozen dataclass of every tunable number (D11/D12 values)
+    state.py              # dataclasses, no rules; `new_state(...)`
+    actions.py            # action identifiers (string constants)
+    <rule modules>.py     # one module per challenge / phase, pure functions over state
+    agents.py             # deterministic agent policy (LLM proposals go through llm/ adapters)
+    narrative.py          # French source text (D09 templates); no rule decisions
+    projection.py         # `player_view(game)` — the ONLY function that builds client data
+    engine.py             # FloorNNGame: implements the protocol, sequences the phases
+  translations/floor_NN.py  # FR source -> (EN, AR)
+  session/                # campaign + persistence + HTTP; knows no floor rule
+
+backend/tests/unit/challenges/floor_NN/
+  test_rules.py  test_projection_privacy.py  test_determinism.py  test_solvability.py
+
+frontend/src/features/challenges_floors/
+  floor_NN/
+    FloorNN.tsx           # screen root, receives the projected view
+    scene.ts  map.ts      # Phaser room scene and tile map
+    Hud.tsx  SummaryScreen.tsx  describe.ts  types.ts
+  translations/floor_NN.ts
+frontend/tests/challenges/floor_NN/
+```
+
+Rules:
+
+- A floor package imports only `common/` and its own modules. **Never another floor package.**
+  What a floor needs from the previous one arrives through `CampaignCarry` (section 4).
+- No module in `floor_NN/` imports FastAPI, an ORM, an LLM SDK, `os.environ` or the filesystem.
+- One file, one responsibility; a module above ~400 lines is a signal to split.
+
+---
+
+## 3. The `FloorGame` protocol (backend)
+
+```python
+class FloorGame(Protocol):
+    number: ClassVar[int]                    # 1..10
+
+    @property
+    def finished(self) -> bool: ...          # True once nothing is left to play
+    @property
+    def version(self) -> int: ...            # increases by exactly 1 per accepted action
+
+    def start(self) -> list[Event]: ...      # opening scene; must not change rules state
+    def play(self, action: Action) -> list[Event]: ...   # raises IllegalAction, never partial
+    def view(self) -> dict[str, Any]: ...    # player projection (audience-filtered)
+    def outcome(self) -> FloorOutcome: ...   # only when finished; feeds the next floor
+```
+
+- `Action` is either an option id (`str`) offered by the view, or a structured intent
+  (`dict` with a `kind` key) validated by the floor. Unknown keys are rejected.
+- `play` decides everything: the browser sends intents, the engine arbitrates (AGENTS §2).
+- Agents choose **before** the player's action is applied (simultaneous resolution).
+- `view()` contains `floor`, `version`, `player`, and only data the player may see
+  (D08/D11/D17): no seeds, solutions, memories, private objectives, raw relation numbers.
+- A floor never constructs the next floor. `session/campaign.py` does, through a registry:
+
+```python
+FLOORS: dict[int, Callable[[str, int, CampaignCarry], FloorGame]] = {1: ..., 2: ..., ...}
+```
+
+The campaign holds no `isinstance` chains and no floor-specific branches.
+
+---
+
+## 4. `CampaignCarry` — the only data that crosses floors
+
+```python
+@dataclass(frozen=True)
+class CampaignCarry:
+    player: str
+    seed: int
+    version: int                             # next floor continues the version stream
+    survivors: tuple[str, ...]               # stable role order
+    eliminated: tuple[str, ...]
+    credits: Mapping[str, int]               # CR (floors 1–2 call them "points")
+    integrity: Mapping[str, int]             # INT 0–100 (D11)
+    relations: Mapping[tuple[str, str], Relation]  # directional, (from, to)
+    memories: Mapping[str, AgentMemory]      # server-only
+    flags: Mapping[str, Any]                 # named facts later floors read (lies, fates, …)
+```
+
+- **One relationship scale for the whole campaign:** directional metrics per D11
+  (`trust`, `affinity`, `suspicion`, `hostility`, 0–100, start 50/50/0/0). Only the
+  qualitative impression (§2.2 of DECISIONS_APPROVED) crosses to the client.
+  Floors 1–2 currently use a symmetric −3…+3 score; until task `R-05` migrates them, the
+  conversion table in `session/floors34_adapter.py` is the single legal bridge.
+- `flags` keys are namespaced `fNN.<name>` (e.g. `f02.fates`, `f01.lies`) and documented in the
+  producing floor's `state.py`. A later floor that reads a flag lists it in its task file.
+- Eliminated characters stay eliminated; commitments made impossible by the floor change are
+  `CANCELLED` without penalty (D05).
+
+---
+
+## 5. Events
+
+- One type: `common.events.Event(type, actor, target, text, data, audience)`.
+- `audience` is computed when the event is created and **frozen** (D17). `None` means public.
+- The campaign filters events for the player before they leave the server; the router never
+  re-derives audiences.
+- Event `type` names are `snake_case` and listed in the floor's `narrative.py` or `projection.py`
+  docstring; public ones must exist in `docs/specs/AUDIENCE-MATRIX.md` once `P0-05` lands.
+
+---
+
+## 6. Determinism and saving
+
+- A game is `player + seed + ordered list of accepted actions`. Replaying them rebuilds the exact
+  state (`session/service.py::_replay`). No floor stores wall-clock time or global randomness;
+  every random draw uses the state's seeded `Random`.
+- LLM proposals are allowed only through an adapter, validated by the engine, and — before they
+  can be enabled in a saved campaign — the accepted proposal must be appended to the action log
+  so replay does not call the model again (task `R-08`). Until then, campaign agents are
+  deterministic (`llm_adapter=None`).
+- Storage is behind `GameStore`; PostgreSQL arrives with `P1-02` as another implementation.
+
+---
+
+## 7. Languages (D09 as amended 2026-12-30)
+
+- Supported languages: **French (source and default), English, Arabic (RTL)**.
+- Engine and narrative code write **French source text only**. A sentence with variables is a
+  `common.text.Message`. Translations live in `translations/floor_NN.py` (backend) and
+  `translations/floor_NN.ts` (frontend UI strings).
+- The router localises every outgoing string to `{fr, en, ar}`; the browser switches language
+  without a server round-trip. No floor hard-codes English or Arabic text.
+- A test per floor asserts that every French sentence the floor can emit has EN and AR entries.
+
+---
+
+## 8. Definition of done for a floor
+
+1. Package layout of section 2; `FloorNNGame` implements section 3.
+2. Rules match `content/floors/floor_NN.yaml` + approved decisions; deviations listed in the
+   floor's task file and ratified in `DECISIONS_APPROVED.md` before merge.
+3. Tests: rules (`F NN` cases of `TEST-PLAN.md`), projection privacy (no secret field / number in
+   `view()` or events), determinism (replay equals live state), solvability (exhaustive or seeded
+   sweep), transition (`outcome()` → next floor starts), translations complete.
+4. `ruff`, `pytest`, `tsc`, `eslint`, `vitest` green on the PR.
+5. Frontend screen under `floor_NN/`, using `shared/` components; no CDN, assets in
+   `assets/public/`.
+
+---
+
+## 9. Migration of floors 1–4 (Phase R)
+
+| Task | Change | Done when |
+|---|---|---|
+| `R-01` | This contract + decisions + phases table | merged |
+| `R-02` | `common/floor.py` protocol + registry-driven `Campaign` (no `isinstance`) | all existing tests green |
+| `R-03` | Floors 3–4 split into `floor_03/` and `floor_04/` packages behind `FloorGame` | adapter shrinks to the carry conversion only |
+| `R-04` | Floor 3 conforms to D03 as ratified (expiration elimination, no timeout INT penalty) | F03 tests updated |
+| `R-05` | Floors 1–2 move to D11 directional relations; trust bridge deleted | one `Relation` type in `common/` |
+| `R-06` | Floors 3–4 text moved to FR source + EN/AR catalogues | translation-completeness test green |
+| `R-07` | Frontend: floors 3–4 screens moved to `floor_03/`, `floor_04/`; one `Game.tsx` router | no `legacyStyles` scoping hack |
+| `R-08` | LLM decisions logged in the action log; ruff debt cleared; CI workflow | CI green on `dev` |

@@ -1,6 +1,6 @@
 # AXIOME — Shared contributor rules
 
-This file is the single source of shared working rules for every human and AI contributor, regardless of tool or language. `CLAUDE.md` imports it via `@AGENTS.md`. Task-specific rules live in `docs/phases/phase-N/TASK-ID.md`; normative game rules live in `docs/Cahier-des-charges-jeu-2d.md` and `docs/DECISIONS_APPROVED.md`.
+This file is the single source of shared working rules for every human and AI contributor, regardless of tool or language. `CLAUDE.md` imports it via `@AGENTS.md`. Task-specific rules live in `docs/phases/phase-N/TASK-ID.md`; the shape every floor must follow lives in `docs/specs/FLOOR-CONTRACT.md`; normative game rules live in `docs/Cahier-des-charges-jeu-2d.md` and `docs/DECISIONS_APPROVED.md`.
 
 ## 1. Authority order
 
@@ -20,7 +20,7 @@ This file is the single source of shared working rules for every human and AI co
 - Deterministic given the same accepted command, canonical state, and configured seed/provider mode. No per-movement LLM call.
 - **Confidentiality (D08/D09/D17):** secrets, `world_facts`, agent memories, private objectives, LLM prompts/responses, and private messages never enter frontend payloads, logs, caches, or public assets. Public events are filtered by the normative event-by-event audience matrix (`docs/specs/AUDIENCE-MATRIX.md`). Audiences are frozen at publication; later visibility changes never retroactively disclose private events.
 - **No exact trust percentages** or 12-pair internal relationship matrix in any UI, export, or log. Only derived qualitative impressions (`ALLY`, `NEUTRAL`, `WARY`, `HOSTILE`) cross the public projection.
-- French in-game text; deterministic French dialogue templates for negotiation, refusal, bluff, and informal speech (D09). Human free text is escaped on render and never creates obligations.
+- In-game text in French (source and default), English and Arabic (D09 amended 2026-12-30): engine code writes French source text only, through deterministic templates for negotiation, refusal, bluff, and informal speech; EN/AR come from translation catalogues. Human free text is escaped on render and never creates obligations.
 - Server-authorized tile grid: 32×32 px orthogonal tiles; sprites 48×48 px with anchor (24, 46); 20×12 px collision box is presentation-only; authoritative movement is cardinal A\\* on tile centers with stable rotating tie-break and no dynamic character collisions (D10 A). Spawn slots 0–3 only. Character identity follows the newer HD-2D sheets; see `docs/DECISIONS_APPROVED.md` §2.5 for the recorded incompatibilities.
 - No remote CDN scripts, remote fonts, or unlicensed third-party assets in the game client. All assets are served locally from `assets/public/`.
 - No `TALK`, proposal, trade, or dialogue action may be executed while a character is `ELIMINATED`, and no action other than `WAIT`/recovery on an `ERROR` character. No turn/action/movement is allowed once `game.status == FINISHED`.

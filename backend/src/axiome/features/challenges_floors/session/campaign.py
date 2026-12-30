@@ -1,19 +1,14 @@
 """Une partie complète : l'étage en cours et le passage au suivant.
 
-Tous les moteurs d'étage offrent les mêmes méthodes (`start`, `play`, `finished`). La
-campagne n'a donc besoin de connaître aucune de leurs règles.
+La campagne ne connaît que le protocole `FloorGame` et le registre de `session/floors.py`.
+Elle ne contient aucune règle et aucun nom d'étage : ajouter un étage ne la modifie pas.
 """
 
 from typing import Any
 
-from ..common.events import Event
+from ..common.floor import Action, FloorGame
 from ..common.options import IllegalAction
-from ..floor_01.engine import FloorOneGame
-from ..floor_01.projection import player_view as view_floor_one
-from ..floor_02.engine import FloorTwoGame
-from ..floor_02.projection import player_view as view_floor_two
-from ..floor_02.state import CarryOver
-from .floors34_adapter import Floors34Campaign, previous_floor_result_from_floor_two
+from .floors import CampaignContext, entry_for, first_floor
 
 NEXT_FLOOR = "next_floor"
 
@@ -22,75 +17,43 @@ class Campaign:
     """Enchaîne les étages pour un même joueur et une même graine."""
 
     def __init__(self, player: str, seed: int, game_id: str | None = None) -> None:
-        self._player = player
-        self._seed = seed
-        self._game_id = game_id
-        self._floor: FloorOneGame | FloorTwoGame | Floors34Campaign = FloorOneGame(player, seed)
+        self._context = CampaignContext(player, seed, game_id)
+        self._floor: FloorGame = first_floor(self._context)
 
     @property
     def floor_number(self) -> int:
-        if isinstance(self._floor, Floors34Campaign):
-            return self._floor.floor_number
-        return 1 if isinstance(self._floor, FloorOneGame) else 2
+        return self._floor.number
 
     @property
     def version(self) -> int:
         """Numéro du dernier tour joué. Il continue d'augmenter d'un étage à l'autre."""
-        if isinstance(self._floor, Floors34Campaign):
-            return self._floor.version
-        return self._floor.state.version
+        return self._floor.version
 
     @property
     def can_continue(self) -> bool:
-        """Vrai si l'étage en cours est terminé et que le joueur a survécu."""
-        floor = self._floor
-        if isinstance(floor, FloorOneGame):
-            return floor.finished and floor.state.eliminated != self._player
-        if isinstance(floor, FloorTwoGame):
-            return floor.finished and floor.state.eliminated != self._player
-        return False  # les étages 3 et 4 s'enchaînent dans la même session
+        """Vrai si l'étage en cours est terminé et que le joueur peut monter."""
+        return entry_for(self._floor).can_leave(self._floor, self._context)
 
-    def start(self) -> list[Event]:
+    def start(self) -> list[Any]:
         """Scène d'ouverture de l'étage en cours."""
-        if isinstance(self._floor, Floors34Campaign):
-            return []
         return self._floor.start()
 
-    def play(self, action: str | dict[str, Any]) -> list[Event] | list[dict[str, Any]]:
+    def play(self, action: Action) -> list[Any]:
         """Joue une action, une intention structurée, ou monte à l'étage suivant."""
         if action == NEXT_FLOOR:
             return self._climb()
-        if isinstance(action, dict) and not isinstance(self._floor, Floors34Campaign):
+        if isinstance(action, dict) and not entry_for(self._floor).accepts_intents:
             raise IllegalAction("Les intentions structurées commencent à l'étage 3")
         return self._floor.play(action)
 
-    def _climb(self) -> list[Event] | list[dict[str, Any]]:
-        """Transmet l'état de fin d'étage au suivant (adaptateur serveur)."""
-        floor = self._floor
-        if not self.can_continue:
+    def _climb(self) -> list[Any]:
+        """Entre à l'étage suivant avec ce que l'étage en cours lui laisse."""
+        enter_next = entry_for(self._floor).enter_next
+        if enter_next is None or not self.can_continue:
             raise IllegalAction("L'étage suivant n'est pas accessible")
-        if isinstance(floor, FloorOneGame):
-            carry = CarryOver.from_floor_one(floor.state)
-            self._floor = FloorTwoGame(self._player, self._seed, carry)
-            self._floor.state.version = floor.state.version + 1
-            return self._floor.start()
-        if isinstance(floor, FloorTwoGame):
-            previous = previous_floor_result_from_floor_two(floor.state)
-            from uuid import uuid4
-            game_id = self._game_id or uuid4().hex
-            self._game_id = game_id
-            self._floor = Floors34Campaign(
-                self._player, previous, game_id=game_id, base_version=floor.state.version + 1
-            )
-            return []
-        raise IllegalAction("L'étage suivant n'est pas accessible")
+        self._floor = enter_next(self._floor, self._context)
+        return self._floor.start()
 
     def view(self) -> dict[str, Any]:
         """Ce que le joueur a le droit de voir."""
-        if isinstance(self._floor, Floors34Campaign):
-            return self._floor.view()
-        if isinstance(self._floor, FloorOneGame):
-            view = {"floor": 1, **view_floor_one(self._floor)}
-        else:
-            view = view_floor_two(self._floor)
-        return {**view, "can_continue": self.can_continue}
+        return {**entry_for(self._floor).view(self._floor), "can_continue": self.can_continue}

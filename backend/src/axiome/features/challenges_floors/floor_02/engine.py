@@ -34,6 +34,11 @@ class FloorTwoGame:
         """Vrai quand il n'y a plus rien à jouer."""
         return self.state.phase is Phase.FINISHED
 
+    @property
+    def version(self) -> int:
+        """Numéro du dernier tour accepté. Il prolonge celui de l'étage 1."""
+        return self.state.version
+
     def start(self) -> list[Event]:
         """Scène d'ouverture. Elle ne change aucune règle : seules les phrases dites sont notées."""
         return scenes.opening_scene(self.state)

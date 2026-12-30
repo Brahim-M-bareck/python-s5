@@ -8,16 +8,27 @@
 
 | Phase | Goal | Tasks | Status DONE / READY / WAITING / BLOCKED |
 |---|---|---|---|
+| **Phase R** | **Consolidate prototype floors 1–4 onto `docs/specs/FLOOR-CONTRACT.md` (added 2026-12-30)** | 8 | 0 / 1 / 7 / 0 |
 | Phase 0 | Frozen shared foundation, approved contracts, specs, toolchain, types and mocks | 9 | 1 / 8 / 0 / 0 |
 | Phase 1 | Core engine, DB, API/WS, worker, LLM/agents, perception, client shell (9 parallel tracks) | 9 | 0 / 0 / 9 / 0 |
-| Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (6 unblocked + 3 blocked) | 9 | 0 / 1 / 5 / 3 |
+| Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (P2-03 merged into R-04; 2 still blocked) | 9 | 0 / 1 / 5 / 2 |
 | Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 11 / 0 |
 | Phase 4 | Full 10-floor E2E, performance, reliability, privacy, deployment, balance, docs (7 unblocked + 1 blocked) | 8 | 0 / 0 / 7 / 1 |
 
 **Parallel capacity:** after Phase 0, Phase 1 has **9 disjoint parallel tracks**, Phase 2 has **6 unblocked parallel tasks** (plus 3 blocked), Phase 3 has **10 parallel tasks** (9 floor tasks + D07/audio, with floor 7 waiting on D07), and Phase 4 has **7 unblocked parallel tasks** (plus 1 blocked). No phase requires fewer than 6 parallel contributors; no two parallel tasks edit the same file.
 
+## Reality check (2026-12-30)
+
+Floors 1–4 already exist as **working prototypes** on branch `integration/floors-3-4`
+(floors 1–2: package style; floors 3–4: service style; 1 053 backend tests, 56 frontend tests).
+They were built before Phase 0 and do not yet follow the contracts. **Phase R** consolidates them
+first; new floors 5–10 then follow `docs/specs/FLOOR-CONTRACT.md`. Phase 0/1 tasks stay valid as
+the target platform but are re-scoped against existing code when claimed. Owner decisions of the
+same day are in `docs/DECISIONS_APPROVED.md` §5.
+
 ## Status legend
 
+- `PROTOTYPE` — playable code exists outside the contracts; finished through Phase R, not from scratch.
 - `DONE` — written and accepted; no further work.
 - `READY` — dependencies satisfied (or explicit mock available), can be claimed now.
 - `WAITING` — planned and unblocked by PENDING decisions, but upstream tasks must merge first.
@@ -27,6 +38,14 @@
 
 | ID | Title | Status | Dependencies | Owner |
 |---|---|---|---|---|
+| `R-01` | Floor contract, owner decisions and phase table | `READY` | — | Unclaimed |
+| `R-02` | FloorGame protocol and registry-driven campaign | `READY` | `R-01` | Unclaimed |
+| `R-03` | Floors 3–4 as packages behind FloorGame | `WAITING` | `R-02` | Unclaimed |
+| `R-04` | Floor 3 conforms to ratified D03 | `WAITING` | `R-03` | Unclaimed |
+| `R-05` | One relationship model for the campaign | `WAITING` | `R-03` | Unclaimed |
+| `R-06` | Floors 3–4 in French source with EN/AR catalogues | `WAITING` | `R-03` | Unclaimed |
+| `R-07` | One frontend shape for floors 1–4 | `WAITING` | `R-06` | Unclaimed |
+| `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `WAITING` | `R-03` | Unclaimed |
 | `P0-01` | Codify approved decisions and shared contributor rules | `DONE` | — | Integrator (planning pass) |
 | `P0-02` | Align decision registry and plan document headers | `READY` | `P0-01` | Unclaimed |
 | `P0-03` | Align JSON Schemas and example fixtures | `READY` | `P0-01` | Unclaimed |
@@ -47,16 +66,16 @@
 | `P1-09` | React shell, HUD, dialogue box, inventory and history | `WAITING` | `P0-08`, `P0-09` | Unclaimed |
 | `P2-01` | Shared tileset pipeline and floor-3 Tiled map | `WAITING` | `P0-09`, `P1-08` | Unclaimed |
 | `P2-02` | HD-2D character sheets adapted to game-ready sprites | `WAITING` | `P0-01`, `P1-08` | Unclaimed |
-| `P2-03` | Floor-3 secret_cooperation handler and failure/elimination branch | `BLOCKED` | `P0-07`, `P1-01` | Unclaimed |
+| `P2-03` | Floor-3 secret_cooperation handler and failure/elimination branch | `PROTOTYPE` | `P0-07`, `P1-01` | Merged into `R-04` |
 | `P2-04` | Floor-3 challenge UI panel and post-resolution reveal | `READY` | `P0-09` | Unclaimed |
 | `P2-05` | Social contracts: alliances, initial commitments, betrayal and cancellation | `WAITING` | `P0-05`, `P1-01`, `P1-07` | Unclaimed |
 | `P2-06` | Dialogue publication pipeline and French template catalogue | `WAITING` | `P0-06`, `P1-06`, `P1-07` | Unclaimed |
 | `P2-07` | Objective evaluation framework and Victor/Emma handlers | `WAITING` | `P0-07`, `P1-01` | Unclaimed |
 | `P2-08` | Lena and Adrian CDC objective handlers | `BLOCKED` | `P2-07`, `P3-10`, `RATIFY-D01-PENDING` | Unclaimed |
 | `P2-09` | Floor-3 vertical-slice acceptance (internal milestone, no demo ending) | `BLOCKED` | `P2-01`, `P2-02`, `P2-03`, `P2-04`, `P2-05`, `P2-06`, `P2-07` | Unclaimed |
-| `P3-F01` | Floor 1 — Le Réveil (fragment_collection) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
-| `P3-F02` | Floor 2 — Les Secrets (document_verification) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
-| `P3-F04` | Floor 4 — Le Marché (market_deposit) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
+| `P3-F01` | Floor 1 — Le Réveil (fragment_collection) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
+| `P3-F02` | Floor 2 — Les Secrets (document_verification) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
+| `P3-F04` | Floor 4 — Le Marché (market_deposit) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F05` | Floor 5 — Le Labyrinthe (paired_console) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F06` | Floor 6 — La Pénurie (protection_allocation) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F07` | Floor 7 — Le Tribunal (evidence_trial) | `WAITING` | `P2-01`, `P2-02`, `P3-10` | Unclaimed |

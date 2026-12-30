@@ -38,6 +38,8 @@ PLACES = {
 class FloorOneGame:
     """Une partie de l'étage 1, du réveil jusqu'à l'escalier."""
 
+    number = 1
+
     def __init__(self, player: str, seed: int, config: FloorConfig = DEFAULT_CONFIG) -> None:
         self.state: FloorState = new_state(player, seed, config)
 
@@ -45,6 +47,11 @@ class FloorOneGame:
     def finished(self) -> bool:
         """Vrai quand il n'y a plus rien à jouer."""
         return self.state.phase is Phase.FINISHED
+
+    @property
+    def version(self) -> int:
+        """Numéro du dernier tour accepté."""
+        return self.state.version
 
     def start(self) -> list[Event]:
         """Retourne la scène d'ouverture. Ne modifie rien."""

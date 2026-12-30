@@ -117,8 +117,17 @@ class Floors34Campaign:
         return self._base_version + self._actions
 
     @property
-    def floor_number(self) -> int:
+    def number(self) -> int:
         return 4 if self.state.floor3.finished else 3
+
+
+    @property
+    def finished(self) -> bool:
+        return self.state.floor4.finished
+
+    def start(self) -> list[dict[str, Any]]:
+        """Les étages 3-4 n'ont pas de scène d'ouverture côté serveur."""
+        return []
 
     @staticmethod
     def _keys(plan: dict[str, Any], allowed: frozenset[str]) -> None:
@@ -204,7 +213,7 @@ class Floors34Campaign:
     def view(self) -> dict[str, Any]:
         return {
             **self._service.public_state(self.state),
-            "floor": self.floor_number,
+            "floor": self.number,
             "version": self.version,
             "can_continue": False,
         }
