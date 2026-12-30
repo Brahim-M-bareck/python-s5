@@ -199,7 +199,23 @@ class CampaignCarry:
 | `R-02` | `common/floor.py` protocol + registry-driven `Campaign` (no `isinstance`) | all existing tests green |
 | `R-03` | Floors 3–4 split into `floor_03/` and `floor_04/` packages behind `FloorGame` | adapter shrinks to the carry conversion only |
 | `R-04` | Floor 3 conforms to D03 as ratified (expiration elimination, no timeout INT penalty) | F03 tests updated |
-| `R-05` | Floors 1–2 move to D11 directional relations; trust bridge deleted | one `Relation` type in `common/` |
+| `R-05` | One relation type across floors: floor 2 builds its D11 exit contract (`floor_02/handoff.py`); session trust bridge deleted. Internal floors 1–2 scale kept (owner proposal P-R05) | impressions identical, no relation number in views |
 | `R-06` | Floors 3–4 text moved to FR source + EN/AR catalogues | translation-completeness test green |
 | `R-07` | Frontend: floors 3–4 screens moved to `floor_03/`, `floor_04/`; one `Game.tsx` router | no `legacyStyles` scoping hack |
-| `R-08` | LLM decisions logged in the action log; ruff debt cleared; CI workflow | CI green on `dev` |
+| `R-08` | Ruff debt cleared; CI workflow; LLM decisions in the action log (R-08b) | CI green |
+
+---
+
+## 10. Adding floor 5 (and every later floor)
+
+Floor 4 is the end of the playable slice today. Floor 5 plugs in with these files and nothing
+else; each line below is a seam that already exists.
+
+| Step | File | What |
+|---|---|---|
+| 1 | `backend/.../floor_05/` | Package of §2: `config.py`, `state.py`, rules, `projection.py`, `engine.py` (`Floor5Game`, a pure engine like floors 1–2), `handoff.py` for floor 6 |
+| 2 | `backend/.../floor_05/engine.py` | `Floor5Game.after(floor4, context)` builds the start state from `floor_04/handoff.py::floor5_handoff` (D11 relations, INT, CR, inventory, clearance) |
+| 3 | `backend/.../session/floors.py` | Floor 4 entry: `can_leave` when finished and the player survives, `enter_next=Floor5Game.after`; a new `Floor5Game` entry |
+| 4 | `backend/.../translations/floor_05.py` + `translations/__init__.py` | EN/AR for every French sentence |
+| 5 | `frontend/.../floor_05/FloorFive.tsx` | Screen; one line in `Game.tsx` `SCREENS`; strings via `say` + `translations/floor_05.ts` |
+| 6 | `backend/tests/unit/challenges/floor_05/`, `frontend/tests/challenges/floor_05/` | §8 tests, F05 × n = 1..4 |
