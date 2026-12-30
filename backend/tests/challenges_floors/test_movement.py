@@ -25,7 +25,9 @@ def run(human_dest):
 class MovementTests(unittest.TestCase):
     def test_human_destination_clamped_to_6mp(self):
         s, start = run([19, 10])  # far corner: only 6 cardinal steps allowed
-        moved = abs(s.chars["victor"].pos[0] - start["victor"][0]) + abs(s.chars["victor"].pos[1] - start["victor"][1])
+        moved = abs(s.chars["victor"].pos[0] - start["victor"][0]) + abs(
+            s.chars["victor"].pos[1] - start["victor"][1]
+        )
         self.assertLessEqual(moved, 6)
         self.assertGreater(moved, 0)
 

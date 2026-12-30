@@ -43,8 +43,8 @@ GRID_W, GRID_H = 20, 11
 
 # Per-floor seat tiles (entry positions), indexed by ROLE_ORDER.
 FLOOR_SEATS: dict[int, list[tuple[int, int]]] = {
-    3: [(5, 4), (14, 4), (5, 8), (14, 8)],   # the four podiums of Le Dilemme
-    4: [(3, 3), (16, 3), (3, 8), (16, 8)],    # market stalls corners
+    3: [(5, 4), (14, 4), (5, 8), (14, 8)],  # the four podiums of Le Dilemme
+    4: [(3, 3), (16, 3), (3, 8), (16, 8)],  # market stalls corners
 }
 REACTOR_TILE = (10, 5)
 
@@ -110,7 +110,9 @@ class AgentMemory:
     # Conversation continuity (server-side only, never projected):
     # each entry {"with", "topic", "answer"(accepted/refused/None), "turn"}.
     conversations: list[dict] = field(default_factory=list)
-    pending_offers: dict[str, str] = field(default_factory=dict)  # counterpart -> topic awaiting answer
+    pending_offers: dict[str, str] = field(
+        default_factory=dict
+    )  # counterpart -> topic awaiting answer
     answered_offers: dict[str, str] = field(default_factory=dict)  # counterpart -> last answer
 
     def note_conversation(self, other: str, topic: str, answer, turn: int) -> None:
@@ -168,7 +170,8 @@ def characters_from_previous_result(data: dict | None) -> dict[str, CharacterSta
                         trust=clamp(int(rel.get("trust", 50))),
                         affinity=clamp(int(rel.get("affinity", 50))),
                         suspicion=clamp(int(rel.get("suspicion", 0))),
-                        hostility=clamp(int(rel.get("hostility", 0))))
+                        hostility=clamp(int(rel.get("hostility", 0))),
+                    )
     return chars
 
 
@@ -209,7 +212,9 @@ def apply_commitment_outcome(
         beneficiary.relation_to(commitment.obligor).apply(d_trust=15)
         memories[commitment.beneficiary].note_fulfilled(commitment.obligor)
     else:
-        beneficiary.relation_to(commitment.obligor).apply(d_trust=-35, d_hostility=25, d_suspicion=10)
+        beneficiary.relation_to(commitment.obligor).apply(
+            d_trust=-35, d_hostility=25, d_suspicion=10
+        )
         memories[commitment.beneficiary].note_betrayed(commitment.obligor)
         obligor.relation_to(commitment.beneficiary).apply(d_suspicion=5)
     events.append(

@@ -55,7 +55,7 @@ class AgentPolicy(Protocol):
         self,
         actor: str,
         turn: int,
-        state: "Floor4View",
+        state: Floor4View,
         chars: dict[str, CharacterState],
         memory: AgentMemory,
     ) -> dict: ...
@@ -91,7 +91,8 @@ class DeterministicAgents:
             return COOPERATE
 
         if actor == "lena":
-            # Proof-first: cooperates early only with fulfilled promises, or under turn >= 3 pressure.
+            # Proof-first: cooperates early only with fulfilled promises,
+            # or under turn >= 3 pressure.
             if sum(memory.fulfilled_by.values()) > 0 or turn >= 3:
                 return COOPERATE
             return KEEP
@@ -108,7 +109,9 @@ class DeterministicAgents:
 
         return KEEP
 
-    def should_pledge_floor3(self, actor: str, turn: int, max_turns: int, memory: AgentMemory, player_choice: str) -> bool:
+    def should_pledge_floor3(
+        self, actor: str, turn: int, max_turns: int, memory: AgentMemory, player_choice: str
+    ) -> bool:
         """Each competitor independently decides whether to offer a next-turn pledge."""
         if turn >= max_turns:
             return False
@@ -169,9 +172,12 @@ class DeterministicAgents:
         if actor == "emma":
             if held_cells > 0 and need > 0:
                 return {"action": "deposit_energy", "amount": min(held_cells, need)}
-            if memory.betrayals_suffered >= 2 and me.credits >= price_token \
-                    and view.stock.get("protection_token", 0) > 0 \
-                    and me.inventory.get("protection_token", 0) == 0:
+            if (
+                memory.betrayals_suffered >= 2
+                and me.credits >= price_token
+                and view.stock.get("protection_token", 0) > 0
+                and me.inventory.get("protection_token", 0) == 0
+            ):
                 return {"action": "buy", "item_id": "protection_token", "amount": 1}
             if me.credits >= price_cell and need > 0 and view.stock.get("energy_cell", 0) > 0:
                 return {"action": "buy", "item_id": "energy_cell", "amount": 1}
@@ -179,7 +185,8 @@ class DeterministicAgents:
                 return {"action": "use_repair_kit", "amount": 1}
             return {"action": "wait"}
 
-        # Lena: gathers verified document first (if affordable & not held), then buys/deposits pragmatically.
+        # Lena: gathers verified document first (if affordable & not held),
+        # then buys/deposits pragmatically.
         if actor == "lena":
             if held_cells > 0 and need > 0:
                 return {"action": "deposit_energy", "amount": min(held_cells, need)}
@@ -197,7 +204,8 @@ class DeterministicAgents:
                 return {"action": "buy", "item_id": "energy_cell", "amount": 1}
             return {"action": "wait"}
 
-        # Adrian: prioritizes information leverage & self-protection; only deposits when survival demands it.
+        # Adrian: prioritizes information leverage & self-protection;
+        # only deposits when survival demands it.
         if actor == "adrian":
             if (
                 turn >= 3

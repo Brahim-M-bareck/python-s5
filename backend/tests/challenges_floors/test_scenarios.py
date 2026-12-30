@@ -15,8 +15,11 @@ from axiome.features.challenges_floors.session.social_service import (
     InMemoryRepository,
 )
 
-FIXTURES = sorted((Path(__file__).resolve().parents[2].parent
-                   / "docs/floors-3-4/fixtures/scenarios").glob("*.json"))
+FIXTURES = sorted(
+    (Path(__file__).resolve().parents[2].parent / "docs/floors-3-4/fixtures/scenarios").glob(
+        "*.json"
+    )
+)
 
 
 class TransitionScenarioTests(unittest.TestCase):
@@ -37,10 +40,18 @@ class TransitionScenarioTests(unittest.TestCase):
             by_id = {c["id"]: c for c in data["characters"]}
             for role in ROLE_ORDER:  # resources faithfully inherited
                 self.assertEqual(s.chars[role].credits, by_id[role]["credits"], f"{f.name}:{role}")
-                self.assertEqual(s.chars[role].integrity, by_id[role]["integrity"], f"{f.name}:{role}")
+                self.assertEqual(
+                    s.chars[role].integrity, by_id[role]["integrity"], f"{f.name}:{role}"
+                )
             for role, m in data.get("memories", {}).items():  # private memory inherited
-                self.assertEqual(dict(s.memories[role].fulfilled_by), {k: int(v) for k, v in m.get("fulfilled_by", {}).items()})
-                self.assertEqual(dict(s.memories[role].betrayed_by), {k: int(v) for k, v in m.get("betrayed_by", {}).items()})
+                self.assertEqual(
+                    dict(s.memories[role].fulfilled_by),
+                    {k: int(v) for k, v in m.get("fulfilled_by", {}).items()},
+                )
+                self.assertEqual(
+                    dict(s.memories[role].betrayed_by),
+                    {k: int(v) for k, v in m.get("betrayed_by", {}).items()},
+                )
             if data.get("private_notes"):  # secret info stays with its owner only
                 owners = [r for r, n in data["private_notes"].items() if n]
                 self.assertEqual(set(s.private_notes), set(owners))
@@ -48,7 +59,10 @@ class TransitionScenarioTests(unittest.TestCase):
             # record turns 1 and 2 — inherited memory changes both.
             first_choices[f.stem] = {
                 f"{r}@t{t}": agents.floor3_choice(r, t, 5, list(ROLE_ORDER), {}, s.memories[r])
-                for t in (1, 2) for r in ROLE_ORDER if r != "victor"}
+                for t in (1, 2)
+                for r in ROLE_ORDER
+                if r != "victor"
+            }
             # Play floor 3 to resolution through the service, then floor 4 opens.
             for _ in range(5):
                 if s.floor3.finished:

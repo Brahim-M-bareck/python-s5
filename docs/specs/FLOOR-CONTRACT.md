@@ -159,7 +159,7 @@ class CampaignCarry:
   every random draw uses the state's seeded `Random`.
 - LLM proposals are allowed only through an adapter, validated by the engine, and — before they
   can be enabled in a saved campaign — the accepted proposal must be appended to the action log
-  so replay does not call the model again (task `R-08`). Until then, campaign agents are
+  so replay does not call the model again (task `R-08b`). Until then, campaign agents are
   deterministic (`llm_adapter=None`).
 - Storage is behind `GameStore`; PostgreSQL arrives with `P1-02` as another implementation.
 

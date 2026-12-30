@@ -23,7 +23,6 @@ from axiome.features.challenges_floors.floor_03.rules import (
     ABSTAIN,
     COOPERATE,
     KEEP,
-    PUZZLE_SYMBOLS,
     SOLUTION,
     Floor3Handler,
     Floor3State,
@@ -58,15 +57,15 @@ class Floor3Tests(unittest.TestCase):
         self.events = []
 
     def play(self, choices, turn=0, pledges=None, guess=None):
-        return self.h.apply_turn(self.state, self.chars, self.mem, choices,
-                                 pledges or [], turn, self.events, guess=guess)
+        return self.h.apply_turn(
+            self.state, self.chars, self.mem, choices, pledges or [], turn, self.events, guess=guess
+        )
 
     # -- votes / choices ------------------------------------------------
 
     def test_votes_counted_per_actor(self):
         # D03 A (ratified 2026-12-30): two cooperations in the same turn open the door.
-        r = self.play({"victor": COOPERATE, "lena": COOPERATE,
-                       "adrian": KEEP, "emma": ABSTAIN})
+        r = self.play({"victor": COOPERATE, "lena": COOPERATE, "adrian": KEEP, "emma": ABSTAIN})
         self.assertEqual(r["status"], "success")
         self.assertEqual(r["via"], "cooperation")
         self.assertTrue(self.state.finished)
@@ -104,7 +103,7 @@ class Floor3Tests(unittest.TestCase):
             self.assertEqual(r["status"], "ongoing")
             self.assertEqual(self.state.puzzle.wrong_attempts, _ + 1)
             self.assertEqual(self.chars["victor"].integrity, 100)
-        r = self.play({"victor": KEEP}, guess=wrong)
+        self.play({"victor": KEEP}, guess=wrong)
         self.assertEqual(self.state.puzzle.wrong_attempts, 3)
         self.assertEqual(self.chars["victor"].integrity, 90)
         types = [e["type"] for e in self.events]
@@ -123,7 +122,8 @@ class Floor3Tests(unittest.TestCase):
         # Victor cooperated with her on Floor 2.
         self.mem["victor"].fulfilled_by["lena"] = 1
         self.mem["victor"].conversations.append(
-            {"with": "lena", "topic": "floor2_cooperation", "answer": "cooperate", "turn": 1})
+            {"with": "lena", "topic": "floor2_cooperation", "answer": "cooperate", "turn": 1}
+        )
         self.assertTrue(lena_should_share(self.mem["victor"], 5))
         # Missing the Floor 2 cooperation memory -> refuses
         m = AgentMemory()
@@ -140,12 +140,14 @@ class Floor3Tests(unittest.TestCase):
     def test_emma_clue_condition(self):
         m = AgentMemory()
         self.assertFalse(emma_should_share(m))
-        m.conversations.append({"with": "victor", "topic": "floor2_cooperation",
-                                 "answer": "cooperate", "turn": 1})
+        m.conversations.append(
+            {"with": "victor", "topic": "floor2_cooperation", "answer": "cooperate", "turn": 1}
+        )
         self.assertTrue(emma_should_share(m))
         m2 = AgentMemory()
-        m2.conversations.append({"with": "victor", "topic": "other",
-                                 "answer": "cooperate", "turn": 1})
+        m2.conversations.append(
+            {"with": "victor", "topic": "other", "answer": "cooperate", "turn": 1}
+        )
         self.assertFalse(emma_should_share(m2))
 
     # -- public projection (D17: no solution leak) ----------------------
@@ -173,8 +175,12 @@ class Floor4Tests(unittest.TestCase):
     def setUp(self):
         # MARKET is module-level shared state: reset stocks for isolation
         for item, spec in MARKET.items():
-            spec["stock"] = {"energy_cell": 5, "repair_kit": 4,
-                              "confidential_document": 2, "protection_token": 4}[item]
+            spec["stock"] = {
+                "energy_cell": 5,
+                "repair_kit": 4,
+                "confidential_document": 2,
+                "protection_token": 4,
+            }[item]
         self.h = Floor4Handler()
         self.chars = fresh_chars()
         self.mem = memories()
@@ -182,11 +188,18 @@ class Floor4Tests(unittest.TestCase):
         self.events = []
 
     def play(self, actions, turn=0, public_facts=None):
-        return self.h.apply_turn(self.state, self.chars, self.mem, actions,
-                                 public_facts or ["FACT_PUBLIC_A"], turn, self.events)
+        return self.h.apply_turn(
+            self.state,
+            self.chars,
+            self.mem,
+            actions,
+            public_facts or ["FACT_PUBLIC_A"],
+            turn,
+            self.events,
+        )
 
     def test_buy_energy_cell_deducts_credits(self):
-        r = self.play({"victor": [{"action": "buy", "item_id": "energy_cell", "amount": 1}]})
+        self.play({"victor": [{"action": "buy", "item_id": "energy_cell", "amount": 1}]})
         self.assertEqual(self.chars["victor"].energy_cells["victor"], 1)
         self.assertEqual(self.chars["victor"].credits, 2)  # 5 - 3
         self.assertEqual(self.state.inventory["victor"]["energy_cell"], 1)
@@ -211,7 +224,7 @@ class Floor4Tests(unittest.TestCase):
 
     def test_deposit_consumes_cell(self):
         self.play({"victor": [{"action": "buy", "item_id": "energy_cell", "amount": 1}]})
-        r = self.play({"victor": [{"action": "deposit_energy", "amount": 1}]}, turn=1)
+        self.play({"victor": [{"action": "deposit_energy", "amount": 1}]}, turn=1)
         self.assertEqual(self.state.deposited, 1)
         self.assertEqual(self.chars["victor"].energy_cells["victor"], 0)
         types = [e["type"] for e in self.events]
@@ -231,7 +244,9 @@ class Floor4Tests(unittest.TestCase):
         self.assertTrue(self.state.finished)
 
     def test_document_carries_only_public_facts(self):
-        r = self.play({"victor": [{"action": "buy", "item_id": "confidential_document", "amount": 1}]})
+        self.play(
+            {"victor": [{"action": "buy", "item_id": "confidential_document", "amount": 1}]}
+        )
         bought = [e for e in self.events if e["type"] == "ITEM_BOUGHT"][0]
         self.assertEqual(bought["public_facts"], ["FACT_PUBLIC_A"])
         self.assertEqual(bought["audience"], ["victor"])
@@ -240,7 +255,7 @@ class Floor4Tests(unittest.TestCase):
         self.chars["victor"].credits = 20
         self.play({"victor": [{"action": "buy", "item_id": "repair_kit", "amount": 1}]})
         # Use it: requirement drops from 3 to 2
-        r = self.play({"victor": [{"action": "use_repair_kit"}]}, turn=1)
+        self.play({"victor": [{"action": "use_repair_kit"}]}, turn=1)
         self.assertEqual(self.state.required_cells, 2)
         types = [e["type"] for e in self.events]
         self.assertIn("REPAIR_KIT_USED", types)
@@ -287,6 +302,7 @@ class ServiceTests(unittest.TestCase):
                 r = svc.play_floor3_turn(s.session_id, "keep_reward")
                 out.append(r["status"])
             return out, s.floor3.finished
+
         self.assertEqual(run(), run())
 
     def test_public_state_has_no_exact_trust(self):
@@ -299,6 +315,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_floor3_puzzle_success_via_service(self):
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         r = svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
@@ -310,6 +327,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_full_run_to_floor5_handoff(self):
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         for r_ in ROLE_ORDER:
@@ -319,7 +337,9 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r["status"], "success")
         # Floor 4: Victor buys 3 energy cells then deposits them
         s.chars["victor"].credits = 20
-        svc.play_floor4_turn(s.session_id, [{"action": "buy", "item_id": "energy_cell", "amount": 3}])
+        svc.play_floor4_turn(
+            s.session_id, [{"action": "buy", "item_id": "energy_cell", "amount": 3}]
+        )
         r = svc.play_floor4_turn(s.session_id, [{"action": "deposit_energy", "amount": 3}])
         self.assertEqual(r["status"], "success")
         self.assertIsNotNone(s.floor5_handoff)
@@ -329,6 +349,7 @@ class ServiceTests(unittest.TestCase):
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
         for _ in range(8):
             if s.floor4.finished:
@@ -348,6 +369,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_clue_exchange_deception_and_feedback(self):
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION, evaluate_guess
+
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         # 1. Lena refuses before proof
@@ -370,17 +392,21 @@ class ServiceTests(unittest.TestCase):
 
     def test_floor4_inventory_sync_document_repair_and_token(self):
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         s.public_facts.append("FLOOR2_VERIFIED_FACT")
         s.chars["victor"].credits = 20
         svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
         # Buy repair_kit + confidential_document + energy_cell x2
-        svc.play_floor4_turn(s.session_id, [
-            {"action": "buy", "item_id": "repair_kit", "amount": 1},
-            {"action": "buy", "item_id": "confidential_document", "amount": 1},
-            {"action": "buy", "item_id": "energy_cell", "amount": 2},
-        ])
+        svc.play_floor4_turn(
+            s.session_id,
+            [
+                {"action": "buy", "item_id": "repair_kit", "amount": 1},
+                {"action": "buy", "item_id": "confidential_document", "amount": 1},
+                {"action": "buy", "item_id": "energy_cell", "amount": 2},
+            ],
+        )
         proj = svc.public_state(s)
         me = next(g for g in proj["group"] if g["is_player"])
         self.assertEqual(me["inventory"]["repair_kit"], 1)
@@ -399,20 +425,30 @@ class ServiceTests(unittest.TestCase):
         import json
 
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         fixture = json.loads(
-            (Path(__file__).resolve().parents[3] / "frontend/public/design/fixtures/s01-rich.json").read_text()
+            (
+                Path(__file__).resolve().parents[3]
+                / "frontend/public/design/fixtures/s01-rich.json"
+            ).read_text()
         )
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor", fixture)
         svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
-        svc.play_floor4_turn(s.session_id, [
-            {"action": "buy", "item_id": "energy_cell", "amount": 2},
-            {"action": "buy", "item_id": "repair_kit", "amount": 1},
-        ])
-        svc.play_floor4_turn(s.session_id, [
-            {"action": "deposit_energy", "amount": 2},
-            {"action": "use_repair_kit", "amount": 1},
-        ])
+        svc.play_floor4_turn(
+            s.session_id,
+            [
+                {"action": "buy", "item_id": "energy_cell", "amount": 2},
+                {"action": "buy", "item_id": "repair_kit", "amount": 1},
+            ],
+        )
+        svc.play_floor4_turn(
+            s.session_id,
+            [
+                {"action": "deposit_energy", "amount": 2},
+                {"action": "use_repair_kit", "amount": 1},
+            ],
+        )
         self.assertTrue(s.floor4.finished)
         self.assertTrue(s.floor4.success)
         by_id = {c["id"]: c for c in s.floor5_handoff["characters"]}
@@ -429,13 +465,16 @@ class ServiceTests(unittest.TestCase):
     def test_individual_floor4_clearance_on_timeout(self):
         """On timeout, protection_token holder clears with no INT loss; others fail."""
         from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
         svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
         s = svc.create_session("victor")
         for r_ in ROLE_ORDER:
             s.chars[r_].credits = 0
         s.chars["victor"].credits = 5  # buys protection_token only
         svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
-        svc.play_floor4_turn(s.session_id, [{"action": "buy", "item_id": "protection_token", "amount": 1}])
+        svc.play_floor4_turn(
+            s.session_id, [{"action": "buy", "item_id": "protection_token", "amount": 1}]
+        )
         for _ in range(7):
             if s.floor4.finished:
                 break
@@ -456,7 +495,10 @@ class ApiTests(unittest.TestCase):
         from fastapi.testclient import TestClient
 
         from axiome.features.challenges_floors.api import create_app
-        client = TestClient(create_app(CampaignService(llm_adapter=None, repository=InMemoryRepository())))
+
+        client = TestClient(
+            create_app(CampaignService(llm_adapter=None, repository=InMemoryRepository()))
+        )
         self.assertEqual(client.get("/health").json()["floors"], [3, 4])
         created = client.post("/games", json={"player_role": "victor"})
         self.assertEqual(created.status_code, 201)

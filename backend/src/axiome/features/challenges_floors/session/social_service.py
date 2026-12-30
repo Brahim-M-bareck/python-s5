@@ -119,7 +119,8 @@ class CampaignService:
             raise ValueError(f"unknown role {player_role!r}")
         if previous_floor_result:
             survivors = [
-                str(c["id"]) for c in previous_floor_result.get("characters", [])
+                str(c["id"])
+                for c in previous_floor_result.get("characters", [])
                 if not c.get("eliminated") and str(c.get("id")) in ROLE_ORDER
             ]
             if player_role not in survivors:
@@ -134,7 +135,8 @@ class CampaignService:
             public_facts=list(previous.get("public_events", [])),
             floor_history=dict(history) if isinstance(history, dict) else {},
             private_notes={
-                k: str(v) for k, v in dict(previous.get("private_notes", {})).items()
+                k: str(v)
+                for k, v in dict(previous.get("private_notes", {})).items()
                 if k in ROLE_ORDER
             },
         )
@@ -189,9 +191,13 @@ class CampaignService:
     def _floor3_turn(self, s, human_choice, human_pledges, human_destination, puzzle_guess):
         max_turns = self.f3.config.max_turns
         result = floor3_turn.play_turn(
-            s, s.floor3, self.f3, self.agents,
+            s,
+            s.floor3,
+            self.f3,
+            self.agents,
             self._decider(
-                s, floor=3,
+                s,
+                floor=3,
                 context=lambda: floor3_turn.llm_context(s.floor3, max_turns),
                 ask=lambda obs: self.llm.propose_choice(obs, list(floor3_turn.CHOICES)),
                 accept=lambda actor, proposal: proposal,
@@ -218,9 +224,13 @@ class CampaignService:
             raise ValueError("floor 4 starts only after floor 3 resolution (D13 normal transition)")
         max_turns = self.f4.config.max_turns
         result = floor4_turn.play_turn(
-            s, s.floor4, self.f4, self.agents,
+            s,
+            s.floor4,
+            self.f4,
+            self.agents,
             self._decider(
-                s, floor=4,
+                s,
+                floor=4,
                 context=lambda: floor4_turn.llm_context(s.floor4, max_turns),
                 ask=lambda obs: self.llm.propose_json(obs, floor4_turn.LLM_INSTRUCTION),
                 accept=lambda actor, proposal: floor4_turn.validate_action(
@@ -233,11 +243,13 @@ class CampaignService:
         )
         if s.floor4.finished:
             s.floor5_handoff = floor5_handoff(s, s.floor4, s.floor3.puzzle.solver_id)
-            s.events.append({
-                "type": "FLOOR5_HANDOFF_READY",
-                "next_floor": 5,
-                "audience": sorted(active_roles(s)),
-            })
+            s.events.append(
+                {
+                    "type": "FLOOR5_HANDOFF_READY",
+                    "next_floor": 5,
+                    "audience": sorted(active_roles(s)),
+                }
+            )
         return {**result, "projection": self.public_state(s)}
 
     def _decider(
@@ -275,17 +287,22 @@ class CampaignService:
                 final = proposal or deterministic[actor]
                 logger.info(
                     "AXIOME-DECISION actor=%s floor=%s source=%s decision=%s",
-                    actor, floor, source, describe(final),
+                    actor,
+                    floor,
+                    source,
+                    describe(final),
                 )
-                s.events.append({
-                    "type": "LLM_PROPOSAL",
-                    "actor": actor,
-                    "floor": floor,
-                    "provider": self.llm.provider_label,
-                    "model": self.llm.model,
-                    "source": source,
-                    "audience": [actor],  # private audit only
-                })
+                s.events.append(
+                    {
+                        "type": "LLM_PROPOSAL",
+                        "actor": actor,
+                        "floor": floor,
+                        "provider": self.llm.provider_label,
+                        "model": self.llm.model,
+                        "source": source,
+                        "audience": [actor],  # private audit only
+                    }
+                )
                 return final
 
             with ThreadPoolExecutor(max_workers=len(deterministic)) as pool:
@@ -330,7 +347,12 @@ class CampaignService:
 
         def reply(text, decision=None, pledge=None, topic_=default_topic, clue=None) -> dict:
             return {
-                "message": {"speaker": name, "speakerId": target, "text": text, "type": "character"},
+                "message": {
+                    "speaker": name,
+                    "speakerId": target,
+                    "text": text,
+                    "type": "character",
+                },
                 "decision": decision,
                 "pledge": pledge,
                 "clue": clue,
@@ -340,7 +362,9 @@ class CampaignService:
 
         if floor == 3 and topic in ("offer_clue", "request_clue"):
             act = (
-                floor3_dialogue.offer_clue if topic == "offer_clue" else floor3_dialogue.request_clue
+                floor3_dialogue.offer_clue
+                if topic == "offer_clue"
+                else floor3_dialogue.request_clue
             )
             verdict, text, clue = act(s, s.floor3, target)
             record(topic, verdict)
@@ -417,11 +441,15 @@ class CampaignService:
             and s.global_turn - int(last.get("turn", 0)) < 3
         ):
             record(default_topic, None)
-            return reply(tr(
-                "Tu as refusé mon offre tout à l'heure, {name}, et je ne la répéterai pas. "
-                "J'ai {credits} CR et {cells} cellules d'énergie, et j'agis en conséquence.",
-                name=pname, credits=actor.credits, cells=held_cells,
-            ))
+            return reply(
+                tr(
+                    "Tu as refusé mon offre tout à l'heure, {name}, et je ne la répéterai pas. "
+                    "J'ai {credits} CR et {cells} cellules d'énergie, et j'agis en conséquence.",
+                    name=pname,
+                    credits=actor.credits,
+                    cells=held_cells,
+                )
+            )
 
         reconsider = memory.answered_offers.get(player) == "refused"
         memory.pending_offers[player] = default_topic
@@ -445,7 +473,8 @@ class CampaignService:
             base = tr(
                 "J'ai {credits} CR et {cells} cellules d'énergie. T'engages-tu à déposer une "
                 "cellule dans le réacteur dans les deux prochains tours ?",
-                credits=actor.credits, cells=held_cells,
+                credits=actor.credits,
+                cells=held_cells,
             )
         if memory.betrayed_by.get(player, 0) > 0:
             base = tr(
@@ -456,7 +485,8 @@ class CampaignService:
         elif reconsider:
             base = tr(
                 "Tu as refusé avant, {name}, mais la situation a changé. {offer}",
-                name=pname, offer=base,
+                name=pname,
+                offer=base,
             )
         elif memory.answered_offers.get(player) == "accepted":
             base = tr("Tu as respecté notre accord la dernière fois. {offer}", offer=base)
@@ -478,7 +508,8 @@ class CampaignService:
                 "inventory": dict(c.inventory),
                 "impressions": {
                     t: impression(c.relation_to(t))
-                    for t in ROLE_ORDER if t != role and not s.chars[t].eliminated
+                    for t in ROLE_ORDER
+                    if t != role and not s.chars[t].eliminated
                 },
             }
             for role, c in ((r, s.chars[r]) for r in ROLE_ORDER)
@@ -576,7 +607,8 @@ def _deserialize_character(role: str, raw: dict) -> CharacterState:
         credits=raw.get("credits", 5),
         energy_cells=(
             {r: int(cells.get(r, 0)) for r in ROLE_ORDER}
-            if isinstance(cells, dict) else {r: 0 for r in ROLE_ORDER}
+            if isinstance(cells, dict)
+            else {r: 0 for r in ROLE_ORDER}
         ),
         inventory=dict(raw.get("inventory", {})),
         pos=tuple(raw.get("pos", spawn_tile(role, 3))),

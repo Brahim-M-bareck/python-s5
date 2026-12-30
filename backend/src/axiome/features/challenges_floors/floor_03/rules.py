@@ -122,7 +122,8 @@ def evaluate_clue_exchange(
         return ("refused", None, False, None)
 
     has_f2_coop = any(
-        c.get("with") == requester_id and c.get("topic") in ("floor2_cooperation", "cooperate")
+        c.get("with") == requester_id
+        and c.get("topic") in ("floor2_cooperation", "cooperate")
         and c.get("answer") in ("accepted", "cooperate", "kept")
         for c in target_memory.conversations
     )
@@ -132,7 +133,12 @@ def evaluate_clue_exchange(
 
     if target == "lena":
         # Proof-first skeptic: refuses without proof; shares true pos 1 once proven.
-        if player_gave_clue or has_fulfilled or (has_f2_coop and rel.trust >= 50) or rel.trust >= 68:
+        if (
+            player_gave_clue
+            or has_fulfilled
+            or (has_f2_coop and rel.trust >= 50)
+            or rel.trust >= 68
+        ):
             if betrayed_by_req == 0 or player_gave_clue:
                 return ("shared_true", LENA_CLUE_TEXT, False, 1)
         return ("refused", None, False, None)
@@ -141,15 +147,20 @@ def evaluate_clue_exchange(
         # Reciprocal competitor: shares true pos 2 if not betrayed twice & sees goodwill.
         if betrayed_by_req >= 2:
             return ("refused", None, False, None)
-        if has_f2_coop or has_fulfilled or player_gave_clue or player_cooperated_this_floor or rel.trust >= 55:
+        if (
+            has_f2_coop
+            or has_fulfilled
+            or player_gave_clue
+            or player_cooperated_this_floor
+            or rel.trust >= 55
+        ):
             return ("shared_true", EMMA_CLUE_TEXT, False, 2)
         return ("refused", None, False, None)
 
     if target == "adrian":
         # Manipulator: shares truth under strong leverage/pressure; otherwise may deceive!
-        strong_leverage = (
-            (player_gave_clue and (has_fulfilled or rel.trust >= 55))
-            or (floor3_turn >= 3 and requester_char.credits <= target_char.credits and rel.trust >= 45)
+        strong_leverage = (player_gave_clue and (has_fulfilled or rel.trust >= 55)) or (
+            floor3_turn >= 3 and requester_char.credits <= target_char.credits and rel.trust >= 45
         )
         if strong_leverage:
             return ("shared_true", ADRIAN_CLUE_TEXT, False, 4)
@@ -162,12 +173,14 @@ def evaluate_clue_exchange(
     return ("refused", None, False, None)
 
 
-def evaluate_guess(guess: tuple[str, str, str, str], solution: tuple[str, str, str, str]) -> dict[str, int]:
+def evaluate_guess(
+    guess: tuple[str, str, str, str], solution: tuple[str, str, str, str]
+) -> dict[str, int]:
     """Mastermind-style feedback without leaking the secret solution."""
-    exact = sum(1 for a, b in zip(guess, solution) if a == b)
+    exact = sum(1 for a, b in zip(guess, solution, strict=True) if a == b)
     rem_g: dict[str, int] = {}
     rem_s: dict[str, int] = {}
-    for a, b in zip(guess, solution):
+    for a, b in zip(guess, solution, strict=True):
         if a != b:
             rem_g[a] = rem_g.get(a, 0) + 1
             rem_s[b] = rem_s.get(b, 0) + 1
@@ -224,14 +237,18 @@ def _validate_guess(guess) -> tuple[str, str, str, str]:
 
 class Floor3Handler:
     def __init__(self):
-        self.config = type("Cfg", (), {
-            "max_turns": 5,
-            "base_threshold": 2,
-            "reward_credits": 2,
-            "solver_bonus_credits": 3,
-            "puzzle_failure_penalty": 10,
-            "solo_adaptive": True,
-        })()
+        self.config = type(
+            "Cfg",
+            (),
+            {
+                "max_turns": 5,
+                "base_threshold": 2,
+                "reward_credits": 2,
+                "solver_bonus_credits": 3,
+                "puzzle_failure_penalty": 10,
+                "solo_adaptive": True,
+            },
+        )()
 
     @staticmethod
     def _close_floor(state: Floor3State, global_turn: int, events: list[dict]) -> None:
@@ -239,15 +256,17 @@ class Floor3Handler:
         for c in state.pledges:
             if c.status == "PENDING":
                 c.status = "CANCELLED"
-                events.append({
-                    "type": "COMMITMENT_CANCELLED",
-                    "commitment_id": c.commitment_id,
-                    "kind": c.kind,
-                    "obligor": c.obligor,
-                    "beneficiary": c.beneficiary,
-                    "reason": "floor_resolved",
-                    "audience": sorted({c.obligor, c.beneficiary}),
-                })
+                events.append(
+                    {
+                        "type": "COMMITMENT_CANCELLED",
+                        "commitment_id": c.commitment_id,
+                        "kind": c.kind,
+                        "obligor": c.obligor,
+                        "beneficiary": c.beneficiary,
+                        "reason": "floor_resolved",
+                        "audience": sorted({c.obligor, c.beneficiary}),
+                    }
+                )
 
     @staticmethod
     def public_projection(
@@ -280,8 +299,13 @@ class Floor3Handler:
                 state.puzzle, player_role=player_role, public_clues=public_clues, gone=gone
             ),
             "pending_pledges": [
-                {"obligor": c.obligor, "beneficiary": c.beneficiary, "due_global_turn": c.due_global_turn}
-                for c in state.pledges if c.status == "PENDING"
+                {
+                    "obligor": c.obligor,
+                    "beneficiary": c.beneficiary,
+                    "due_global_turn": c.due_global_turn,
+                }
+                for c in state.pledges
+                if c.status == "PENDING"
             ],
         }
 
@@ -304,8 +328,7 @@ class Floor3Handler:
             ),
             "clues_received": len(puzzle.clues_received) > 0,
             "clues": [
-                {"from": giver, "text": text}
-                for giver, text in puzzle.clues_received.items()
+                {"from": giver, "text": text} for giver, text in puzzle.clues_received.items()
             ],
             "shared_with": sorted(puzzle.shared_clue_with),
             "positions_known": len(puzzle.known_positions),
@@ -347,11 +370,7 @@ class Floor3Handler:
                 )
 
         # 2. Register new pledges for the NEXT turn (avoid duplicates per pair/turn).
-        seen_pairs = {
-            (c.obligor, c.beneficiary)
-            for c in state.pledges
-            if c.status == "PENDING"
-        }
+        seen_pairs = {(c.obligor, c.beneficiary) for c in state.pledges if c.status == "PENDING"}
         for p in pledges:
             if not isinstance(p, dict):
                 continue
@@ -363,13 +382,15 @@ class Floor3Handler:
                 and (obligor, beneficiary) not in seen_pairs
             ):
                 seen_pairs.add((obligor, beneficiary))
-                state.pledges.append(Commitment(
-                    commitment_id=f"f3-pledge-{obligor}-{beneficiary}-t{turn}",
-                    kind="COOPERATE_NEXT",
-                    obligor=obligor,
-                    beneficiary=beneficiary,
-                    due_global_turn=global_turn + 1,
-                ))
+                state.pledges.append(
+                    Commitment(
+                        commitment_id=f"f3-pledge-{obligor}-{beneficiary}-t{turn}",
+                        kind="COOPERATE_NEXT",
+                        obligor=obligor,
+                        beneficiary=beneficiary,
+                        due_global_turn=global_turn + 1,
+                    )
+                )
 
         # 3. Validate and record simultaneous choices (hidden until reveal!).
         votes = {a: choices.get(a, ABSTAIN) for a in active}
@@ -385,13 +406,15 @@ class Floor3Handler:
         coop = len(cooperators)
         threshold = min(self.config.base_threshold, len(active))
 
-        events.append({
-            "type": "FLOOR3_VOTE_CAST",
-            "turn": turn,
-            "cooperations": coop,
-            "threshold_met": coop >= threshold,
-            "audience": sorted(active),
-        })
+        events.append(
+            {
+                "type": "FLOOR3_VOTE_CAST",
+                "turn": turn,
+                "cooperations": coop,
+                "threshold_met": coop >= threshold,
+                "audience": sorted(active),
+            }
+        )
 
         # Mutual cooperation builds rapport; first breakthrough rewards keep_reward once.
         if coop >= threshold:
@@ -403,13 +426,15 @@ class Floor3Handler:
                 state.rewarded_turn = turn
                 for d in defectors:
                     chars[d].credits += self.config.reward_credits
-                    events.append({
-                        "type": "FLOOR3_DEFECT_REWARD",
-                        "turn": turn,
-                        "actor": d,
-                        "credits": self.config.reward_credits,
-                        "audience": [d],  # secret reward (D03/D17)
-                    })
+                    events.append(
+                        {
+                            "type": "FLOOR3_DEFECT_REWARD",
+                            "turn": turn,
+                            "actor": d,
+                            "credits": self.config.reward_credits,
+                            "audience": [d],  # secret reward (D03/D17)
+                        }
+                    )
 
         # 4. Evaluate puzzle submission (if any).
         if guess is not None:
@@ -423,41 +448,49 @@ class Floor3Handler:
                 state.puzzle.solver_id = solver_actor
                 if solver_actor in chars:
                     chars[solver_actor].credits += self.config.solver_bonus_credits
-                state.puzzle.attempts_history.append({
-                    "guess": list(submission),
-                    "exact": 4,
-                    "misplaced": 0,
-                    "turn": turn,
-                })
-                events.append({
-                    "type": "FLOOR3_DOOR_OPENED",
-                    "turn": turn,
-                    "solver": solver_actor,
-                    "bonus_credits": self.config.solver_bonus_credits,
-                    "solution_verified": True,
-                    "via": "puzzle",
-                    "audience": sorted(active),
-                })
+                state.puzzle.attempts_history.append(
+                    {
+                        "guess": list(submission),
+                        "exact": 4,
+                        "misplaced": 0,
+                        "turn": turn,
+                    }
+                )
+                events.append(
+                    {
+                        "type": "FLOOR3_DOOR_OPENED",
+                        "turn": turn,
+                        "solver": solver_actor,
+                        "bonus_credits": self.config.solver_bonus_credits,
+                        "solution_verified": True,
+                        "via": "puzzle",
+                        "audience": sorted(active),
+                    }
+                )
                 self._close_floor(state, global_turn, events)
                 return {"status": "success", "next_floor": 4, "turn": turn, "solver": solver_actor}
 
             feedback = evaluate_guess(submission, solution_tuple)
             state.puzzle.wrong_attempts += 1
-            state.puzzle.attempts_history.append({
-                "guess": list(submission),
-                "exact": feedback["exact"],
-                "misplaced": feedback["misplaced"],
-                "turn": turn,
-            })
-            events.append({
-                "type": "FLOOR3_PUZZLE_WRONG",
-                "turn": turn,
-                "wrong_attempts": state.puzzle.wrong_attempts,
-                "submission": list(submission),
-                "exact": feedback["exact"],
-                "misplaced": feedback["misplaced"],
-                "audience": sorted(active),
-            })
+            state.puzzle.attempts_history.append(
+                {
+                    "guess": list(submission),
+                    "exact": feedback["exact"],
+                    "misplaced": feedback["misplaced"],
+                    "turn": turn,
+                }
+            )
+            events.append(
+                {
+                    "type": "FLOOR3_PUZZLE_WRONG",
+                    "turn": turn,
+                    "wrong_attempts": state.puzzle.wrong_attempts,
+                    "submission": list(submission),
+                    "exact": feedback["exact"],
+                    "misplaced": feedback["misplaced"],
+                    "audience": sorted(active),
+                }
+            )
             if state.puzzle.wrong_attempts >= 3 and not state.puzzle.integrity_penalty_applied:
                 penalty_actor = player_actor or solver_actor
                 if penalty_actor in chars:
@@ -465,26 +498,30 @@ class Floor3Handler:
                         chars[penalty_actor].integrity - self.config.puzzle_failure_penalty
                     )
                 state.puzzle.integrity_penalty_applied = True
-                events.append({
-                    "type": "FLOOR3_PUZZLE_FAILED_THRESHOLD",
-                    "turn": turn,
-                    "actor": penalty_actor,
-                    "integrity_penalty": self.config.puzzle_failure_penalty,
-                    "audience": sorted(active),
-                })
+                events.append(
+                    {
+                        "type": "FLOOR3_PUZZLE_FAILED_THRESHOLD",
+                        "turn": turn,
+                        "actor": penalty_actor,
+                        "integrity_penalty": self.config.puzzle_failure_penalty,
+                        "audience": sorted(active),
+                    }
+                )
 
         # 5. D03 A: enough cooperation in the same turn opens the door.
         if coop >= threshold:
             state.finished = True
             state.success = True
             state.puzzle.door_opened = True
-            events.append({
-                "type": "FLOOR3_DOOR_OPENED",
-                "turn": turn,
-                "via": "cooperation",
-                "cooperators": sorted(cooperators),
-                "audience": sorted(active),
-            })
+            events.append(
+                {
+                    "type": "FLOOR3_DOOR_OPENED",
+                    "turn": turn,
+                    "via": "cooperation",
+                    "cooperators": sorted(cooperators),
+                    "audience": sorted(active),
+                }
+            )
             self._close_floor(state, global_turn, events)
             return {"status": "success", "next_floor": 4, "turn": turn, "via": "cooperation"}
 
@@ -495,13 +532,15 @@ class Floor3Handler:
             state.success = False
             state.eliminated_id = loser
             chars[loser].eliminated = True
-            events.append({
-                "type": "FLOOR3_EXPIRED",
-                "turn": turn,
-                "eliminated": loser,
-                "points": {a: state.points.get(a, 0) for a in active},
-                "audience": sorted(active),
-            })
+            events.append(
+                {
+                    "type": "FLOOR3_EXPIRED",
+                    "turn": turn,
+                    "eliminated": loser,
+                    "points": {a: state.points.get(a, 0) for a in active},
+                    "audience": sorted(active),
+                }
+            )
             self._close_floor(state, global_turn, events)
             return {
                 "status": "failure_expired",

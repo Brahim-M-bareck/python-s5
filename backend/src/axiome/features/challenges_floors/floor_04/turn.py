@@ -18,7 +18,8 @@ from .rules import MARKET, Floor4Handler, Floor4State
 LLM_INSTRUCTION = (
     "Tu es un concurrent indépendant au quatrième étage. Propose une seule action, en JSON "
     "uniquement, parmi : "
-    '{"action":"buy","item_id":"energy_cell|repair_kit|confidential_document|protection_token","amount":1}, '
+    '{"action":"buy","item_id":'
+    '"energy_cell|repair_kit|confidential_document|protection_token","amount":1}, '
     '{"action":"deposit_energy","amount":1}, {"action":"use_repair_kit","amount":1}, '
     '{"action":"pledge_deposit","amount":1,"beneficiary":"<role>"}, {"action":"wait"}.'
 )
@@ -125,13 +126,16 @@ def play_turn(
             destination = human_destination
         else:
             action = actions[role][0] if actions.get(role) else dict(WAIT)
-            destination = agents.floor4_destination(
-                role, action, table.chars, table.memories[role]
-            )
+            destination = agents.floor4_destination(role, action, table.chars, table.memories[role])
         apply_movement(table.chars, role, destination, table.events, active)
 
     result = handler.apply_turn(
-        state, table.chars, table.memories, actions, table.public_facts, table.global_turn,
+        state,
+        table.chars,
+        table.memories,
+        actions,
+        table.public_facts,
+        table.global_turn,
         table.events,
     )
     table.global_turn += 1

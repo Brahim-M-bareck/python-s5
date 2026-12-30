@@ -56,10 +56,14 @@ class Floor4Config:
 class Floor4State:
     turn: int = 0
     deposited: int = 0
-    stock: dict[str, int] = field(default_factory=lambda: {k: v["stock"] for k, v in MARKET.items()})
+    stock: dict[str, int] = field(
+        default_factory=lambda: {k: v["stock"] for k, v in MARKET.items()}
+    )
     inventory: dict[str, dict[str, int]] = field(default_factory=dict)
     pledges: list[Commitment] = field(default_factory=list)
-    reactor_slots: dict[int, bool] = field(default_factory=lambda: {i: False for i in range(REACTOR_SLOTS)})
+    reactor_slots: dict[int, bool] = field(
+        default_factory=lambda: {i: False for i in range(REACTOR_SLOTS)}
+    )
     deposited_by: dict[str, int] = field(default_factory=dict)
     repair_kits_used_by: dict[str, int] = field(default_factory=dict)
     documents_inspected_by: dict[str, list[str]] = field(default_factory=dict)
@@ -74,11 +78,15 @@ class Floor4Handler:
     """Manages market purchases, usable items, deposits, pledges, and clearance."""
 
     def __init__(self):
-        self.config = type("Cfg", (), {
-            "max_turns": MAX_TURNS,
-            "required_cells": 3,
-            "integrity_loss_on_failure": INTEGRITY_LOSS_ON_FAILURE,
-        })()
+        self.config = type(
+            "Cfg",
+            (),
+            {
+                "max_turns": MAX_TURNS,
+                "required_cells": 3,
+                "integrity_loss_on_failure": INTEGRITY_LOSS_ON_FAILURE,
+            },
+        )()
 
     @staticmethod
     def public_projection(
@@ -160,13 +168,15 @@ class Floor4Handler:
         if state.deposited >= state.required_cells and not state.finished:
             state.finished = True
             state.success = True
-            events.append({
-                "type": "FLOOR4_REACTOR_FULL",
-                "turn": turn,
-                "deposited": state.deposited,
-                "required": state.required_cells,
-                "audience": sorted(active),
-            })
+            events.append(
+                {
+                    "type": "FLOOR4_REACTOR_FULL",
+                    "turn": turn,
+                    "deposited": state.deposited,
+                    "required": state.required_cells,
+                    "audience": sorted(active),
+                }
+            )
             return {"status": "success", "next_floor": 5, "turn": turn}
 
         # 4. Check turn limit expiry -> protection token blocks -20 INT for its holder!
@@ -180,27 +190,35 @@ class Floor4Handler:
                     if chars[a].inventory["protection_token"] == 0:
                         del chars[a].inventory["protection_token"]
                     if a in state.inventory and "protection_token" in state.inventory[a]:
-                        state.inventory[a]["protection_token"] = max(0, state.inventory[a]["protection_token"] - 1)
+                        state.inventory[a]["protection_token"] = max(
+                            0, state.inventory[a]["protection_token"] - 1
+                        )
                         if state.inventory[a]["protection_token"] == 0:
                             del state.inventory[a]["protection_token"]
                     state.protected_actors.append(a)
-                    events.append({
-                        "type": "PROTECTION_TOKEN_USED",
-                        "actor": a,
-                        "turn": turn,
-                        "audience": sorted(active),
-                    })
+                    events.append(
+                        {
+                            "type": "PROTECTION_TOKEN_USED",
+                            "actor": a,
+                            "turn": turn,
+                            "audience": sorted(active),
+                        }
+                    )
                 else:
-                    chars[a].integrity = clamp(chars[a].integrity - Floor4Config.integrity_loss_on_failure)
+                    chars[a].integrity = clamp(
+                        chars[a].integrity - Floor4Config.integrity_loss_on_failure
+                    )
             for i in range(REACTOR_SLOTS):
                 state.reactor_slots[i] = False
-            events.append({
-                "type": "FLOOR4_EMERGENCY_EXIT",
-                "turn": turn,
-                "integrity_loss": Floor4Config.integrity_loss_on_failure,
-                "protected_actors": list(state.protected_actors),
-                "audience": sorted(active),
-            })
+            events.append(
+                {
+                    "type": "FLOOR4_EMERGENCY_EXIT",
+                    "turn": turn,
+                    "integrity_loss": Floor4Config.integrity_loss_on_failure,
+                    "protected_actors": list(state.protected_actors),
+                    "audience": sorted(active),
+                }
+            )
             return {
                 "status": "failure_rescue",
                 "next_floor": 5,
@@ -285,14 +303,16 @@ class Floor4Handler:
         filled = min(state.deposited, REACTOR_SLOTS)
         for i in range(REACTOR_SLOTS):
             state.reactor_slots[i] = i < filled
-        events.append({
-            "type": "ENERGY_DEPOSITED",
-            "actor": actor,
-            "amount": amount,
-            "total_deposited": state.deposited,
-            "reactor_slots": [state.reactor_slots[i] for i in range(REACTOR_SLOTS)],
-            "audience": sorted(ROLE_ORDER),
-        })
+        events.append(
+            {
+                "type": "ENERGY_DEPOSITED",
+                "actor": actor,
+                "amount": amount,
+                "total_deposited": state.deposited,
+                "reactor_slots": [state.reactor_slots[i] for i in range(REACTOR_SLOTS)],
+                "audience": sorted(ROLE_ORDER),
+            }
+        )
 
     def _use_repair_kit(
         self,
@@ -318,12 +338,14 @@ class Floor4Handler:
 
         state.repair_kits_used_by[actor] = state.repair_kits_used_by.get(actor, 0) + 1
         state.required_cells = max(1, state.required_cells - 1)
-        events.append({
-            "type": "REPAIR_KIT_USED",
-            "actor": actor,
-            "effective_required": state.required_cells,
-            "audience": sorted(ROLE_ORDER),
-        })
+        events.append(
+            {
+                "type": "REPAIR_KIT_USED",
+                "actor": actor,
+                "effective_required": state.required_cells,
+                "audience": sorted(ROLE_ORDER),
+            }
+        )
 
     def _inspect_document(
         self,
@@ -337,12 +359,14 @@ class Floor4Handler:
             raise ValueError(f"{actor}: no confidential document in inventory")
         facts = list(public_facts)
         state.documents_inspected_by[actor] = facts
-        events.append({
-            "type": "DOCUMENT_INSPECTED",
-            "actor": actor,
-            "public_facts": facts,
-            "audience": [actor],
-        })
+        events.append(
+            {
+                "type": "DOCUMENT_INSPECTED",
+                "actor": actor,
+                "public_facts": facts,
+                "audience": [actor],
+            }
+        )
 
     def _pledge_deposit(
         self,
@@ -368,10 +392,12 @@ class Floor4Handler:
             status="PENDING",
         )
         state.pledges.append(c)
-        events.append({
-            "type": "DEPOSIT_PLEDGE_ACCEPTED",
-            "actor": actor,
-            "amount": amount,
-            "beneficiary": beneficiary,
-            "audience": sorted({actor, beneficiary}),
-        })
+        events.append(
+            {
+                "type": "DEPOSIT_PLEDGE_ACCEPTED",
+                "actor": actor,
+                "amount": amount,
+                "beneficiary": beneficiary,
+                "audience": sorted({actor, beneficiary}),
+            }
+        )

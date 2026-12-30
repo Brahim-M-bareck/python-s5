@@ -18,12 +18,18 @@ User-Agent, so a browser UA header is sent.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import pathlib
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
-_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+logger = logging.getLogger("axiome.llm")  # provider, model and error kind only: never content
+
+_USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0 Safari/537.36"
+)
 
 
 def _read_dotenv() -> dict:
@@ -56,16 +62,22 @@ def _extract_json_object(content: str) -> dict | None:
     if start < 0 or end <= start:
         return None
     try:
-        parsed = json.loads(content[start:end + 1])
+        parsed = json.loads(content[start : end + 1])
     except Exception:
         return None
     return parsed if isinstance(parsed, dict) else None
 
 
 class OpenAICompatibleAdapter:
-    def __init__(self, base_url: str, model: str, api_key: str,
-                 timeout: float = 15.0, opener: Callable | None = None,
-                 max_tokens: int = 1024):
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        api_key: str,
+        timeout: float = 15.0,
+        opener: Callable | None = None,
+        max_tokens: int = 1024,
+    ):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
@@ -81,31 +93,46 @@ class OpenAICompatibleAdapter:
         prompt = (
             "Tu es un personnage du jeu AXIOME. Observation autorisée (JSON): "
             + json.dumps(observation, ensure_ascii=False)
-            + "\n" + instruction
+            + "\n"
+            + instruction
         )
-        body = json.dumps({
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": "Tu proposes une décision structurée; tu n'arbitres aucune règle."},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0,
-            "max_tokens": self.max_tokens,
-        }).encode()
+        body = json.dumps(
+            {
+                "model": self.model,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "Tu proposes une décision structurée; tu n'arbitres aucune règle."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0,
+                "max_tokens": self.max_tokens,
+            }
+        ).encode()
         req = urllib.request.Request(
-            f"{self.base_url}/chat/completions", data=body, method="POST",
-            headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT,
-                     "Authorization": f"Bearer {self.api_key}"})
+            f"{self.base_url}/chat/completions",
+            data=body,
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": _USER_AGENT,
+                "Authorization": f"Bearer {self.api_key}",
+            },
+        )
         try:
             with self._opener(req, timeout=self.timeout) as resp:
                 payload = json.loads(resp.read().decode())
             content = payload["choices"][0]["message"]["content"]
             parsed = _extract_json_object(content)
             if parsed is None:
-                print(
-                    f"AXIOME-LLM provider={self.provider_label} model={self.model} error=invalid_json "
-                    f"finish_reason={payload['choices'][0].get('finish_reason')}",
-                    flush=True,
+                logger.warning(
+                    "provider=%s model=%s error=invalid_json finish_reason=%s",
+                    self.provider_label,
+                    self.model,
+                    payload["choices"][0].get("finish_reason"),
                 )
             return parsed
         except Exception as exc:
@@ -113,9 +140,8 @@ class OpenAICompatibleAdapter:
             code = getattr(exc, "code", None)
             if code is not None:
                 detail = f"HTTP_{code}"
-            print(
-                f"AXIOME-LLM provider={self.provider_label} model={self.model} error={detail}",
-                flush=True,
+            logger.warning(
+                "provider=%s model=%s error=%s", self.provider_label, self.model, detail
             )
             return None  # timeout, HTTP error (e.g. 429 quota), malformed JSON -> fallback
 
@@ -123,13 +149,18 @@ class OpenAICompatibleAdapter:
         parsed = self.propose_json(
             observation,
             f"Choisis exactement une valeur parmi {allowed}. "
-            "Réponds uniquement avec un JSON: {\"choice\": \"<valeur>\"}.")
+            'Réponds uniquement avec un JSON: {"choice": "<valeur>"}.',
+        )
         choice = (parsed or {}).get("choice")
         return choice if choice in allowed else None
 
 
-def choose_with_fallback(adapter: OpenAICompatibleAdapter | None, observation: dict,
-                         allowed: list[str], deterministic: str) -> str:
+def choose_with_fallback(
+    adapter: OpenAICompatibleAdapter | None,
+    observation: dict,
+    allowed: list[str],
+    deterministic: str,
+) -> str:
     if adapter is None:
         return deterministic
     proposed = adapter.propose_choice(observation, allowed)

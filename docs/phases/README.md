@@ -45,7 +45,7 @@ same day are in `docs/DECISIONS_APPROVED.md` §5.
 | `R-05` | One relationship model for the campaign | `DONE on merge` | `R-03` | Unclaimed |
 | `R-06` | Floors 3–4 in French source with EN/AR catalogues | `DONE on merge` | `R-03` | Unclaimed |
 | `R-07` | One frontend shape for floors 1–4 | `DONE on merge` (R-07b: panel strings `READY`) | `R-06` | Unclaimed |
-| `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `READY` | `R-03` | Unclaimed |
+| `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `DONE on merge` (R-08b: LLM decision log `READY`) | `R-03` | Unclaimed |
 | `P0-01` | Codify approved decisions and shared contributor rules | `DONE` | — | Integrator (planning pass) |
 | `P0-02` | Align decision registry and plan document headers | `READY` | `P0-01` | Unclaimed |
 | `P0-03` | Align JSON Schemas and example fixtures | `READY` | `P0-01` | Unclaimed |
