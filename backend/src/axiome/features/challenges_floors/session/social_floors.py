@@ -170,7 +170,7 @@ class Floor3Game(_SocialFloor):
     def _turn(self, plan: dict[str, Any]) -> list[dict[str, Any]]:
         _check_keys(plan, _FLOOR3_KEYS)
         choice = plan.get("choice")
-        if choice not in _ALLOWED_CHOICES:
+        if not isinstance(choice, str) or choice not in _ALLOWED_CHOICES:
             raise IllegalAction("choix invalide")
         destination = plan.get("destination")
         _check_destination(destination)
@@ -211,7 +211,11 @@ class Floor4Game(_SocialFloor):
         if not isinstance(actions, list) or len(actions) > _MAX_FLOOR4_ACTIONS:
             raise IllegalAction("actions invalides")
         for act in actions:
-            if not isinstance(act, dict) or act.get("action") not in _FLOOR4_ACTIONS:
+            if (
+                not isinstance(act, dict)
+                or not isinstance(act.get("action"), str)
+                or act.get("action") not in _FLOOR4_ACTIONS
+            ):
                 raise IllegalAction("action invalide")
         destination = plan.get("destination")
         _check_destination(destination)

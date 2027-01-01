@@ -49,7 +49,15 @@ def test_unknown_talk_topic_and_unsolicited_answer_are_refused(service):
 
 @pytest.mark.parametrize(
     "actions",
-    [[1], ["buy"], [{"action": "steal"}], [{"no": "action"}], [{"action": "wait"}] * 9],
+    [
+        [1],
+        ["buy"],
+        [{"action": "steal"}],
+        [{"no": "action"}],
+        [{"action": "wait"}] * 9,
+        [{"action": ["buy"]}],
+        [{"action": {"x": 1}}],
+    ],
 )
 def test_malformed_floor4_actions_are_illegal_not_a_crash(actions):
     from axiome.features.challenges_floors.common.options import IllegalAction
@@ -148,3 +156,14 @@ def test_vote_cast_event_does_not_count_hidden_votes(service):
     service.play_floor3_turn(s.session_id, "abstain")
     casts = [e for e in service.get(s.session_id).events if e["type"] == "FLOOR3_VOTE_CAST"]
     assert casts and all("cooperations" not in e for e in casts)
+
+
+@pytest.mark.parametrize("choice", [["cooperate"], {"a": 1}, 3, None])
+def test_unhashable_or_wrong_floor3_choice_is_illegal_not_a_crash(choice):
+    from axiome.features.challenges_floors.common.options import IllegalAction
+    from axiome.features.challenges_floors.session.social_floors import Floor3Game
+
+    previous = {"characters": [{"id": r} for r in ("victor", "lena", "adrian", "emma")]}
+    floor3 = Floor3Game("victor", previous, game_id="bad-choice", base_version=0)
+    with pytest.raises(IllegalAction):
+        floor3.play({"kind": "floor3_turn", "choice": choice})
