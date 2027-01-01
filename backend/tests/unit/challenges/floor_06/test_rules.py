@@ -195,6 +195,26 @@ def test_an_eliminated_player_cannot_start():
 @pytest.mark.parametrize("n", [1, 2, 3, 4])
 def test_random_agents_never_stall(n):
     """Toute partie se termine en 6 tours au plus ; les agents ne choisissent rien d'illégal."""
+    from axiome.features.challenges_floors.floor_06 import agents
+
+    real = agents.choose
+    illegal = []
+
+    def checked(state, who):
+        choice = real(state, who)
+        if choice not in rules.legal_actions(state, who):
+            illegal.append((who, choice))
+        return choice
+
+    agents.choose = checked
+    try:
+        _play_random_games(n)
+    finally:
+        agents.choose = real
+    assert illegal == []
+
+
+def _play_random_games(n):
     for survivors in SURVIVOR_SETS[n]:
         for player in survivors:
             for seed in range(3):

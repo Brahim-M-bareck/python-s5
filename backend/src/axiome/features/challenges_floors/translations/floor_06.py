@@ -33,14 +33,14 @@ TEXTS: Translations = {
         "One assignment per person, with no going back.",
         "منحٌ واحد لكل شخص، بلا رجعة.",
     ),
-    "Attribuer une protection à {name}": ("Give a protection to {name}", "امنح حماية لـ{name}"),
+    "Attribuer une protection à {name}": ("Give a protection to {name}", "منح حماية لـ{name}"),
     "Votre seule attribution, et sans retour.": (
         "Your only assignment, with no going back.",
         "منحك الوحيد، بلا رجعة.",
     ),
     "Céder votre protection à {name}": (
         "Hand your protection to {name}",
-        "تنازل عن حمايتك لـ{name}",
+        "التنازل عن حمايتك لـ{name}",
     ),
     "Vous redevenez [you:exposé|exposée] à la pénalité.": (
         "You become exposed to the penalty again.",
@@ -52,12 +52,12 @@ TEXTS: Translations = {
     ),
     "Utiliser un jeton de protection sur {name}": (
         "Use a protection token on {name}",
-        "استخدم رمز حماية لـ{name}",
+        "استخدام رمز حماية لـ{name}",
     ),
     "Jetons restants : {count}.": ("Tokens left: {count}.", "الرموز المتبقية: {count}."),
     "Verser {amount} [amount=1:crédit|crédits] au fonds": (
         "Pay {amount} [amount=1:credit|credits] into the fund",
-        "ادفع {amount} [amount=1:قرشًا|قروش] إلى الصندوق",
+        "دفع {amount} [amount=1:قرش|قروش] إلى الصندوق",
     ),
     "Fonds : {fund} sur {price}. Un versement qui dépasserait le prix est refusé.": (
         "Fund: {fund} of {price}. A payment that would go over the price is refused.",
@@ -67,6 +67,10 @@ TEXTS: Translations = {
     "{name} verse {amount} [amount=1:crédit|crédits] au fonds commun.": (
         "{name} pays {amount} [amount=1:credit|credits] into the shared fund.",
         "[name:يدفع|تدفع] {name} {amount} [amount=1:قرشًا|قروش] إلى الصندوق المشترك.",
+    ),
+    "Versement refusé : l'unité de plus est déjà payée.": (
+        "Payment refused: the extra unit is already paid for.",
+        "رُفض الدفع: الوحدة الإضافية مدفوعة بالفعل.",
     ),
     "Versement refusé : le fonds dépasserait le prix de l'unité.": (
         "Payment refused: the fund would go over the price of the unit.",

@@ -75,6 +75,7 @@ def option_text(state: FloorSixState, action: str) -> tuple[str, str]:
 
 CONTRIBUTED = "{name} verse {amount} [amount=1:crédit|crédits] au fonds commun."
 FUND_REFUSED = "Versement refusé : le fonds dépasserait le prix de l'unité."
+FUND_ALREADY_PAID = "Versement refusé : l'unité de plus est déjà payée."
 UNIT_FUNDED = "Le fonds est plein : une unité de protection de plus sort du distributeur."
 PROTECTED_SELF = "{name} prend une protection pour [name:lui|elle]."
 PROTECTED_OTHER = "{name} attribue une protection à {other}."
@@ -91,8 +92,8 @@ def contributed(who: str, amount: int) -> str:
     return tr(CONTRIBUTED, name=first_name(who), amount=amount)
 
 
-def fund_refused(amount: int) -> str:
-    return tr(FUND_REFUSED, amount=amount)
+def fund_refused(amount: int, already_paid: bool) -> str:
+    return tr(FUND_ALREADY_PAID if already_paid else FUND_REFUSED, amount=amount)
 
 
 def protected(by: str, beneficiary: str, source: str) -> str:

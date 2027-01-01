@@ -91,3 +91,22 @@ def test_arabic_agrees_with_a_feminine_player(player):
         texts = [m for e in sent for m in _messages(getattr(e, "text", e))]
         wrong = [m.template for m in texts if m.template in agreeing and "you" not in m.params]
         assert wrong == [], (player, survivors)
+
+
+# Impératifs arabes au masculin : une action proposée au joueur ne doit pas en commencer un
+# sans choix [you:..|..] (sinon Lena et Emma reçoivent un ordre au masculin).
+IMPERATIVES = ("امنح", "استخدم", "تنازل", "ادفع", "خذ")
+LABELS = [
+    narrative.CLAIM_SELF,
+    narrative.CLAIM_OTHER,
+    narrative.GIVE,
+    narrative.TOKEN_SELF,
+    narrative.TOKEN_OTHER,
+    narrative.FUND,
+]
+
+
+def test_option_labels_are_not_masculine_orders():
+    for french in LABELS:
+        arabic = FLOOR_SIX[french][1]
+        assert "[you:" in arabic or not arabic.startswith(IMPERATIVES), french

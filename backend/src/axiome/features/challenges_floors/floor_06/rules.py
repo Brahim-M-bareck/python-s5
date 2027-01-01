@@ -76,7 +76,7 @@ def _fund(state: FloorSixState, who: str, amount: int) -> list[Heard]:
     member = state.members[who]
     done = state.extra_funded >= cfg.max_extra_units
     if done or amount > member.credits or state.fund + amount > cfg.extra_unit_price:
-        text = narrative.fund_refused(amount)
+        text = narrative.fund_refused(amount, already_paid=done)
         event = Event("fund_refused", who, text=text, data={"amount": amount})
         return [Heard(event, frozenset({who}))]
     member.credits -= amount

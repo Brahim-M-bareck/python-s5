@@ -3,10 +3,12 @@
 Tirée des profils publics (`AXIOME-docs/content/characters/*.yaml`) ; le moteur revérifie tout
 et remplace un choix impossible par une attente.
 
-  * Chacun commence par se protéger s'il reste une unité (une seule attribution par personne).
-  * Emma protège d'abord la personne la plus fragile (elle-même comprise), et au dernier tour
-    cède sa propre protection à quelqu'un que la pénalité tuerait, si elle y survit.
-  * Lena et Emma aident ceux qu'elles ne tiennent pas pour hostiles : jeton, attribution, fonds.
+  * Exposé, chacun utilise d'abord son jeton sur lui-même, sinon prend une unité s'il en reste
+    (Emma la donne à la personne la plus fragile, elle-même comprise), sinon paie le fonds.
+  * Au dernier tour, Emma protégée cède sa protection à quelqu'un que la pénalité tuerait, si
+    elle y survit.
+  * Lena et Emma aident ceux qu'elles ne tiennent ni pour méfiants ni pour hostiles : jeton,
+    attribution, fonds.
   * Adrian paie sa part au fonds mais n'offre une unité qu'à un allié.
   * Victor ne donne rien à personne, sauf à un allié ; il paie le fonds s'il est lui-même exposé.
 """
