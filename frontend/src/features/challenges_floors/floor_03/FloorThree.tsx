@@ -230,14 +230,8 @@ export function FloorThree({
       const talk = talkProp;
       const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
-      // Register the returned pledge into the player's turn commitments.
+      // The server records the accepted pledge itself; nothing to queue here.
       if (yes && r.pledge && r.pledge.beneficiary) {
-        const ben = String(r.pledge.beneficiary);
-        setPledges((prev) =>
-          prev.some((p) => p.beneficiary === ben)
-            ? prev
-            : [...prev, { obligor: state.player_role, beneficiary: ben }],
-        );
         setLocalToast({ kind: "success", text: `تم تسجيل التزامك بالتعاون مع ${fromName} للدور القادم.` });
       }
       const msgs: IncomingMessage[] = [

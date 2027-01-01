@@ -22,6 +22,7 @@ Coherent competitive rules:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from ..common.social.models import (
     ROLE_ORDER,
@@ -376,14 +377,29 @@ class Floor4Handler:
         global_turn: int,
         events: list[dict],
     ) -> None:
-        beneficiary = act.get("beneficiary")
-        amount = act.get("amount", 1)
+        self.record_pledge(
+            state, actor, act.get("beneficiary"), act.get("amount", 1), global_turn, events
+        )
+
+    @staticmethod
+    def record_pledge(
+        state: Floor4State,
+        actor: str,
+        beneficiary: Any,
+        amount: Any,
+        global_turn: int,
+        events: list[dict],
+    ) -> None:
+        """Register a deposit pledge once: the same pledge sent again this turn is ignored."""
         if beneficiary not in ROLE_ORDER or beneficiary == actor:
             raise ValueError(f"{actor}: invalid pledge beneficiary {beneficiary!r}")
-        if not isinstance(amount, int) or amount < 1:
+        if not isinstance(amount, int) or isinstance(amount, bool) or amount < 1:
             raise ValueError(f"{actor}: pledge amount must be positive")
+        commitment_id = f"f4-pledge-{actor}-{beneficiary}-t{global_turn}"
+        if any(c.commitment_id == commitment_id for c in state.pledges):
+            return
         c = Commitment(
-            commitment_id=f"f4-pledge-{actor}-{beneficiary}-t{global_turn}",
+            commitment_id=commitment_id,
             kind="DEPOSIT_PLEDGE",
             obligor=actor,
             beneficiary=beneficiary,

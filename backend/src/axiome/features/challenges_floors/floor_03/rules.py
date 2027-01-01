@@ -408,9 +408,10 @@ class Floor3Handler:
 
         events.append(
             {
+                # No count: with few players it would expose hidden votes before the
+                # floor resolves (D17). The reveal happens only at resolution.
                 "type": "FLOOR3_VOTE_CAST",
                 "turn": turn,
-                "cooperations": coop,
                 "threshold_met": coop >= threshold,
                 "audience": sorted(active),
             }
@@ -549,7 +550,7 @@ class Floor3Handler:
                 "turn": turn,
             }
 
-        return {"status": "ongoing", "turn": turn, "cooperations": coop}
+        return {"status": "ongoing", "turn": turn}
 
 
 def expiration_loser(

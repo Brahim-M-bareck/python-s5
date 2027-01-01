@@ -219,10 +219,9 @@ export function FloorFour({
       const talk = talkProp;
       const r = await talk(from, yes);
       if (r.projection) onStateUpdate?.(r.projection);
-      // Queue the returned deposit pledge when the player accepts.
+      // The server records the accepted deposit pledge itself; nothing to queue here.
       if (yes && r.pledge && r.pledge.action === "pledge_deposit") {
-        setActions((prev) => [...prev, r.pledge as Record<string, unknown>]);
-        setLocalToast({ kind: "success", text: `تم إضافة تعهّد إيداع مع ${fromName} إلى إجراءات هذا الدور.` });
+        setLocalToast({ kind: "success", text: `تم تسجيل تعهّد الإيداع مع ${fromName}.` });
       }
       const msgs: IncomingMessage[] = [
         {

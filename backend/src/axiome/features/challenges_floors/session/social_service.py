@@ -23,6 +23,7 @@ from ..common.social.models import (
     ROLE_ORDER,
     AgentMemory,
     CharacterState,
+    Commitment,
     Relations,
     characters_from_previous_result,
     impression,
@@ -250,6 +251,28 @@ class CampaignService:
             )
         return {**result, "projection": self.public_state(s)}
 
+    @staticmethod
+    def _record_accepted_pledge(s: Session, player: str, target: str) -> None:
+        """Create the commitment the player just accepted, as the next turn would have."""
+        if s.floor == 3:
+            state3 = s.floor3
+            if any(
+                c.status == "PENDING" and c.obligor == player and c.beneficiary == target
+                for c in state3.pledges
+            ):
+                return
+            state3.pledges.append(
+                Commitment(
+                    commitment_id=f"f3-pledge-{player}-{target}-t{state3.turn + 1}",
+                    kind="COOPERATE_NEXT",
+                    obligor=player,
+                    beneficiary=target,
+                    due_global_turn=s.global_turn + 1,
+                )
+            )
+            return
+        Floor4Handler.record_pledge(s.floor4, player, target, 1, s.global_turn, s.events)
+
     def _decider(
         self,
         s: Session,
@@ -380,6 +403,9 @@ class CampaignService:
                     name=pname,
                 )
                 return reply(text, None, None, topic_)
+            # The promise binds from here, on the server (D05/D06): the client neither has to
+            # send it back nor can drop it to escape a broken promise.
+            self._record_accepted_pledge(s, player, target)
             if floor == 3:
                 pledge = {"obligor": player, "beneficiary": target}
                 text = tr(

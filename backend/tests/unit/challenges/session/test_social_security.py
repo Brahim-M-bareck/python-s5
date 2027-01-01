@@ -104,3 +104,47 @@ def test_empty_audience_is_private_not_public():
         ],
     )
     assert [e["type"] for e in visible_events(table)] == ["B", "C"]
+
+
+def test_accepted_floor3_offer_binds_without_the_client_sending_it_back(service):
+    s = service.create_session("victor")
+    service.get(s.session_id).memories["lena"].pending_offers["victor"] = "cooperate"
+    service.talk(s.session_id, "lena", answer=True)
+    pledges = service.get(s.session_id).floor3.pledges
+    assert [(c.obligor, c.beneficiary, c.status) for c in pledges] == [
+        ("victor", "lena", "PENDING")
+    ]
+    # The client sends the same pledge again: still one commitment.
+    service.play_floor3_turn(s.session_id, "abstain", [{"beneficiary": "lena"}])
+    pairs = [(c.obligor, c.beneficiary) for c in service.get(s.session_id).floor3.pledges]
+    assert pairs.count(("victor", "lena")) == 1
+    # Breaking it next turn has consequences even though the client never re-sent it.
+    service.play_floor3_turn(s.session_id, "keep_reward")
+    broken = [c for c in service.get(s.session_id).floor3.pledges if c.obligor == "victor"]
+    assert broken[0].status == "VIOLATED"
+
+
+def test_accepted_floor4_offer_binds_once():
+    from axiome.features.challenges_floors.floor_03.rules import SOLUTION
+
+    svc = CampaignService(llm_adapter=None, repository=InMemoryRepository())
+    s = svc.create_session("victor")
+    svc.play_floor3_turn(s.session_id, "cooperate", puzzle_guess=list(SOLUTION))
+    svc.get(s.session_id).memories["emma"].pending_offers["victor"] = "deposit"
+    svc.talk(s.session_id, "emma", answer=True)
+    f4 = svc.get(s.session_id).floor4
+    assert [(c.obligor, c.beneficiary, c.kind) for c in f4.pledges] == [
+        ("victor", "emma", "DEPOSIT_PLEDGE")
+    ]
+    svc.play_floor4_turn(
+        s.session_id, [{"action": "pledge_deposit", "amount": 1, "beneficiary": "emma"}]
+    )
+    mine = [c for c in svc.get(s.session_id).floor4.pledges if c.obligor == "victor"]
+    assert len(mine) == 1
+
+
+def test_vote_cast_event_does_not_count_hidden_votes(service):
+    s = service.create_session("victor")
+    service.play_floor3_turn(s.session_id, "abstain")
+    casts = [e for e in service.get(s.session_id).events if e["type"] == "FLOOR3_VOTE_CAST"]
+    assert casts and all("cooperations" not in e for e in casts)
