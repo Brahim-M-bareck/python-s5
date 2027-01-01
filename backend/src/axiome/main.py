@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
+from .features.challenges_floors.session.llm_adapter import adapter_from_env
 from .features.challenges_floors.session.router import router as games_router
 from .features.challenges_floors.session.service import FileStore, GameService, MemoryStore
 
@@ -64,7 +65,11 @@ def format_crash(_: Request, __: Exception) -> JSONResponse:
 def create_app(save_dir: str | None = None) -> FastAPI:
     """Construit l'application. Les tests s'en servent pour obtenir un serveur neuf."""
     app = FastAPI(title="AXIOME", version="0.1.0")
-    app.state.games = GameService(FileStore(Path(save_dir)) if save_dir else MemoryStore())
+    store = FileStore(Path(save_dir)) if save_dir else MemoryStore()
+    # Agents of floors 3+ ask an LLM only on explicit opt-in; every proposal is saved with its
+    # action so a reload replays it without calling the model (R-08b).
+    llm = adapter_from_env() if os.environ.get("AXIOME_CAMPAIGN_LLM") == "1" else None
+    app.state.games = GameService(store, llm=llm)
     app.include_router(games_router)
 
     @app.get("/api/v1/health")

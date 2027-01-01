@@ -1,18 +1,14 @@
 """Une partie complète : l'étage en cours et le passage au suivant.
 
-Tous les moteurs d'étage offrent les mêmes méthodes (`start`, `play`, `finished`). La
-campagne n'a donc besoin de connaître aucune de leurs règles.
+La campagne ne connaît que le protocole `FloorGame` et le registre de `session/floors.py`.
+Elle ne contient aucune règle et aucun nom d'étage : ajouter un étage ne la modifie pas.
 """
 
 from typing import Any
 
-from ..common.events import Event
+from ..common.floor import Action, FloorGame
 from ..common.options import IllegalAction
-from ..floor_01.engine import FloorOneGame
-from ..floor_01.projection import player_view as view_floor_one
-from ..floor_02.engine import FloorTwoGame
-from ..floor_02.projection import player_view as view_floor_two
-from ..floor_02.state import CarryOver
+from .floors import CampaignContext, entry_for, first_floor
 
 NEXT_FLOOR = "next_floor"
 
@@ -20,50 +16,67 @@ NEXT_FLOOR = "next_floor"
 class Campaign:
     """Enchaîne les étages pour un même joueur et une même graine."""
 
-    def __init__(self, player: str, seed: int) -> None:
-        self._player = player
-        self._seed = seed
-        self._floor: FloorOneGame | FloorTwoGame = FloorOneGame(player, seed)
+    def __init__(self, player: str, seed: int, game_id: str | None = None, llm: Any = None) -> None:
+        self._context = CampaignContext(player, seed, game_id, llm)
+        self._floor: FloorGame = first_floor(self._context)
+
+    @property
+    def floor_number(self) -> int:
+        return self._floor.number
 
     @property
     def version(self) -> int:
         """Numéro du dernier tour joué. Il continue d'augmenter d'un étage à l'autre."""
-        return self._floor.state.version
+        return self._floor.version
 
     @property
     def can_continue(self) -> bool:
-        """Vrai si l'étage 1 est terminé et que le joueur a survécu."""
-        floor = self._floor
-        return (
-            isinstance(floor, FloorOneGame)
-            and floor.finished
-            and floor.state.eliminated != self._player
-        )
+        """Vrai si le joueur peut demander l'étage suivant (`next_floor`).
 
-    def start(self) -> list[Event]:
+        Toujours faux pour un étage à passage automatique : il n'y a pas de bouton à presser.
+        """
+        entry = entry_for(self._floor)
+        return not entry.auto_advance and entry.can_leave(self._floor, self._context)
+
+    def start(self) -> list[Any]:
         """Scène d'ouverture de l'étage en cours."""
         return self._floor.start()
 
-    def play(self, action: str) -> list[Event]:
-        """Joue une action, ou monte à l'étage suivant."""
+    def play(self, action: Action) -> list[Any]:
+        """Joue une action, une intention structurée, ou monte à l'étage suivant."""
         if action == NEXT_FLOOR:
             return self._climb()
-        return self._floor.play(action)
+        entry = entry_for(self._floor)
+        if isinstance(action, dict) and not entry.accepts_intents:
+            raise IllegalAction("Les intentions structurées commencent à l'étage 3")
+        events = self._floor.play(action)
+        if (
+            entry.auto_advance
+            and entry.enter_next is not None
+            and entry.can_leave(self._floor, self._context)
+        ):
+            self._floor = entry.enter_next(self._floor, self._context)
+        return events
 
-    def _climb(self) -> list[Event]:
-        """Transmet points, confiance, mensonges et abandons à l'étage 2."""
-        floor = self._floor
-        if not self.can_continue or not isinstance(floor, FloorOneGame):
+    def _climb(self) -> list[Any]:
+        """Entre à l'étage suivant avec ce que l'étage en cours lui laisse."""
+        enter_next = entry_for(self._floor).enter_next
+        if enter_next is None or not self.can_continue:
             raise IllegalAction("L'étage suivant n'est pas accessible")
-        carry = CarryOver.from_floor_one(floor.state)
-        self._floor = FloorTwoGame(self._player, self._seed, carry)
-        self._floor.state.version = floor.state.version + 1
+        self._floor = enter_next(self._floor, self._context)
         return self._floor.start()
 
     def view(self) -> dict[str, Any]:
         """Ce que le joueur a le droit de voir."""
-        if isinstance(self._floor, FloorOneGame):
-            view = {"floor": 1, **view_floor_one(self._floor)}
-        else:
-            view = view_floor_two(self._floor)
-        return {**view, "can_continue": self.can_continue}
+        return {**entry_for(self._floor).view(self._floor), "can_continue": self.can_continue}
+
+    def replay_decisions(self, record: dict[str, Any] | None) -> None:
+        """Avant de rejouer une action : les propositions LLM enregistrées pour elle (R-08b)."""
+        self._context.decisions.feed(record)
+
+    def take_decisions(self) -> dict[str, Any] | None:
+        """Après une action jouée : les propositions LLM à sauvegarder avec elle (ou None)."""
+        llm = self._context.llm
+        return self._context.decisions.take(
+            getattr(llm, "provider_label", None), getattr(llm, "model", None)
+        )

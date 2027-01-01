@@ -145,7 +145,7 @@ export function say(text: Sayable, params?: Params): string {
   return current === 'ar' ? isolate(written) : written
 }
 
-export const useLanguage = () => useSyncExternalStore(onLanguageChange, language)
+export const useLanguage = () => useSyncExternalStore(onLanguageChange, language, language)
 
 /** Comme `say`, pour un composant : il se redessine quand la langue change. */
 export function useSay(): typeof say {

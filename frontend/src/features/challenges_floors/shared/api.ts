@@ -59,6 +59,17 @@ export async function playTurn<V extends { version: number }>(
   return answer
 }
 
+/** Joue une intention structurée sur les étages 3-4 (même partie, même version). */
+export async function playPlan(
+  session: Session, plan: Record<string, unknown>, version: number,
+): Promise<{ events: Array<Record<string, unknown>>; state: { version: number } }> {
+  return request(
+    `/games/${session.gameId}/plan`,
+    { method: 'POST', body: JSON.stringify({ plan, expected_state_version: version }) },
+    session.token,
+  )
+}
+
 export function savedSession(): Session | null {
   try {
     return JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null') as Session | null

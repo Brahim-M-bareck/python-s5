@@ -1,0 +1,102 @@
+{
+  "_fixture": "TEST DATA ONLY - transition scenario 's01-rich' (floor 2 not implemented in this branch; values are not official results).",
+  "floor_history": {
+    "floor_1": "نجا المنافسون الأربعة من الاختبار الأول ووصلوا إلى الطابق الثاني.",
+    "floor_2": "تم توثيق مستند عام وفتح باب الطابق الثاني مع تباين واضح في الموارد والثقة."
+  },
+  "characters": [
+    {
+      "id": "victor",
+      "integrity": 92,
+      "credits": 14,
+      "energy_cells": 0,
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "lena": { "trust": 72, "suspicion": 5 },
+        "adrian": { "trust": 30, "suspicion": 45 },
+        "emma": { "trust": 58 }
+      }
+    },
+    {
+      "id": "lena",
+      "integrity": 100,
+      "credits": 6,
+      "energy_cells": 0,
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 41, "suspicion": 20 },
+        "adrian": { "trust": 25, "suspicion": 35 },
+        "emma": { "trust": 60 }
+      }
+    },
+    {
+      "id": "adrian",
+      "integrity": 88,
+      "credits": 11,
+      "energy_cells": 0,
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 48 },
+        "lena": { "trust": 52 },
+        "emma": { "trust": 44 }
+      }
+    },
+    {
+      "id": "emma",
+      "integrity": 100,
+      "credits": 6,
+      "energy_cells": 0,
+      "inventory": {},
+      "eliminated": false,
+      "relations": {
+        "victor": { "trust": 68, "suspicion": 5 },
+        "lena": { "trust": 66 },
+        "adrian": { "trust": 38, "suspicion": 25 }
+      }
+    }
+  ],
+  "memories": {
+    "victor": {
+      "fulfilled_by": { "emma": 2 },
+      "betrayed_by": {},
+      "betrayals_suffered": 0
+    },
+    "lena": {
+      "fulfilled_by": { "emma": 1 },
+      "betrayed_by": { "adrian": 1 },
+      "betrayals_suffered": 1,
+      "conversations": [
+        { "with": "adrian", "topic": "cooperate", "answer": "refused", "turn": -3 }
+      ],
+      "answered_offers": { "adrian": "refused" }
+    },
+    "adrian": {
+      "fulfilled_by": {},
+      "betrayed_by": {},
+      "betrayals_suffered": 0
+    },
+    "emma": {
+      "fulfilled_by": { "victor": 1 },
+      "betrayed_by": {},
+      "betrayals_suffered": 0,
+      "conversations": [
+        { "with": "victor", "topic": "floor2_cooperation", "answer": "accepted", "turn": -2 }
+      ],
+      "answered_offers": { "victor": "accepted" }
+    }
+  },
+  "public_events": [
+    "FLOOR2_DOCUMENT_VERIFIED_doc_1",
+    "FLOOR2_FRAGMENT_SHARED",
+    "FLOOR2_DOOR_OPENED"
+  ],
+  "private_notes": {
+    "victor": "من الطابق الأول والثاني: راقبتَ تصرّفات المنافسين بدقة، وتذكّر أن أدريان لم يُثبت ولاءه بعد.",
+    "lena": "أرشفت لينا وثيقة من الطابق الثاني لم يطّلع عليها غيرها.",
+    "adrian": "وعد أدريان سراً باستغلال أي ثغرة معلوماتية لصالحه في الطوابق القادمة.",
+    "emma": "سمعت إيما اعترافاً في الطابق الثاني ولم تشاركه مع أحد."
+  }
+}

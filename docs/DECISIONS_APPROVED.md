@@ -15,13 +15,13 @@
 |---|---|---|
 | **D01** | **A** — CDC §3.6 objectives | Victor: reach floor 10 with at least one living ally. Lena: reach floor 10 alone. Adrian: cause two alliances to fail without being discovered. Emma: have all four characters reach floor 5. All objectives are checked at the end of every turn. Elimination is defeat; ending the game without achieving the objective is defeat. The five undefined terms below are **PENDING** (section 3); tasks depending on them are `BLOCKED`. |
 | **D02** | **A** — CDC §3.6 early ending | The game ends when the human player is eliminated, achieves their objective, or crosses floor 10. All four results are evaluated from the same post-resolution state. Simultaneous achievement/elimination priority is **PENDING** (section 3.6). |
-| **D03** | **A** — CDC §3.5 example | Floor 3: each character secretly chooses `cooperate` or `keep_reward`; the door opens if at least two cooperate in the same turn; if nobody cooperates after 5 turns, **the character with the fewest points is eliminated**. The 25-INT collective penalty and emergency exit from the candidate YAML are **rejected**. Definitions of “points”, ties, solo, and isolated cooperation are **PENDING** (section 3); the floor-3 failure/elimination handler is `BLOCKED`. |
+| **D03** | **A** — CDC §3.5 example | Floor 3: each character secretly chooses `cooperate` or `keep_reward`; the door opens if at least two cooperate in the same turn; if nobody cooperates after 5 turns, **the character with the fewest points is eliminated**. The 25-INT collective penalty and emergency exit from the candidate YAML are **rejected**. Definitions of “points”, ties, solo, and isolated cooperation were **ratified on 2026-12-30** (§5.2); the floor-3 handler is no longer blocked. |
 | **D04** | **B** | Persistent alliance entity (`ACTIVE` / `CLOSED`) separate from commitments (`PENDING` / `FULFILLED` / `VIOLATED` / `CANCELLED`) and proposals (`PROPOSED` / `ACCEPTED` / `REJECTED` / `EXPIRED` / `FAILED`). Fulfilling a commitment never closes the alliance. Alliance closes on `BREAK_ALLIANCE`, `expires_turn` expiry, or elimination of a member (no new fault on elimination). |
 | **D05** | **C**, starting with `COOPERATE_NEXT` and `SHARE_ITEM` | Proposals explicitly name obligors, beneficiaries, `due_turn` (absolute global turn), and `subject_id`, with alliance duration 1–10 turns starting at acceptance. Offers created on turn *t* are answerable from *t+1* and expire at end of *t+3*; impossible offers are rejected. **Obligations made impossible by a floor change or elimination are `CANCELLED` without penalty.** `SUPPORT_VOTE` and `NON_BETRAYAL` are deferred (not active). |
 | **D06** | **C** | Betrayal is defined per commitment type using an effects-and-audiences table (section 2.1). Lawful alliance closure with no due violated obligation is not betrayal; free-form dialogue is never a binding contract. Relationship changes affect only authorized observers and are deduplicated per `(event, observer, target, rule)`. |
 | **D07** | **B**, after the floor-3 milestone, required in the final product | Manipulation requires a structured incitement offer (`commitment_id`, `requested_behavior`, `due_turn`) explicitly accepted, followed by the recipient's violation of that commitment during the period, with linked IDs and evidence records. LLM narrative judgment is never the rules authority. Simple broken agreements must never be presented as demonstrated manipulation. |
 | **D08** | **A** | Strict non-disclosure: agent memories, secret objectives, `world_facts`, and LLM metadata are never sent to the frontend, logs, caches, or assets. A private `TurnPlan` is not a publishable event. |
-| **D09** | **A** with templates for negotiation, refusal, bluff, and informal speech | AI visible dialogue is produced by deterministic French realization of authorized intentions and publishable facts. The catalogue must cover negotiation, refusal, bluff (rule-authorized false claims), and informal speech. Human `TALK` free text (1–500 chars, French) remains a player action, validated for size/scoping and escaped on render; it never becomes a binding obligation. |
+| **D09** | **A** with templates for negotiation, refusal, bluff, and informal speech — **amended 2026-12-30 (§5.1): FR/EN/AR** | AI visible dialogue is produced by deterministic French realization of authorized intentions and publishable facts. The catalogue must cover negotiation, refusal, bluff (rule-authorized false claims), and informal speech. Human `TALK` free text (1–500 chars, French) remains a player action, validated for size/scoping and escaped on render; it never becomes a binding obligation. |
 | **D10** | **A** | Tactical movement: 6 MP, 1 AP, confirm-turn button; keyboard (arrows/ZQSD) or mouse A\* preview (cardinal, N/E/S/O tie-break, max 6 tiles), deterministic server recomputation; no movement onto wall, closed door, off-map, or another character's starting tile; passing through occupied tiles allowed; no dynamic character-to-character collisions; same-destination conflict resolved by stable rotating priority; no swaps; no LLM call per step. |
 | **D11** | **A**, provisional and configurable | INT 100 (0–100), CR 5, 6 MP, 1 AP; all actions except `WAIT` cost 1 AP; private/trade interactions Manhattan ≤2 + line of sight, devices ≤1, floor-5 radio exception; initial directional metrics 50/50/0/0 and event deltas are provisional config. **Never display exact trust percentages or the internal relationship matrix**; expose only qualitative impressions (section 2.2). |
 | **D12** | **A** | Ratify the ten-floor catalogue in `AXIOME-docs/docs/NARRATIVE.md` and `content/floors/floor_01.yaml`–`floor_10.yaml` (actions, thresholds, votes, stocks, rewards, penalties), atomic group transition of all survivors, rescue exits after penalties, no transition turn, 70-turn ceiling. Floor-3 failure is overridden by D03 A. All ten floors are delivered in the final product. |
@@ -120,7 +120,7 @@ The following design-screen mechanics have **no approved rule** and are **deferr
 
 ## 3. PENDING proposed definitions (not approved)
 
-**Status: PENDING for all subsections in section 3.** These are engineering proposals for ratification; they are **not** approved rules. Every task whose acceptance criteria depend on them is marked `BLOCKED` in `docs/phases/README.md`. No implementer may silently pick one.
+**Status: PENDING for all subsections in section 3, except 3.1–3.3 (D03), ratified on 2026-12-30 — see §5.2.** These are engineering proposals for ratification; they are **not** approved rules. Every task whose acceptance criteria depend on them is marked `BLOCKED` in `docs/phases/README.md`. No implementer may silently pick one.
 
 ### 3.1 D03 — “points” (floor-3 score)
 
@@ -166,9 +166,9 @@ The following design-screen mechanics have **no approved rule** and are **deferr
 
 | Task | Blocked by |
 |---|---|
-| `P2-03` Floor-3 handler failure/elimination branch + YAML | P-D03-1, P-D03-2, P-D03-3 |
+| ~~`P2-03` Floor-3 handler failure/elimination branch + YAML~~ | ~~P-D03-1, P-D03-2, P-D03-3~~ — unblocked 2026-12-30 (§5.2) |
 | `P2-08` Lena & Adrian objective handlers | P-D01-1, P-D01-2, P-D01-3 (and `P3-10` for Adrian) |
-| `P2-09` Floor-3 vertical-slice acceptance | `P2-03` |
+| `P2-09` Floor-3 vertical-slice acceptance | `P2-03` (unblocked; waits for its implementation) |
 | `P4-08` Final objective/ending conformance | `P2-08`, P-D02 priority, P-D03-1/2 |
 
 Everything else in Phases 0–4 is planned and unblocked, with explicit mocks/contracts for these dependencies.
@@ -181,3 +181,41 @@ Everything else in Phases 0–4 is planned and unblocked, with explicit mocks/co
 2. Update `AXIOME-docs/decisions.json` and `AXIOME-docs/validate_docs.py` accordingly (task `P0-02` / integrator).
 3. Update the affected schemas, YAML, and tests in the same revision.
 4. Only then remove the `BLOCKED` status from the tasks in section 3.7.
+
+---
+
+## 5. Owner decisions recorded on 2026-12-30
+
+Recorded by the integrator on the project owner's instruction. They supersede the matching lines
+above. Context: floors 1–4 exist as working prototypes on `integration/floors-3-4`, built before the
+Phase 0 contracts; Phase R (`docs/phases/README.md`) consolidates them.
+
+### 5.1 D09 amended — three languages
+
+- The game ships in **French (source language and default), English, and Arabic (RTL)**.
+- Engine and narrative code produce French source text only (deterministic templates, as D09 A);
+  English and Arabic are translation catalogues applied server-side before sending, so the client
+  can switch language without a server call. No floor hard-codes English or Arabic text.
+- Human `TALK` free text may be written in any of the three languages (1–500 chars), is escaped on
+  render, and still never creates an obligation.
+- Floors 3–4 currently emit Arabic only: this is a known gap fixed by task `R-06`.
+
+### 5.2 D03 definitions ratified (owner delegated the choice to the integrator)
+
+- **P-D03-1, P-D03-2, P-D03-3 are approved as written** in §3.1–§3.3 (points = own `cooperate`
+  choices on floor 3; tie-break lowest INT → fewest CR → stable role order; threshold
+  `min(2, active_count)`; success on turn 5 takes precedence over expiration).
+- At expiration without success, **exactly one character is eliminated** per P-D03-2 and the
+  campaign transitions normally to floor 4 (D13). The prototype's “−10 INT to every active
+  character on timeout” is **rejected** (same reason as the rejected 25-INT collective penalty).
+- The prototype's four-symbol **puzzle is kept as an additional, local way to open the door**
+  (a correct submission opens it, solver +3 CR, three wrong submissions −10 INT to the submitter
+  once). It never replaces the CDC rule: the door also opens as soon as `min(2, active)` characters
+  cooperate in the same turn.
+- `abstain` counts as “not cooperating” (0 points). Votes remain hidden until resolution (D17).
+- Implementation: task `R-04`. `P2-03` is unblocked and merged into `R-04`.
+
+### 5.3 Phase table updated to reality
+
+`docs/phases/README.md` now records the floors 1–4 prototypes and adds Phase R (consolidation)
+before any new floor work. New floors (5–10) follow `docs/specs/FLOOR-CONTRACT.md`.
