@@ -222,8 +222,9 @@ class CampaignCarry:
 
 ## 10. Adding floor 5 (and every later floor)
 
-Floor 4 is the end of the playable slice today. Floor 5 plugs in with these files and nothing
-else; each line below is a seam that already exists.
+Floor 5 was added this way on 2027-01-01 (prototype, `P3-F05`); it is now the end of the playable
+slice. Floor 6 plugs into floor 5 the same way (`floor_05/handoff.py::carry_to_floor_six`), with
+these files and nothing else; each line below is a seam that already exists.
 
 | Step | File | What |
 |---|---|---|
