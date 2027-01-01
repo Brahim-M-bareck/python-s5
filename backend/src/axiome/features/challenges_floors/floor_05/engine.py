@@ -65,9 +65,8 @@ class FloorFiveGame:
         choices = {}
         for who in state.survivors:
             choice = action if who == state.player else agents.choose(state, who)
-            if choice not in rules.legal_actions(state, who):
-                raise IllegalAction(f"{who} ne peut pas faire : {choice}")
-            choices[who] = choice
+            # GDD, résolution : un choix d'agent invalide est remplacé par une attente.
+            choices[who] = choice if choice in rules.legal_actions(state, who) else actions.WAIT
         state.version += 1
         heard = rules.resolve_turn(state, choices)
         heard += rules.end_of_turn(state)

@@ -165,3 +165,13 @@ def test_all_reached_milestone_only_with_four_survivors():
     assert game("emma").state.all_reached
     assert not game("emma", ("victor", "lena", "emma")).state.all_reached
     assert carry()["characters"]["emma"]["inventory"] == {"protection_token": 1}
+
+
+def test_an_illegal_agent_choice_becomes_a_wait(monkeypatch):
+    """GDD, résolution : le choix invalide d'un agent est remplacé, le tour du joueur passe."""
+    from axiome.features.challenges_floors.floor_05 import agents
+
+    g = game("lena")
+    monkeypatch.setattr(agents, "choose", lambda state, who: "activate:console_a:NOPE-0")
+    g.play("inspect")
+    assert g.state.turn == 2 and not any(g.state.lit.values())

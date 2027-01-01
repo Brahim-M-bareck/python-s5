@@ -50,7 +50,8 @@ class Member:
     eliminated: bool
 
     def relation_to(self, other: str) -> Relations:
-        return self.relations.setdefault(other, Relations())
+        """Lecture seule : une relation absente vaut le départ D11, sans l'écrire dans l'état."""
+        return self.relations.get(other) or Relations()
 
 
 @dataclass

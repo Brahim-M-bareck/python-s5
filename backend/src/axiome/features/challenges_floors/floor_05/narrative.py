@@ -63,7 +63,8 @@ def option_text(state: FloorFiveState, action: str) -> tuple[str, str]:
     if action in OPTION_TEXT:
         return OPTION_TEXT[action]
     if action.startswith(actions.INSPECT_ZONE + ":"):
-        return tr(INSPECT_ZONE_LABEL, zone=action.split(":", 1)[1]), INSPECT_ZONE_HINT
+        hint = tr(INSPECT_ZONE_HINT, you=first_name(state.player))
+        return tr(INSPECT_ZONE_LABEL, zone=action.split(":", 1)[1]), hint
     parsed = actions.parse_activation(action)
     if parsed is None:
         raise ValueError(action)
@@ -136,10 +137,10 @@ def opening(state: FloorFiveState) -> list[Event]:
     zone = state.zone_of[me]
     mates = [first_name(o) for o in state.zone_mates(me)]
     if not mates:
-        text = tr(OPENING_ZONE, zone=zone)
+        text = tr(OPENING_ZONE, zone=zone, you=first_name(me))
     else:
         names = mates[0] if len(mates) == 1 else tr(WITH_TWO, a=mates[0], b=mates[1])
-        text = tr(OPENING_ZONE_WITH, zone=zone, names=names)
+        text = tr(OPENING_ZONE_WITH, zone=zone, names=names, you=first_name(me))
     return [*events, Event("intro", me, text=text)]
 
 
@@ -169,7 +170,7 @@ def summary_facts(state: FloorFiveState) -> list[str]:
     for radio_sent in state.radios:
         if radio_sent.sender == me and not radio_sent.truthful:
             for listener in radio_sent.listeners:
-                fact = tr(FACT_YOUR_LIE, name=first_name(listener))
+                fact = tr(FACT_YOUR_LIE, name=first_name(listener), you=first_name(me))
                 if fact not in facts:
                     facts.append(fact)
     for who in state.eliminated_here:

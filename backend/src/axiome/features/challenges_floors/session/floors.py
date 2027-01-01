@@ -81,16 +81,14 @@ def _enter_floor_five(previous: Floor4Game, context: CampaignContext) -> FloorGa
     """Fin de l'étage 4 -> arrivée à l'étage 5 : tous les survivants montent (GDD, D13).
 
     Les relations restent en D11 (nombres serveur seulement) ; les cellules d'énergie achetées
-    et non déposées traversent les étages (NARRATIVE §04) et entrent dans l'inventaire.
+    et non déposées traversent les étages (NARRATIVE §04) : l'étage 4 les tient déjà dans
+    `inventory["energy_cell"]` (et en double dans `energy_cells`, qu'on ne rajoute donc pas).
     """
     session = previous.state
     handoff = session.floor5_handoff or {}
     characters = {}
     for role, c in session.chars.items():
         inventory = dict(c.inventory)
-        cells = sum(c.energy_cells.values())
-        if cells:
-            inventory["energy_cell"] = inventory.get("energy_cell", 0) + cells
         characters[role] = {
             "integrity": c.integrity,
             "credits": c.credits,

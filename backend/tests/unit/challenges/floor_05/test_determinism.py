@@ -2,6 +2,7 @@
 
 import pytest
 
+from axiome.features.challenges_floors.floor_05.handoff import carry_to_floor_six
 from axiome.features.challenges_floors.floor_05.projection import player_view
 from axiome.features.challenges_floors.session.campaign import NEXT_FLOOR, Campaign
 from axiome.features.challenges_floors.session.floors import REGISTRY
@@ -20,6 +21,8 @@ def test_replay_equals_live(player):
     again = game(player, seed=11)
     for action in played:
         again.play(action)
+    # Comparé avant toute vue du rejeu : lire la vue ne doit rien écrire dans l'état.
+    assert carry_to_floor_six(again.state) == carry_to_floor_six(live.state)
     assert player_view(again) == player_view(live)
     assert again.state.radios == live.state.radios and again.state.lies == live.state.lies
 
@@ -45,6 +48,9 @@ def test_floor_four_hands_over_to_floor_five_with_next_floor(player):
         return
     assert campaign.can_continue and not REGISTRY[Floor4Game].auto_advance
     survivors = [r for r, c in floor4.state.chars.items() if not c.eliminated]
+    # Deux cellules achetées et gardées : l'étage 4 les tient dans les deux registres.
+    floor4.state.chars[player].inventory["energy_cell"] = 2
+    floor4.state.chars[player].energy_cells[player] = 2
     integrity = {r: c.integrity for r, c in floor4.state.chars.items()}
     before = campaign.version
     opening = campaign.play(NEXT_FLOOR)
@@ -54,5 +60,6 @@ def test_floor_four_hands_over_to_floor_five_with_next_floor(player):
     assert view["floor"] == 5 and view["can_continue"] is False
     assert [c["id"] for c in view["characters"] if not c["eliminated"]] == survivors
     assert {c["id"]: c["integrity"] for c in view["characters"]} == integrity
+    assert campaign._floor.state.members[player].inventory["energy_cell"] == 2
     campaign.play(view["options"][0]["id"])
     assert campaign.version == before + 2
