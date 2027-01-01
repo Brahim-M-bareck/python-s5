@@ -27,7 +27,5 @@ export const FLOOR_FIVE: Translations = {
   // --- Bilan ---
   'La sortie de secours vous a pris': ['The emergency exit took you', 'أخذك مخرج الطوارئ'],
   'Intégrité :': ['Integrity:', 'السلامة:'],
-  'L’étage 6 n’est pas encore ouvert. La suite arrive bientôt.': [
-    'Floor 6 is not open yet. The rest is coming soon.', 'الطابق السادس لم يُفتح بعد. البقية قريبًا.',
-  ],
+  'Monter à l’étage 6': ['Go up to floor 6', 'الصعود إلى الطابق السادس'],
 }

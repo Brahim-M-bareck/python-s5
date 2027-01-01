@@ -10,6 +10,7 @@ import { COMMON } from './common'
 import { FLOOR_ONE } from './floor_01'
 import { FLOOR_TWO } from './floor_02'
 import { FLOOR_FIVE } from './floor_05'
+import { FLOOR_SIX } from './floor_06'
 import { SOCIAL } from './social'
 
-export const DICTIONARIES = [COMMON, FLOOR_ONE, FLOOR_TWO, FLOOR_FIVE, SOCIAL]
+export const DICTIONARIES = [COMMON, FLOOR_ONE, FLOOR_TWO, FLOOR_FIVE, FLOOR_SIX, SOCIAL]

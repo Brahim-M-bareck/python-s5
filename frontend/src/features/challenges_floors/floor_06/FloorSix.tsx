@@ -1,0 +1,35 @@
+/** Écran de l'étage 6 : relie le vestiaire, le fonds commun et le bilan. */
+
+import { Actions } from '../shared/Actions'
+import type { Session } from '../shared/api'
+import { RoomFrame } from '../shared/RoomFrame'
+import type { BaseView, GameEvent } from '../shared/types'
+import { useRoom } from '../shared/useRoom'
+import { describe, note } from './describe'
+import { PlayerCard, TopBar } from './Hud'
+import { SummaryScreen } from './SummaryScreen'
+import type { FloorSixView } from './types'
+
+const load = async (parent: HTMLElement) => (await import('./scene')).startScene(parent)
+const canWalk = () => false // on se déplace par les actions
+
+interface Props {
+  session: Session
+  view: FloorSixView
+  opening: GameEvent[]
+  replay: boolean
+  onMoved: (view: BaseView) => void
+  onQuit: () => void
+}
+
+export function FloorSix({ view: initial, onQuit, ...game }: Props) {
+  const room = useRoom({ ...game, view: initial, load, describe, note, canWalk })
+  const { view } = room
+  if (view.phase === 'finished' && !room.busy) return <SummaryScreen view={view} onRestart={onQuit} />
+  return (
+    <RoomFrame {...room} onNext={room.next} onQuit={onQuit} top={<TopBar view={view} notes={room.notes} />}>
+      <PlayerCard view={view} />
+      <Actions options={view.options} onHover={room.highlight} onChoose={room.choose} />
+    </RoomFrame>
+  )
+}
