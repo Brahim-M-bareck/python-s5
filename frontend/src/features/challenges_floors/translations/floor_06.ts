@@ -24,7 +24,5 @@ export const FLOOR_SIX: Translations = {
   // --- Bilan ---
   'La pénalité vous a pris': ['The penalty took you', 'أخذتك العقوبة'],
   '[who:Protégé|Protégée]': ['Protected', '[who:محميّ|محميّة]'],
-  'L’étage 7 n’est pas encore ouvert. La suite arrive bientôt.': [
-    'Floor 7 is not open yet. More is coming soon.', 'الطابق السابع لم يُفتح بعد. البقية قريبًا.',
-  ],
+  'Monter à l’étage 7': ['Go up to floor 7', 'الصعود إلى الطابق السابع'],
 }
