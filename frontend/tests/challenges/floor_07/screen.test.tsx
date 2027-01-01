@@ -68,7 +68,7 @@ describe('écran du Tribunal', () => {
     expect(html).toContain({ fr: 'Scrutin secret', en: 'Secret ballot', ar: 'اقتراع سري' }[language])
   })
 
-  it.each<Language>(['fr', 'en', 'ar'])('affiche le verdict sans bouton vers le huitième étage en %s', (language) => {
+  it.each<Language>(['fr', 'en', 'ar'])('affiche le verdict et respecte l’autorisation 7→8 en %s', (language) => {
     setLanguage(language)
     const v = view(true)
     const html = renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} />)
@@ -76,6 +76,13 @@ describe('écran du Tribunal', () => {
     expect(html).toContain('100 → 100')
     expect(html.match(/<button/g)).toHaveLength(4) // trois langues et recommencer
     expect(html).not.toContain('f5ve')
+    v.can_continue = true
+    const allowed = renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} onContinue={async () => undefined} />)
+    expect(allowed.match(/<button/g)).toHaveLength(5)
+    expect(allowed).toContain({ fr: 'Monter à l’étage 8', en: 'Go up to floor 8', ar: 'الصعود إلى الطابق الثامن' }[language])
+    v.summary!.game_over = true
+    const eliminated = renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} onContinue={async () => undefined} />)
+    expect(eliminated.match(/<button/g)).toHaveLength(4)
   })
 
   it('accorde le verdict féminin et signale la fin pour le joueur éliminé', () => {

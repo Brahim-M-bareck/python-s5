@@ -1,0 +1,31 @@
+.f08-reading {
+  max-block-size: 32vh;
+  max-inline-size: 48rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-inline-end: 0.6rem;
+  text-align: start;
+}
+
+.f08-player { max-width: min(480px, 44vw); }
+.f08-player > div { min-inline-size: 0; }
+.f08-actions { flex: 0 1 min(480px, 42vw); max-block-size: 42vh; overflow: auto; }
+.f08-actions .actions { max-width: none; }
+
+@media (max-width: 900px), (max-height: 520px) {
+  .f08-player { max-width: none; flex: 1 1 100%; }
+  .f08-actions { flex: 1 1 100%; max-block-size: 28vh; }
+  .f08-reading { max-block-size: 22vh; }
+}
+
+.f08-reading h2 { font-size: 1rem; }
+.f08-reading p { line-height: 1.65; margin-block: 0.6rem; }
+.f08-reading details { margin-block: 0.65rem; }
+.f08-reading summary, .f08-stations summary { cursor: pointer; }
+.f08-reading summary:focus-visible, .f08-stations summary:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 3px;
+}
+.f08-stations { max-block-size: 24vh; overflow: auto; text-align: start; }
+.summary > .f08-reading { max-block-size: none; margin: 1rem auto; }
+.summary > .f08-stations { max-inline-size: 48rem; margin-inline: auto; }

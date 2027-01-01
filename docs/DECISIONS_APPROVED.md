@@ -219,3 +219,45 @@ Phase 0 contracts; Phase R (`docs/phases/README.md`) consolidates them.
 
 `docs/phases/README.md` now records the floors 1–4 prototypes and adds Phase R (consolidation)
 before any new floor work. New floors (5–10) follow `docs/specs/FLOOR-CONTRACT.md`.
+
+---
+
+## 6. Floor-8 prototype decisions recorded on 2027-01-01
+
+The project owner confirmed integrator approval to follow the F07 prototype precedent and
+explicitly authorized updating P3-F08 and related documentation. `P3-F08` is marked
+`PROTOTYPE` for this approved scope. The owner subsequently approved the four dossier texts
+and station mapping before implementation (same date); consistency with the character profiles
+and narrative was checked before use. P2-01/P2-02 are deferred for this
+prototype only. The final ten-floor product and its target-platform requirements are unchanged.
+
+- Four fixed, server-side dossiers map to the four stations and characters. The existing YAML
+  narrative fragments remain the public activation content. The authored dossiers concern the
+  gap between initial consent and the experiment; they are not exports of secret objectives,
+  agent memories, raw `world_facts` or LLM data (D08/D09).
+- Only a dossier's owner may publish it, after reading it. Reading does not require station
+  activation. A direct, permanent, non-transferable grant authorizes reading only; it does not
+  automatically read or publish anything.
+- An eliminated character's unpublished dossier is sealed, including for grantees. Already
+  published dossiers stay public; prior event audiences remain frozen (D17).
+- Audiences: read → reader only; grant → owner and grantee; activation/publication → public;
+  rejection → requester only. Authorized private dossier content is delivered through projection,
+  not through events stored in sessionStorage and not in the frontend bundle. Dossier translations
+  also stay server-side; French remains the source language, with EN/AR catalogues (§5.1).
+- Maintain a local read log. Validate actions against the start-of-turn state, count duplicates
+  once, then check completion. Agent policy must allow an opportunity to read before rushing
+  three station activations; this adds no new player-action restriction or success threshold.
+- Preserve the incoming campaign carry and prepare an F08 handoff including actual publications.
+  Until the real F09 exists, F08 ends at its summary. This approved temporary slice boundary is
+  neither campaign victory nor a floor-9 arrival stub. Final delivery requires normal/rescue
+  survivor transitions into the real floor 9 (D12/D13).
+
+The exact allowed files, local audience table, handoff obligations and tests are recorded in
+`docs/phases/phase-3/P3-F08.md`. Shared schemas, content YAML and toolchain remain unchanged in
+this prototype. No outstanding D01/D02 PENDING proposal is resolved by these decisions.
+
+Approved mapping: `station_victor` → Victor (Les limites de la prévision), `station_lena` →
+Lena (Les limites de l'autonomie), `station_adrian` → Adrian (Les limites de l'influence),
+`station_emma` → Emma (Les limites du soin). Each uses the corresponding fragment in the
+existing YAML order. The approved dossier content is rendered as French source with backend-only
+EN/AR translations; publication of Adrian's dossier does not constitute proof of manipulation.

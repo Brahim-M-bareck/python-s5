@@ -1,4 +1,4 @@
-"""Rejeu, vrais actes à l'étage 5, passage 6→7 et arrêt de la tranche jouable."""
+"""Rejeu, vrais actes à l'étage 5, passages 6→7→8 et préservation des survivants."""
 
 from copy import deepcopy
 
@@ -11,6 +11,7 @@ from axiome.features.challenges_floors.floor_06.handoff import carry_to_floor_se
 from axiome.features.challenges_floors.floor_07 import FloorSevenGame, agents
 from axiome.features.challenges_floors.floor_07.handoff import carry_to_floor_eight
 from axiome.features.challenges_floors.floor_07.projection import player_view
+from axiome.features.challenges_floors.floor_08 import FloorEightGame
 from axiome.features.challenges_floors.session.campaign import NEXT_FLOOR, Campaign
 
 from .helpers import CHARACTERS, carry, game
@@ -61,9 +62,22 @@ def test_floor_six_transition_preserves_survivors_resources_and_flags(
         assert state.members[who].inventory == outgoing["characters"][who]["inventory"]
     while not campaign._floor.finished:
         campaign.play(agents.choose(state, player))
-    assert campaign.view()["can_continue"] is False
-    with pytest.raises(IllegalAction):
+    if campaign._floor.player_eliminated:
+        assert campaign.view()["can_continue"] is False
+        with pytest.raises(IllegalAction):
+            campaign.play(NEXT_FLOOR)
+    else:
+        outgoing8 = carry_to_floor_eight(state)
+        before8 = campaign.version
+        assert campaign.can_continue
         campaign.play(NEXT_FLOOR)
+        assert isinstance(campaign._floor, FloorEightGame)
+        assert campaign.version == before8 + 1
+        assert campaign._floor.state.flags == outgoing8["flags"]
+        for who in CHARACTERS:
+            assert campaign._floor.state.members[who].integrity == outgoing8["characters"][who][
+                "integrity"
+            ]
 
 
 def test_eliminated_player_cannot_leave_floor_six(monkeypatch):

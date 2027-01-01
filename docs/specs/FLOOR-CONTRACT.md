@@ -222,12 +222,24 @@ class CampaignCarry:
 
 ## 10. Adding floor 5 (and every later floor)
 
-Floors 5–7 were added this way (prototypes, `P3-F05`, `P3-F06`, `P3-F07`); floor 7 is now
-the end of the playable slice. Floor 6 enters floor 7 through its unchanged
-`floor_06/handoff.py::carry_to_floor_seven`. Floor 7's `can_leave` remains false until floor 8
-exists; `floor_07/handoff.py::carry_to_floor_eight` forwards characters, earlier flags and only
+Floors 5–8 were added this way (prototypes, `P3-F05`–`P3-F08`; F08 is in the working tree,
+not committed). Floor 8 is now the end of the playable slice. Floor 6 enters floor 7 through
+its unchanged `floor_06/handoff.py::carry_to_floor_seven`. Floor 7 enters floor 8 after its
+summary if the player survives; `floor_07/handoff.py::carry_to_floor_eight` forwards characters,
+earlier flags and only
 `f07.verdict` / `f07.convicted` as new facts. The approved local evidence contract and privacy
 exception for the player's own known evidence are recorded in `docs/phases/phase-3/P3-F07.md`.
+
+On 2027-01-01 the owner confirmed integrator approval for F08 to follow this prototype shape
+(`docs/DECISIONS_APPROVED.md` §6). The scope and allowed integration files are recorded in
+`docs/phases/phase-3/P3-F08.md`; the owner approved dossier text and station mapping before
+implementation. 7→8 consumes the unchanged F07 carry. Floor 8 is the temporary end of the
+playable slice, with `can_leave=False` until the real floor 9 exists. Its handoff preserves
+resources/earlier flags and actual F08 publications, with private read logs and grant records
+remaining server-side (only a player's own grants are projected). Private dossier bodies
+come only through authorized projection, not pending events or the frontend bundle. No
+campaign victory, arrival stub or automatic disclosure follows from this temporary boundary.
+
 Each line below is an existing integration seam; use the new floor's number in its paths.
 
 | Step | File | What |

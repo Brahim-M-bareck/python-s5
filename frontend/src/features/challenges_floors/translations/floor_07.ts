@@ -13,7 +13,5 @@ export const FLOOR_SEVEN: Translations = {
   'Votre participation à l’expérience est terminée.': [
     'Your participation in the experiment has ended.', 'انتهت مشاركتك في التجربة.',
   ],
-  'L’étage 8 n’est pas encore ouvert. La suite arrive bientôt.': [
-    'Floor 8 is not open yet. More is coming soon.', 'الطابق الثامن لم يُفتح بعد. البقية قريبًا.',
-  ],
+  'Monter à l’étage 8': ['Go up to floor 8', 'الصعود إلى الطابق الثامن'],
 }

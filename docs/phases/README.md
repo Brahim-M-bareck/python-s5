@@ -12,7 +12,7 @@
 | Phase 0 | Frozen shared foundation, approved contracts, specs, toolchain, types and mocks | 9 | 1 / 8 / 0 / 0 |
 | Phase 1 | Core engine, DB, API/WS, worker, LLM/agents, perception, client shell (9 parallel tracks) | 9 | 0 / 0 / 9 / 0 |
 | Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (P2-03 merged into R-04; 2 still blocked) | 9 | 0 / 1 / 5 / 2 |
-| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 5 / 0 + 6 PROTOTYPE (F01, F02, F04, F05, F06, F07) |
+| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 4 / 0 + 7 PROTOTYPE (F01, F02, F04, F05, F06, F07, F08; F08 in working tree, not committed) |
 | Phase 4 | Full 10-floor E2E, performance, reliability, privacy, deployment, balance, docs (7 unblocked + 1 blocked) | 8 | 0 / 0 / 7 / 1 |
 
 **Parallel capacity:** after Phase 0, Phase 1 has **9 disjoint parallel tracks**, Phase 2 has **6 unblocked parallel tasks** (plus 2 blocked; P2-03 merged into R-04), Phase 3 has **10 parallel tracks** in the target plan (floor 7's approved local prototype no longer waits on D07), and Phase 4 has **7 unblocked parallel tasks** (plus 1 blocked). No phase requires fewer than 6 parallel contributors; no two parallel tasks edit the same file.
@@ -80,7 +80,7 @@ same day are in `docs/DECISIONS_APPROVED.md` §5.
 | `P3-F05` | Floor 5 — Le Labyrinthe (paired_console) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F06` | Floor 6 — La Pénurie (protection_allocation) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F07` | Floor 7 — Le Tribunal (evidence_trial) | `PROTOTYPE` | Floors 5–6 prototype; `P2-01`/`P2-02` deferred | OpenCode — feature/floors-7-8 |
-| `P3-F08` | Floor 8 — La Vérité (station_reveal) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
+| `P3-F08` | Floor 8 — La Vérité (station_reveal) | `PROTOTYPE` (implemented, not committed) | Floor 7 prototype; `P2-01`/`P2-02` deferred | OpenCode — feature/floors-7-8 |
 | `P3-F09` | Floor 9 — Le Sacrifice (energy_contribution) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F10` | Floor 10 — Le Jugement (final_vote) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-10` | D07 structured incitement and evidence chain | `WAITING` | `P2-05`, `P2-06` | Unclaimed |
@@ -228,8 +228,9 @@ flowchart TD
   P2_02 --> P3_F06
   P2_01 --> P3_F07
   P2_02 --> P3_F07
-  P2_01 --> P3_F08
-  P2_02 --> P3_F08
+   P3_F07 --> P3_F08
+   P2_01 -. target platform, deferred for prototype .-> P3_F08
+   P2_02 -. target platform, deferred for prototype .-> P3_F08
   P2_01 --> P3_F09
   P2_02 --> P3_F09
   P2_01 --> P3_F10
