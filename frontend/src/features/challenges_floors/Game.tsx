@@ -1,4 +1,4 @@
-/** La partie entière : choix du personnage, étages 1 et 2, puis étages 3 et 4. */
+/** La partie entière : choix du personnage, étages 1 et 2, étages 3 et 4, puis étage 5. */
 
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { FloorOne } from './floor_01/FloorOne'
@@ -6,6 +6,8 @@ import type { FloorOneView } from './floor_01/types'
 import { FloorTwo } from './floor_02/FloorTwo'
 import { FloorThree } from './floor_03/FloorThree'
 import { FloorFour } from './floor_04/FloorFour'
+import { FloorFive } from './floor_05/FloorFive'
+import type { FloorFiveView } from './floor_05/types'
 import type { FloorTwoView } from './floor_02/types'
 import {
   ApiError, createGame, forgetSession, pendingEvents, playPlan, playTurn, readGame, savedSession, type Session,
@@ -19,8 +21,8 @@ import { ALREADY_PLAYED } from './shared/useRoom'
 import type { PublicState, TalkReply } from './social/types'
 import './shared/game.css'
 
-type Floors34View = PublicState & { floor: 3 | 4; version: number }
-type View = FloorOneView | FloorTwoView | Floors34View
+type Floors34View = PublicState & { floor: 3 | 4; version: number; can_continue?: boolean }
+type View = FloorOneView | FloorTwoView | Floors34View | FloorFiveView
 type EarlyView = FloorOneView | FloorTwoView
 interface Playing {
   session: Session
@@ -43,7 +45,7 @@ export function Game() {
   const resume = useCallback(async (session: Session) => {
     try {
       const { state } = await readGame<View>(session)
-      const opening = state.floor >= 3 ? [] : pendingEvents(session, state.version)
+      const opening = state.floor === 3 || state.floor === 4 ? [] : pendingEvents(session, state.version)
       setPlaying({ session, view: state, opening, replay: true })
       setResuming(null)
     } catch (reason) {
@@ -82,7 +84,7 @@ export function Game() {
 
   /** La partie a avancé sans cette page : on rejoint son étage et on le dit au joueur. */
   const moveTo = (session: Session, view: View) => {
-    const opening = view.floor >= 3 ? [] : [notice(ALREADY_PLAYED), ...pendingEvents(session, view.version)]
+    const opening = view.floor === 3 || view.floor === 4 ? [] : [notice(ALREADY_PLAYED), ...pendingEvents(session, view.version)]
     setPlaying({ session, view, opening, replay: true })
   }
 
@@ -93,7 +95,7 @@ export function Game() {
     const { session } = playing
     try {
       const { events, state } = await playTurn<View>(session, 'next_floor', version)
-      setPlaying({ session, view: state, opening: state.floor >= 3 ? [] : events, replay: false })
+      setPlaying({ session, view: state, opening: state.floor === 3 || state.floor === 4 ? [] : events, replay: false })
     } catch (reason) {
       if (!(reason instanceof ApiError) || reason.code !== 'STATE_CONFLICT') throw reason
       moveTo(session, (await readGame<View>(session)).state)
@@ -204,7 +206,9 @@ export function Game() {
     3: () => socialRoot(<FloorThree key={`${session.gameId}-3`} {...social}
       onSubmit={(c, p, d, pz) => void submitFloor3(c, p, d, pz)} />),
     4: () => socialRoot(<FloorFour key={`${session.gameId}-4`} {...social}
-      onSubmit={(a, d) => void submitFloor4(a, d)} />),
+      onSubmit={(a, d) => void submitFloor4(a, d)}
+      onContinue={view.can_continue ? () => void climb(view.version) : undefined} />),
+    5: () => <FloorFive key={`${session.gameId}-5`} {...room} view={view as FloorFiveView} />,
   }
   const screen = SCREENS[view.floor]
   return screen ? screen() : <main className="select"><p role="alert">{say('Cet étage n’est pas encore jouable.')}</p></main>

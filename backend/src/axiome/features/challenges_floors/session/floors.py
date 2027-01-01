@@ -16,6 +16,8 @@ from ..floor_02.engine import FloorTwoGame
 from ..floor_02.handoff import carry_to_floor_three
 from ..floor_02.projection import player_view as view_floor_two
 from ..floor_02.state import CarryOver
+from ..floor_05.engine import FloorFiveGame
+from ..floor_05.projection import player_view as view_floor_five
 from .decision_log import DecisionLog
 from .social_floors import Floor3Game, Floor4Game
 
@@ -71,6 +73,41 @@ def _enter_floor_three(previous: FloorTwoGame, context: CampaignContext) -> Floo
     )
 
 
+def _floor_four_survived(game: Floor4Game, context: CampaignContext) -> bool:
+    return game.finished and not game.state.chars[context.player].eliminated
+
+
+def _enter_floor_five(previous: Floor4Game, context: CampaignContext) -> FloorGame:
+    """Fin de l'étage 4 -> arrivée à l'étage 5 : tous les survivants montent (GDD, D13).
+
+    Les relations restent en D11 (nombres serveur seulement) ; les cellules d'énergie achetées
+    et non déposées traversent les étages (NARRATIVE §04) : l'étage 4 les tient déjà dans
+    `inventory["energy_cell"]` (et en double dans `energy_cells`, qu'on ne rajoute donc pas).
+    """
+    session = previous.state
+    handoff = session.floor5_handoff or {}
+    characters = {}
+    for role, c in session.chars.items():
+        inventory = dict(c.inventory)
+        characters[role] = {
+            "integrity": c.integrity,
+            "credits": c.credits,
+            "inventory": inventory,
+            "eliminated": c.eliminated,
+            "relations": {
+                target: {
+                    "trust": rel.trust,
+                    "affinity": rel.affinity,
+                    "suspicion": rel.suspicion,
+                    "hostility": rel.hostility,
+                }
+                for target, rel in c.relations.items()
+            },
+        }
+    carry = {"characters": characters, "emergency_exit": bool(handoff.get("emergency_exit"))}
+    return FloorFiveGame(context.player, context.seed, carry, base_version=previous.version + 1)
+
+
 REGISTRY: dict[type, FloorEntry] = {
     FloorOneGame: FloorEntry(
         view=lambda game: {"floor": 1, **view_floor_one(game)},
@@ -91,11 +128,18 @@ REGISTRY: dict[type, FloorEntry] = {
         accepts_intents=True,
         auto_advance=True,
     ),
-    # Fin de la tranche jouable : l'étage 5 s'ajoutera ici (enter_next) avec sa fonction d'entrée.
     Floor4Game: FloorEntry(
         view=lambda game: game.view(),
-        can_leave=lambda game, context: False,
+        # D02 : un joueur éliminé à l'étage 4 termine la partie ; sinon tous les survivants
+        # montent, réacteur plein ou sortie de secours.
+        can_leave=_floor_four_survived,
+        enter_next=_enter_floor_five,
         accepts_intents=True,
+    ),
+    # Fin de la tranche jouable : l'étage 6 s'ajoutera ici (enter_next, `floor_05/handoff.py`).
+    FloorFiveGame: FloorEntry(
+        view=view_floor_five,
+        can_leave=lambda game, context: False,
     ),
 }
 

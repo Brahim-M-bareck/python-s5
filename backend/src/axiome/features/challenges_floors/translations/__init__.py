@@ -8,11 +8,19 @@ doit être recopié exactement depuis le fichier d'origine : c'est la clé. Les 
     floor_01.py   l'étage 1
     floor_02.py   l'étage 2
     floor_03.py   l'étage 3 (indices et échanges d'indices)
+    floor_05.py   l'étage 5
     social.py     les négociations des étages 3-4
 
 Pour ajouter un étage, on ajoute son fichier ici. Les tests signalent toute phrase oubliée.
 """
 
-from . import common, floor_01, floor_02, floor_03, social
+from . import common, floor_01, floor_02, floor_03, floor_05, social
 
-DICTIONARIES = (common.TEXTS, floor_01.TEXTS, floor_02.TEXTS, floor_03.TEXTS, social.TEXTS)
+DICTIONARIES = (
+    common.TEXTS,
+    floor_01.TEXTS,
+    floor_02.TEXTS,
+    floor_03.TEXTS,
+    floor_05.TEXTS,
+    social.TEXTS,
+)

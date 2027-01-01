@@ -12,7 +12,7 @@
 | Phase 0 | Frozen shared foundation, approved contracts, specs, toolchain, types and mocks | 9 | 1 / 8 / 0 / 0 |
 | Phase 1 | Core engine, DB, API/WS, worker, LLM/agents, perception, client shell (9 parallel tracks) | 9 | 0 / 0 / 9 / 0 |
 | Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (P2-03 merged into R-04; 2 still blocked) | 9 | 0 / 1 / 5 / 2 |
-| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 8 / 0 + 3 PROTOTYPE (F01, F02, F04) |
+| Phase 3 | All remaining 9 floors (1, 2, 4–10), D07 incitement, audio (10 parallel, not gated on D03 PENDING) | 11 | 0 / 0 / 7 / 0 + 4 PROTOTYPE (F01, F02, F04, F05) |
 | Phase 4 | Full 10-floor E2E, performance, reliability, privacy, deployment, balance, docs (7 unblocked + 1 blocked) | 8 | 0 / 0 / 7 / 1 |
 
 **Parallel capacity:** after Phase 0, Phase 1 has **9 disjoint parallel tracks**, Phase 2 has **6 unblocked parallel tasks** (plus 2 blocked; P2-03 merged into R-04), Phase 3 has **10 parallel tasks** (9 floor tasks + D07/audio, with floor 7 waiting on D07), and Phase 4 has **7 unblocked parallel tasks** (plus 1 blocked). No phase requires fewer than 6 parallel contributors; no two parallel tasks edit the same file.
@@ -77,7 +77,7 @@ same day are in `docs/DECISIONS_APPROVED.md` §5.
 | `P3-F01` | Floor 1 — Le Réveil (fragment_collection) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F02` | Floor 2 — Les Secrets (document_verification) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F04` | Floor 4 — Le Marché (market_deposit) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
-| `P3-F05` | Floor 5 — Le Labyrinthe (paired_console) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
+| `P3-F05` | Floor 5 — Le Labyrinthe (paired_console) | `PROTOTYPE` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F06` | Floor 6 — La Pénurie (protection_allocation) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
 | `P3-F07` | Floor 7 — Le Tribunal (evidence_trial) | `WAITING` | `P2-01`, `P2-02`, `P3-10` | Unclaimed |
 | `P3-F08` | Floor 8 — La Vérité (station_reveal) | `WAITING` | `P2-01`, `P2-02` | Unclaimed |
