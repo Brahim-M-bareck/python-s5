@@ -8,6 +8,8 @@ import { FloorThree } from './floor_03/FloorThree'
 import { FloorFour } from './floor_04/FloorFour'
 import { FloorFive } from './floor_05/FloorFive'
 import type { FloorFiveView } from './floor_05/types'
+import { FloorSix } from './floor_06/FloorSix'
+import type { FloorSixView } from './floor_06/types'
 import type { FloorTwoView } from './floor_02/types'
 import {
   ApiError, createGame, forgetSession, pendingEvents, playPlan, playTurn, readGame, savedSession, type Session,
@@ -22,7 +24,7 @@ import type { PublicState, TalkReply } from './social/types'
 import './shared/game.css'
 
 type Floors34View = PublicState & { floor: 3 | 4; version: number; can_continue?: boolean }
-type View = FloorOneView | FloorTwoView | Floors34View | FloorFiveView
+type View = FloorOneView | FloorTwoView | Floors34View | FloorFiveView | FloorSixView
 type EarlyView = FloorOneView | FloorTwoView
 interface Playing {
   session: Session
@@ -208,7 +210,8 @@ export function Game() {
     4: () => socialRoot(<FloorFour key={`${session.gameId}-4`} {...social}
       onSubmit={(a, d) => void submitFloor4(a, d)}
       onContinue={view.can_continue ? () => void climb(view.version) : undefined} />),
-    5: () => <FloorFive key={`${session.gameId}-5`} {...room} view={view as FloorFiveView} />,
+    5: () => <FloorFive key={`${session.gameId}-5`} {...room} view={view as FloorFiveView} onClimb={climb} />,
+    6: () => <FloorSix key={`${session.gameId}-6`} {...room} view={view as FloorSixView} />,
   }
   const screen = SCREENS[view.floor]
   return screen ? screen() : <main className="select"><p role="alert">{say('Cet étage n’est pas encore jouable.')}</p></main>

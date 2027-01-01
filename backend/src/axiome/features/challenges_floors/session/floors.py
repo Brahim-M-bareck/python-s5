@@ -17,7 +17,10 @@ from ..floor_02.handoff import carry_to_floor_three
 from ..floor_02.projection import player_view as view_floor_two
 from ..floor_02.state import CarryOver
 from ..floor_05.engine import FloorFiveGame
+from ..floor_05.handoff import carry_to_floor_six
 from ..floor_05.projection import player_view as view_floor_five
+from ..floor_06.engine import FloorSixGame
+from ..floor_06.projection import player_view as view_floor_six
 from .decision_log import DecisionLog
 from .social_floors import Floor3Game, Floor4Game
 
@@ -108,6 +111,16 @@ def _enter_floor_five(previous: Floor4Game, context: CampaignContext) -> FloorGa
     return FloorFiveGame(context.player, context.seed, carry, base_version=previous.version + 1)
 
 
+def _floor_five_survived(game: FloorFiveGame, context: CampaignContext) -> bool:
+    """Consoles allumées ou sortie de secours : tous les survivants montent (D12, D13)."""
+    return game.finished and not game.player_eliminated
+
+
+def _enter_floor_six(previous: FloorFiveGame, context: CampaignContext) -> FloorGame:
+    carry = carry_to_floor_six(previous.state)
+    return FloorSixGame(context.player, context.seed, carry, base_version=previous.version + 1)
+
+
 REGISTRY: dict[type, FloorEntry] = {
     FloorOneGame: FloorEntry(
         view=lambda game: {"floor": 1, **view_floor_one(game)},
@@ -136,9 +149,14 @@ REGISTRY: dict[type, FloorEntry] = {
         enter_next=_enter_floor_five,
         accepts_intents=True,
     ),
-    # Fin de la tranche jouable : l'étage 6 s'ajoutera ici (enter_next, `floor_05/handoff.py`).
     FloorFiveGame: FloorEntry(
         view=view_floor_five,
+        can_leave=_floor_five_survived,
+        enter_next=_enter_floor_six,
+    ),
+    # Fin de la tranche jouable : l'étage 7 s'ajoutera ici (`floor_06/handoff.py`).
+    FloorSixGame: FloorEntry(
+        view=view_floor_six,
         can_leave=lambda game, context: False,
     ),
 }

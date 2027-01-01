@@ -48,11 +48,14 @@ describe('écran de l’étage 5', () => {
     if (language === 'fr') expect(html).toContain('refusé')
   })
 
-  it('affiche le bilan sans bouton pour l’étage 6', () => {
+  it('propose de monter à l’étage 6 seulement si le serveur le permet', () => {
     setLanguage('fr')
-    const html = renderToStaticMarkup(<SummaryScreen view={view(true)} onRestart={() => undefined} />)
+    const climb = async () => undefined
+    const html = renderToStaticMarkup(<SummaryScreen view={view(true)} onRestart={() => undefined} onContinue={climb} />)
     expect(html).toContain('100 → 100')
-    expect(html).toContain('L’étage 6 n’est pas encore ouvert')
+    expect(html).toContain('Monter à l’étage 6')
+    expect(renderToStaticMarkup(<SummaryScreen view={view(true)} onRestart={() => undefined} />))
+      .not.toContain('Monter à l’étage 6')
   })
 
   it('attend le joueur sur les faits importants et note les autres', () => {
