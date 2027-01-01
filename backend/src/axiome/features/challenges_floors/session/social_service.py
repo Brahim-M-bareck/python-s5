@@ -42,6 +42,7 @@ from ..floor_04 import turn as floor4_turn
 from ..floor_04.handoff import floor5_handoff
 from ..floor_04.projection import public_projection as floor4_projection
 from ..floor_04.rules import Floor4Handler, Floor4State
+from .decision_log import DecisionLog
 from .llm_adapter import _read_dotenv, adapter_from_env
 from .repositories import InMemoryRepository, SessionRepository, SqliteRepository
 
@@ -101,8 +102,15 @@ def _repository_from_env() -> SessionRepository:
 
 
 class CampaignService:
-    def __init__(self, repository: SessionRepository | None = None, agents=None, llm_adapter="env"):
+    def __init__(
+        self,
+        repository: SessionRepository | None = None,
+        agents=None,
+        llm_adapter="env",
+        decisions: DecisionLog | None = None,
+    ):
         self.llm = adapter_from_env() if llm_adapter == "env" else llm_adapter
+        self.decisions = decisions  # R-08b: record live proposals, feed them back on replay
         self.repo = repository if repository is not None else _repository_from_env()
         self.agents = agents or DeterministicAgents()
         self.f3 = Floor3Handler()
@@ -290,15 +298,25 @@ class CampaignService:
         """
 
         def decide(deterministic: dict[str, Any]) -> dict[str, Any]:
-            if self.llm is None or not deterministic:
+            log = self.decisions
+            replaying = log is not None and log.replaying
+            if (self.llm is None and not replaying) or not deterministic:
                 s.fallback_proposals += len(deterministic)
                 return dict(deterministic)
+            if replaying:
+                provider, model = log.provider, log.model
+            else:
+                provider, model = self.llm.provider_label, self.llm.model
 
             def one(actor: str) -> Any:
                 observation = {**agent_observation(s, actor), **context()}
                 if floor == 3:
                     observation["instruction_competitive"] = floor3_turn.LLM_INSTRUCTION
-                proposal = accept(actor, ask(observation))
+                if log is None:
+                    raw = ask(observation)
+                else:  # replay answers from the save and never calls the model
+                    raw = log.ask(f"{floor}:{actor}", lambda: ask(observation))
+                proposal = accept(actor, raw)
                 source = "llm" if proposal else "fallback"
                 if proposal:
                     s.llm_proposals += 1
@@ -312,8 +330,8 @@ class CampaignService:
                         "type": "LLM_PROPOSAL",
                         "actor": actor,
                         "floor": floor,
-                        "provider": self.llm.provider_label,
-                        "model": self.llm.model,
+                        "provider": provider,
+                        "model": model,
                         "source": source,
                         "audience": [actor],  # private audit only
                     }

@@ -2,8 +2,9 @@
 
 Both floors share one `Session` (one id, one token, one save stream): `Floor3Game` plays until the
 floor-3 door resolves, then the campaign moves on by itself to `Floor4Game` (no `next_floor`
-action, D13 normal transition). Agents are strictly deterministic here (`llm_adapter=None`) so
-`seed + actions` replays the same state after a reload (FLOOR-CONTRACT §6).
+action, D13 normal transition). Agents are deterministic unless the server configured an LLM;
+its proposals are recorded per action (`session/decision_log.py`), so `seed + actions +
+decisions` replays the same state after a reload without calling the model (FLOOR-CONTRACT §6).
 
 What floor 2 hands over (D11 relations, credits, survivors) is built by floor 2 itself:
 `floor_02/handoff.py` (R-05).
@@ -14,6 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..common.options import IllegalAction
+from .decision_log import DecisionLog
 from .repositories import InMemoryRepository
 from .social_service import CampaignService, Session
 
@@ -30,12 +32,24 @@ _MAX_FLOOR4_ACTIONS = 8
 class SocialTable:
     """The service, the session id and the action counter shared by floors 3 and 4."""
 
-    def __init__(self, player: str, previous: dict[str, Any], game_id: str, base_version: int):
+    def __init__(
+        self,
+        player: str,
+        previous: dict[str, Any],
+        game_id: str,
+        base_version: int,
+        llm: Any = None,
+        decisions: DecisionLog | None = None,
+    ):
         self.player = player
         self.game_id = game_id
         self.base_version = base_version
         self.actions = 0  # each accepted intent adds exactly one to the version
-        self.service = CampaignService(llm_adapter=None, repository=InMemoryRepository())
+        # Agents ask the LLM only when the server configured one; every proposal is recorded
+        # in `decisions` so a reload replays it without calling the model (R-08b).
+        self.service = CampaignService(
+            llm_adapter=llm, repository=InMemoryRepository(), decisions=decisions
+        )
         self.service.create_session(player, previous, session_id=game_id)
 
     @property
@@ -135,9 +149,15 @@ class Floor3Game(_SocialFloor):
     turn_kind = "floor3_turn"
 
     def __init__(
-        self, player: str, previous: dict[str, Any], game_id: str, base_version: int
+        self,
+        player: str,
+        previous: dict[str, Any],
+        game_id: str,
+        base_version: int,
+        llm: Any = None,
+        decisions: DecisionLog | None = None,
     ) -> None:
-        super().__init__(SocialTable(player, previous, game_id, base_version))
+        super().__init__(SocialTable(player, previous, game_id, base_version, llm, decisions))
 
     @property
     def finished(self) -> bool:

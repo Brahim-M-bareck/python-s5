@@ -47,6 +47,9 @@ class SavedGame:
     player: str
     seed: int
     actions: list[str | dict[str, Any]] = field(default_factory=list)
+    # R-08b : propositions LLM acceptées, par version de l'action qui les a produites.
+    # Côté serveur seulement ; absentes quand les agents sont déterministes.
+    decisions: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 class GameStore(Protocol):
@@ -115,9 +118,13 @@ class NewGame:
 class GameService:
     """Opérations offertes aux routes HTTP."""
 
-    def __init__(self, store: GameStore) -> None:
-        """Prépare le service au-dessus d'un stockage, sans charger aucune partie."""
+    def __init__(self, store: GameStore, llm: Any = None) -> None:
+        """Prépare le service au-dessus d'un stockage, sans charger aucune partie.
+
+        `llm` : adaptateur configuré par le serveur, ou None (agents déterministes).
+        """
         self._store = store
+        self._llm = llm
         self._live: dict[str, Campaign] = {}  # parties déjà reconstruites
         self._lock = Lock()  # deux requêtes ne jouent jamais le même tour ensemble
 
@@ -126,7 +133,7 @@ class GameService:
         token = secrets.token_urlsafe(32)
         chosen_seed = secrets.randbits(48) if seed is None else seed
         game_id = str(uuid4())
-        game = Campaign(player, chosen_seed, game_id=game_id)
+        game = Campaign(player, chosen_seed, game_id=game_id, llm=self._llm)
         saved = SavedGame(game_id, _hash(token), player, chosen_seed)
         with self._lock:
             self._save(saved)
@@ -153,6 +160,7 @@ class GameService:
             try:
                 events = game.play(action)
             except IllegalAction:
+                game.take_decisions()  # a refused action keeps no LLM proposal
                 # Engines refuse before changing anything (social floors roll back through
                 # their snapshot), so the live game stays valid: no costly replay here.
                 raise
@@ -161,8 +169,12 @@ class GameService:
                 # the next request rebuilds it from the saved log.
                 self._live.pop(game_id, None)
                 raise
+            decisions = dict(saved.decisions)
+            record = game.take_decisions()
+            if record is not None:
+                decisions[str(game.version)] = record
             try:
-                self._save(replace(saved, actions=[*saved.actions, action]))
+                self._save(replace(saved, actions=[*saved.actions, action], decisions=decisions))
             except SaveFailed:
                 del self._live[game_id]
                 raise
@@ -184,15 +196,21 @@ class GameService:
         # Chaque action augmente la version de 1. Un écart signifie qu'un autre serveur a
         # joué sur la même sauvegarde : on repart alors du fichier.
         if game is None or game.version != len(saved.actions):
-            game = self._live[game_id] = _replay(saved)
+            game = self._live[game_id] = _replay(saved, self._llm)
         return game, saved
 
 
-def _replay(saved: SavedGame) -> Campaign:
-    """Reconstruit une partie en rejouant ses actions depuis la graine."""
-    game = Campaign(saved.player, saved.seed, game_id=saved.game_id)
+def _replay(saved: SavedGame, llm: Any = None) -> Campaign:
+    """Reconstruit une partie en rejouant ses actions depuis la graine.
+
+    Les propositions LLM enregistrées sont redonnées aux agents : le modèle n'est jamais
+    rappelé, et l'état reconstruit est identique (R-08b).
+    """
+    game = Campaign(saved.player, saved.seed, game_id=saved.game_id, llm=llm)
     for action in saved.actions:
+        game.replay_decisions(saved.decisions.get(str(game.version + 1)))
         game.play(action)
+        game.take_decisions()
     return game
 
 

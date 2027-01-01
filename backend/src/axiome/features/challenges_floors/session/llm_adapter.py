@@ -11,8 +11,8 @@ Values are read from the process environment, falling back to the project
 only *proposes* a decision inside an authorised observation; invalid output,
 timeout and outages fall back to the deterministic agent policy. A network
 call happens ONLY when LLM_PROVIDER=openai_compatible and a key+model are
-configured. Note: Groq's edge (Cloudflare) rejects Python-urllib's default
-User-Agent, so a browser UA header is sent.
+configured. Groq's edge (Cloudflare) rejects Python-urllib's default User-Agent, so the
+client names itself honestly instead of impersonating a browser.
 """
 
 from __future__ import annotations
@@ -26,10 +26,7 @@ from collections.abc import Callable
 
 logger = logging.getLogger("axiome.llm")  # provider, model and error kind only: never content
 
-_USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/131.0 Safari/537.36"
-)
+_USER_AGENT = "axiome-game/0.1 (+LLM adapter; server-side)"
 
 
 def _read_dotenv() -> dict:

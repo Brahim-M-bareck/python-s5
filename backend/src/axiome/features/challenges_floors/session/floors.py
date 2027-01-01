@@ -5,7 +5,7 @@ fonction d'entrée et une ligne dans `REGISTRY` ; `Campaign` ne change pas.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
@@ -16,6 +16,7 @@ from ..floor_02.engine import FloorTwoGame
 from ..floor_02.handoff import carry_to_floor_three
 from ..floor_02.projection import player_view as view_floor_two
 from ..floor_02.state import CarryOver
+from .decision_log import DecisionLog
 from .social_floors import Floor3Game, Floor4Game
 
 
@@ -26,6 +27,8 @@ class CampaignContext:
     player: str
     seed: int
     game_id: str | None = None
+    llm: Any = None  # server-configured adapter, or None: deterministic agents
+    decisions: DecisionLog = field(default_factory=DecisionLog)
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,8 @@ def _enter_floor_three(previous: FloorTwoGame, context: CampaignContext) -> Floo
         carry_to_floor_three(previous.state),
         game_id=context.game_id,
         base_version=previous.version + 1,
+        llm=context.llm,
+        decisions=context.decisions,
     )
 
 

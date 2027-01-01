@@ -16,8 +16,8 @@ NEXT_FLOOR = "next_floor"
 class Campaign:
     """Enchaîne les étages pour un même joueur et une même graine."""
 
-    def __init__(self, player: str, seed: int, game_id: str | None = None) -> None:
-        self._context = CampaignContext(player, seed, game_id)
+    def __init__(self, player: str, seed: int, game_id: str | None = None, llm: Any = None) -> None:
+        self._context = CampaignContext(player, seed, game_id, llm)
         self._floor: FloorGame = first_floor(self._context)
 
     @property
@@ -69,3 +69,14 @@ class Campaign:
     def view(self) -> dict[str, Any]:
         """Ce que le joueur a le droit de voir."""
         return {**entry_for(self._floor).view(self._floor), "can_continue": self.can_continue}
+
+    def replay_decisions(self, record: dict[str, Any] | None) -> None:
+        """Avant de rejouer une action : les propositions LLM enregistrées pour elle (R-08b)."""
+        self._context.decisions.feed(record)
+
+    def take_decisions(self) -> dict[str, Any] | None:
+        """Après une action jouée : les propositions LLM à sauvegarder avec elle (ou None)."""
+        llm = self._context.llm
+        return self._context.decisions.take(
+            getattr(llm, "provider_label", None), getattr(llm, "model", None)
+        )
