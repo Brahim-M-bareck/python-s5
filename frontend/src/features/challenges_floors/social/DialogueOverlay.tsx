@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSay, type Sayable } from "../shared/language";
 import { characterName, portraitPath } from "./labels";
 
 type MessageSource = "system" | "character";
@@ -6,7 +7,8 @@ type MessageSource = "system" | "character";
 export interface IncomingMessage {
   speaker: string;
   speakerId: string;
-  text: string;
+  /** A French source sentence or a server sentence in three languages: shown through `say`. */
+  text: Sayable;
   type: MessageSource;
   addressedToVictor?: boolean;
 }
@@ -37,7 +39,7 @@ interface DialogueProps {
 
 /**
  * Dedicated conversation panel anchored cleanly at the bottom of the map stage.
- * Always shows speaker portrait, Arabic speaker badge, readable text, queue
+ * Always shows speaker portrait, speaker badge, readable text (chosen language), queue
  * counter, contextual offer decisions, and optional follow-up talk actions.
  */
 export function DialogueOverlay({
@@ -51,15 +53,17 @@ export function DialogueOverlay({
   quickActionsHint,
   onDismissAll,
 }: DialogueProps) {
+  const say = useSay();
   const [reveal, setReveal] = useState<{ key: string; n: number }>({ key: "", n: 0 });
-  const words = message ? message.text.split(/\s+/).filter(Boolean) : [];
-  const msgKey = message ? `${message.speakerId}:${message.text}` : "";
+  const text = message ? say(message.text) : "";
+  const words = text.split(/\s+/).filter(Boolean);
+  const msgKey = message ? `${message.speakerId}:${text}` : "";
   const shownWords = reveal.key === msgKey ? reveal.n : 0;
   const complete = shownWords >= words.length;
 
   useEffect(() => {
     if (!message || !isOpen) return;
-    const total = message.text.split(/\s+/).filter(Boolean).length;
+    const total = text.split(/\s+/).filter(Boolean).length;
     let i = 0;
     const id = window.setInterval(() => {
       i += 1;
@@ -91,8 +95,7 @@ export function DialogueOverlay({
       data-testid="dialogue-bubble"
       data-speaker={speakerId}
       role="dialog"
-      aria-label={`محادثة مع ${displaySpeaker}`}
-      dir="rtl"
+      aria-label={say("Conversation avec {name}", { name: displaySpeaker })}
       onPointerDown={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -114,11 +117,11 @@ export function DialogueOverlay({
         <div className="dialogue-header">
           <span className="dialogue-speaker-name">{displaySpeaker}</span>
           {queueTotal > 1 && (
-            <span className="dialogue-counter">رسالة {queueIndex} من {queueTotal}</span>
+            <span className="dialogue-counter">{say("Message {index} sur {total}", { index: queueIndex, total: queueTotal })}</span>
           )}
         </div>
-        <p className="dialogue-text" dir="rtl" lang="ar">
-          {complete ? message.text : words.slice(0, shownWords).join(" ")}
+        <p className="dialogue-text">
+          {complete ? text : words.slice(0, shownWords).join(" ")}
         </p>
 
         {decision && (
@@ -126,10 +129,10 @@ export function DialogueOverlay({
             <span className="dialogue-decision-prompt">{decision.prompt}</span>
             <div className="dialogue-decision-actions">
               <button type="button" className="btn-primary btn-sm" onClick={decision.onAccept}>
-                موافقة (نعم)
+                {say("Accepter (oui)")}
               </button>
               <button type="button" className="btn-secondary btn-sm" onClick={decision.onRefuse}>
-                رفض (لا)
+                {say("Refuser (non)")}
               </button>
             </div>
           </div>
@@ -158,12 +161,12 @@ export function DialogueOverlay({
       <div className="dialogue-controls">
         {!decision && (
           <button type="button" className="btn-primary btn-sm" onClick={handleAdvance}>
-            {!complete ? "إظهار النص" : hasMore ? "التالي ◂" : "إغلاق"}
+            {!complete ? say("Afficher le texte") : hasMore ? say("Suivant") : say("Fermer")}
           </button>
         )}
         {hasMore && !decision && onDismissAll && (
           <button type="button" className="btn-ghost btn-sm" onClick={onDismissAll}>
-            تخطّي الكل
+            {say("Tout passer")}
           </button>
         )}
       </div>

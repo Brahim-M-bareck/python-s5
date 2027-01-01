@@ -1,6 +1,8 @@
 import "../social/social.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { panelText, type PublicState, type TalkReply } from "../social/types";
+import { say, tr, useLanguage } from "../shared/language";
+import { FIRST_NAME, type CharacterId } from "../shared/types";
+import type { PublicState, TalkReply } from "../social/types";
 import { DialogueOverlay, type IncomingMessage } from "../social/DialogueOverlay";
 import { Hud } from "../social/Hud";
 import {
@@ -10,7 +12,6 @@ import {
   itemLabel,
   portraitPath,
   publicFactLabel,
-  waitingVerb,
 } from "../social/labels";
 import MapScene from "../social/MapScene";
 
@@ -35,12 +36,12 @@ function impressionClass(code: string): string {
 
 function actionChipLabel(a: Record<string, unknown>): string {
   const kind = String(a.action ?? "");
-  if (kind === "buy") return `شراء: ${itemLabel(String(a.item_id ?? ""))}`;
-  if (kind === "deposit_energy") return "إيداع خلية طاقة";
-  if (kind === "use_repair_kit") return "استخدام مجموعة إصلاح";
-  if (kind === "inspect_document") return "فحص الوثيقة الموثّقة";
-  if (kind === "pledge_deposit") return `تعهّد إيداع (${characterName(String(a.beneficiary ?? ""))})`;
-  return "انتظار";
+  if (kind === "buy") return say("Achat : {item}", { item: itemLabel(String(a.item_id ?? "")) });
+  if (kind === "deposit_energy") return say("Déposer une cellule d’énergie");
+  if (kind === "use_repair_kit") return say("Utiliser un kit de réparation");
+  if (kind === "inspect_document") return say("Examiner le document certifié");
+  if (kind === "pledge_deposit") return say("Promesse de dépôt ({name})", { name: characterName(String(a.beneficiary ?? "")) });
+  return say("Attendre");
 }
 
 function getLatestFloor4Notice(
@@ -52,25 +53,25 @@ function getLatestFloor4Notice(
     const ev = events[i];
     const t = String(ev.type ?? "");
     if (t === "FLOOR4_REACTOR_FULL") {
-      return { idx: i, kind: "success", text: "اكتمل شحن المفاعل! جميع الناجين مستعدون للطابق الخامس." };
+      return { idx: i, kind: "success", text: say("Le réacteur est plein ! Tous les survivants sont prêts pour l’étage 5.") };
     }
     if (t === "PROTECTION_TOKEN_USED") {
-      return { idx: i, kind: "success", text: `استُخدمت شارة الحماية لحماية ${characterName(String(ev.actor ?? ""))} من عقوبة السلامة.` };
+      return { idx: i, kind: "success", text: say("Le badge de protection a protégé {name} de la perte d’intégrité.", { name: FIRST_NAME[String(ev.actor ?? "") as CharacterId] ?? "" }) };
     }
     if (t === "FLOOR4_EMERGENCY_EXIT") {
-      return { idx: i, kind: "error", text: "انتهى الوقت قبل امتلاء المفاعل: تم تفعيل الخروج الطارئ." };
+      return { idx: i, kind: "error", text: say("Le temps est écoulé avant que le réacteur soit plein : la sortie d’urgence s’active.") };
     }
     if (t === "ENERGY_DEPOSITED") {
-      return { idx: i, kind: "success", text: `تم إيداع خلية طاقة (${Number(ev.total_deposited ?? deposited)} من ${required}).` };
+      return { idx: i, kind: "success", text: say("Cellule d’énergie déposée ({done} sur {total}).", { done: Number(ev.total_deposited ?? deposited), total: required }) };
     }
     if (t === "REPAIR_KIT_USED") {
-      return { idx: i, kind: "success", text: `تم استخدام مجموعة إصلاح — العدد المطلوب أصبح ${Number(ev.effective_required ?? required)}.` };
+      return { idx: i, kind: "success", text: say("Kit de réparation utilisé — il ne faut plus que {count} cellules.", { count: Number(ev.effective_required ?? required) }) };
     }
     if (t === "DEPOSIT_PLEDGE_BROKEN") {
-      return { idx: i, kind: "error", text: `تم الإخلال بتعهّد إيداع من ${characterName(String(ev.actor ?? ""))}.` };
+      return { idx: i, kind: "error", text: say("{name} n’a pas tenu sa promesse de dépôt.", { name: FIRST_NAME[String(ev.actor ?? "") as CharacterId] ?? "" }) };
     }
     if (t === "DEPOSIT_PLEDGE_KEPT") {
-      return { idx: i, kind: "success", text: `أوفى ${characterName(String(ev.actor ?? ""))} بتعهّد الإيداع.` };
+      return { idx: i, kind: "success", text: say("{name} a tenu sa promesse de dépôt.", { name: FIRST_NAME[String(ev.actor ?? "") as CharacterId] ?? "" }) };
     }
   }
   return null;
@@ -90,6 +91,7 @@ export function FloorFour({
   onSubmit,
   onQuit,
 }: Floor4PanelProps) {
+  useLanguage(); // re-render when the player changes the language
   const [humanTile, setHumanTile] = useState<[number, number] | null>(null);
   const [queue, setQueue] = useState<IncomingMessage[]>([]);
   const [queueTotal, setQueueTotal] = useState(0);
@@ -148,13 +150,13 @@ export function FloorFour({
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: `يا ${characterName(state.player_role)}، هذا هو السوق. علينا إيداع ${required} خلايا طاقة في المفاعل قبل نهاية ${maxTurns} أدوار — ومجموعات الإصلاح تخفّض العدد المطلوب.`,
+        text: tr("{name}, voici le marché. Il faut déposer {cells} cellules d’énergie dans le réacteur avant la fin des {turns} tours — les kits de réparation réduisent ce nombre.", { name: FIRST_NAME[state.player_role as CharacterId] ?? state.player_role, cells: required, turns: maxTurns }),
       },
       {
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: "كل منافس يحتفظ بموارده وعناصره لنفسه. فكّر جيداً قبل الإنفاق أو التعهد.",
+        text: "Chacun garde ses ressources et ses objets pour soi. Réfléchissez avant de dépenser ou de promettre.",
       },
     ];
     const id = window.setTimeout(() => {
@@ -198,14 +200,14 @@ export function FloorFour({
         speaker: characterName(r.message.speakerId),
         speakerId: r.message.speakerId,
         type: r.message.type,
-        text: panelText(r.message.text),
+        text: r.message.text,
       }]);
     } catch {
       enqueue([{
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
+        text: "Impossible de parler à ce personnage pour l’instant. Réessayez.",
       }]);
     }
   }, [f4.finished, decision, docOpen, enqueue, onStateUpdate, talkProp, busy, others]);
@@ -213,7 +215,7 @@ export function FloorFour({
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
     const from = decision.from;
-    const fromName = characterName(from);
+    const fromName = FIRST_NAME[from as CharacterId] ?? from;
     setDecision(null);
     try {
       const talk = talkProp;
@@ -221,20 +223,22 @@ export function FloorFour({
       if (r.projection) onStateUpdate?.(r.projection);
       // The server records the accepted deposit pledge itself; nothing to queue here.
       if (yes && r.pledge && r.pledge.action === "pledge_deposit") {
-        setLocalToast({ kind: "success", text: `تم تسجيل تعهّد الإيداع مع ${fromName}.` });
+        setLocalToast({ kind: "success", text: say("Votre promesse de dépôt envers {name} est enregistrée.", { name: fromName }) });
       }
       const msgs: IncomingMessage[] = [
         {
           speaker: characterName(state.player_role),
           speakerId: state.player_role,
           type: "character",
-          text: yes ? `موافق، سأتعهّد بالإيداع مع ${fromName}.` : `لا، لن ألتزم بذلك مع ${fromName} حالياً.`,
+          text: yes
+            ? tr("D’accord, {name}, je promets de déposer.", { name: fromName })
+            : tr("Non, je ne m’engage pas pour l’instant, {name}.", { name: fromName }),
         },
         {
           speaker: characterName(r.message.speakerId),
           speakerId: r.message.speakerId,
           type: r.message.type,
-          text: panelText(r.message.text),
+          text: r.message.text,
         },
       ];
       setQueue(msgs);
@@ -244,7 +248,7 @@ export function FloorFour({
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
+        text: "Impossible d’enregistrer votre réponse pour l’instant. Réessayez.",
       }]);
     }
   }, [decision, state.player_role, enqueue, onStateUpdate, talkProp]);
@@ -268,12 +272,12 @@ export function FloorFour({
   const handoffChars = state.floor5_handoff?.characters ?? [];
 
   return (
-    <section className="floor-shell-layout" dir="rtl" data-testid="floor4-screen">
+    <section className="floor-shell-layout" data-testid="floor4-screen">
       {/* 1. HUD Area */}
       <Hud
         state={state}
         floorNumber={4}
-        floorTitle="سوق الطاقة والمفاعل"
+        floorTitle={say("Le marché de l’énergie et le réacteur")}
         turn={Math.min(f4.turn + 1, maxTurns)}
         maxTurns={maxTurns}
         reactor={{ deposited: f4.deposited, required }}
@@ -298,39 +302,39 @@ export function FloorFour({
 
         {/* Mobile touch D-pad */}
         {!docOpen && !current && !f4.finished && (
-          <div className="mobile-dpad" dir="ltr" aria-label="أزرار الحركة باللمس">
-            <button type="button" className="dpad-btn dpad-up" aria-label="أعلى"
+          <div className="mobile-dpad" dir="ltr" aria-label={say("Boutons de déplacement tactiles")}>
+            <button type="button" className="dpad-btn dpad-up" aria-label={say("Haut")}
               onPointerDown={() => triggerMoveKey("ArrowUp", true)} onPointerUp={() => triggerMoveKey("ArrowUp", false)} onPointerCancel={() => triggerMoveKey("ArrowUp", false)}>▲</button>
-            <button type="button" className="dpad-btn dpad-left" aria-label="يسار"
+            <button type="button" className="dpad-btn dpad-left" aria-label={say("Gauche")}
               onPointerDown={() => triggerMoveKey("ArrowLeft", true)} onPointerUp={() => triggerMoveKey("ArrowLeft", false)} onPointerCancel={() => triggerMoveKey("ArrowLeft", false)}>◀</button>
-            <button type="button" className="dpad-btn dpad-right" aria-label="يمين"
+            <button type="button" className="dpad-btn dpad-right" aria-label={say("Droite")}
               onPointerDown={() => triggerMoveKey("ArrowRight", true)} onPointerUp={() => triggerMoveKey("ArrowRight", false)} onPointerCancel={() => triggerMoveKey("ArrowRight", false)}>▶</button>
-            <button type="button" className="dpad-btn dpad-down" aria-label="أسفل"
+            <button type="button" className="dpad-btn dpad-down" aria-label={say("Bas")}
               onPointerDown={() => triggerMoveKey("ArrowDown", true)} onPointerUp={() => triggerMoveKey("ArrowDown", false)} onPointerCancel={() => triggerMoveKey("ArrowDown", false)}>▼</button>
           </div>
         )}
 
         {/* Notifications */}
         <div className="stage-toast-stack" aria-live="polite">
-          {busy && <div className="stage-toast busy">جارٍ تنفيذ الدور وحساب قرارات المنافسين…</div>}
+          {busy && <div className="stage-toast busy">{say("Le tour se joue, les autres décident…")}</div>}
           {errorMessage && (
             <div className="stage-toast error" role="alert">
               <span>{errorMessage}</span>
               {onClearError && (
-                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>{"×"}</button>
+                <button type="button" className="stage-toast-close" aria-label={say("Fermer")} onClick={onClearError}>{"×"}</button>
               )}
             </div>
           )}
           {!errorMessage && localToast && !docOpen && (
             <div className={`stage-toast ${localToast.kind}`} role="status">
               <span>{localToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>{"×"}</button>
+              <button type="button" className="stage-toast-close" aria-label={say("Fermer la notification")} onClick={() => setLocalToast(null)}>{"×"}</button>
             </div>
           )}
           {!errorMessage && !localToast && activeToast && !current && !docOpen && (
             <div className={`stage-toast ${activeToast.kind}`} role="status">
               <span>{activeToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
+              <button type="button" className="stage-toast-close" aria-label={say("Fermer la notification")} onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
             </div>
           )}
         </div>
@@ -344,7 +348,7 @@ export function FloorFour({
           queueIndex={queueIndex}
           queueTotal={queueTotal}
           decision={decision ? {
-            prompt: `${characterName(decision.from)} ${waitingVerb(decision.from)} ردّك على تعهّد الإيداع:`,
+            prompt: say("{name} attend votre réponse à sa promesse de dépôt :", { name: FIRST_NAME[decision.from as CharacterId] ?? decision.from }),
             onAccept: () => void answerDecision(true),
             onRefuse: () => void answerDecision(false),
           } : null}
@@ -356,33 +360,33 @@ export function FloorFour({
             className="puzzle-backdrop"
             role="dialog"
             aria-modal="true"
-            aria-label="الوثيقة العامة الموثّقة"
+            aria-label={say("Document public certifié")}
             onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="puzzle-card" data-testid="f4-doc-modal">
               <div className="puzzle-card-header">
-                <h2>وثيقة عامة موثّقة</h2>
-                <button type="button" className="btn-ghost btn-sm" onClick={() => setDocOpen(false)}>إغلاق {"×"}</button>
+                <h2>{say("Document public certifié")}</h2>
+                <button type="button" className="btn-ghost btn-sm" onClick={() => setDocOpen(false)}>{say("Fermer")} {"×"}</button>
               </div>
               <p className="puzzle-instruction">
-                تحتوي هذه الوثيقة على الحقائق المنشورة رسمياً فقط (دون كشف أسرار المنافسين).
+                {say("Ce document ne contient que les faits publiés officiellement (aucun secret des autres).")}
               </p>
               <div className="clue-notebook">
-                <div className="clue-notebook-title">الحقائق العامة الموثّقة:</div>
+                <div className="clue-notebook-title">{say("Faits publics certifiés :")}</div>
                 {(f4.verified_document?.public_facts ?? state.public_facts ?? []).length > 0 ? (
                   (f4.verified_document?.public_facts ?? state.public_facts ?? []).map((f, i) => (
                     <div key={i} className="clue-entry">• {publicFactLabel(f)}</div>
                   ))
                 ) : (
-                  <div className="clue-entry">لا توجد حقائق عامة إضافية مسجّلة.</div>
+                  <div className="clue-entry">{say("Aucun autre fait public enregistré.")}</div>
                 )}
                 <div className="clue-entry">
-                  <strong>حالة المفاعل الحالية:</strong> {f4.deposited} من {required} خلايا مودَعة.
+                  <strong>{say("État actuel du réacteur :")}</strong> {say("{done} cellules déposées sur {total}.", { done: f4.deposited, total: required })}
                 </div>
               </div>
               <div className="puzzle-actions">
-                <button type="button" className="btn-primary btn-sm" onClick={() => setDocOpen(false)}>حسناً</button>
+                <button type="button" className="btn-primary btn-sm" onClick={() => setDocOpen(false)}>{say("D’accord")}</button>
               </div>
             </div>
           </div>
@@ -395,13 +399,13 @@ export function FloorFour({
           <div className="outcome-dock-text">
             <h2 className="outcome-dock-title">
               {f4.success
-                ? "نجاح: المفاعل مكتمل — يصعد الناجون إلى الطابق الخامس."
-                : `المفاعل غير مكتمل (${f4.deposited} من ${required} خلايا مودَعة).`}
+                ? say("Réussite : le réacteur est plein — les survivants montent à l’étage 5.")
+                : say("Réacteur incomplet ({done} cellules déposées sur {total}).", { done: f4.deposited, total: required })}
             </h2>
             <p className="outcome-dock-desc">
               {f4.emergency_exit
-                ? "تم تفعيل الخروج الطارئ بعد انتهاء الأدوار (تحمي شارة الحماية حاملها من خسارة 20 سلامة)."
-                : "تم تأمين العبور إلى الطابق الخامس."}
+                ? say("La sortie d’urgence s’est activée à la fin des tours (le badge de protection évite à son porteur de perdre 20 d’intégrité).")
+                : say("Le passage vers l’étage 5 est assuré.")}
             </p>
           </div>
           {handoffChars.length > 0 && (
@@ -409,7 +413,7 @@ export function FloorFour({
               {handoffChars.map((hc) => (
                 <div key={hc.id} className={`clearance-chip ${hc.cleared === false ? "clearance-failed" : "clearance-passed"}`}>
                   <strong>{characterName(hc.id)}</strong>
-                  <span>{hc.credits} قرش · {hc.integrity}/100</span>
+                  <span>{say("{count} CR", { count: hc.credits })} · {hc.integrity}/100</span>
                   <span className="clearance-via">{clearanceLabel(hc.cleared_via)}</span>
                 </div>
               ))}
@@ -417,36 +421,36 @@ export function FloorFour({
           )}
           {onQuit && (
             <button type="button" className="btn-primary" onClick={onQuit} data-testid="f4-new-game">
-              لعبة جديدة
+              {say("Nouvelle partie")}
             </button>
           )}
         </footer>
       ) : (
-        <footer className="dock-wrapper" aria-label="لوحة السوق والمخزون">
+        <footer className="dock-wrapper" aria-label={say("Panneau du marché et de l’inventaire")}>
           <div className="mobile-dock-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={mobileTab === "market"} className={mobileTab === "market" ? "active" : ""} onClick={() => setMobileTab("market")}>السوق</button>
-            <button type="button" role="tab" aria-selected={mobileTab === "inventory"} className={mobileTab === "inventory" ? "active" : ""} onClick={() => setMobileTab("inventory")}>المخزون</button>
-            <button type="button" role="tab" aria-selected={mobileTab === "chars"} className={mobileTab === "chars" ? "active" : ""} onClick={() => setMobileTab("chars")}>الشخصيات</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "market"} className={mobileTab === "market" ? "active" : ""} onClick={() => setMobileTab("market")}>{say("Marché")}</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "inventory"} className={mobileTab === "inventory" ? "active" : ""} onClick={() => setMobileTab("inventory")}>{say("Inventaire")}</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "chars"} className={mobileTab === "chars" ? "active" : ""} onClick={() => setMobileTab("chars")}>{say("Personnages")}</button>
           </div>
 
           <div className="command-dock floor4-dock" data-mobile-tab={mobileTab}>
             {/* Area A: Market */}
             <div className="dock-card dock-pane-market" data-testid="f4-market">
               <h3 className="dock-card-title">
-                <span>السوق</span>
-                <span className="dock-card-subtitle">الرصيد المتاح: {remainingCredits} قرش · مودَع {f4.deposited} من {required}</span>
+                <span>{say("Marché")}</span>
+                <span className="dock-card-subtitle">{say("Crédits disponibles : {credits} CR · déposé {done} sur {total}", { credits: remainingCredits, done: f4.deposited, total: required })}</span>
               </h3>
               <div className="market-grid">
                 {Object.entries(f4.prices ?? {}).map(([itemId, price]) => {
                   const stock = Math.max(0, (f4.stock?.[itemId] ?? 0) - pendingBuyCount(itemId));
                   const afford = remainingCredits >= price;
                   const inStock = stock >= 1;
-                  const reason = !inStock ? "نفد المخزون" : !afford ? "الرصيد غير كافٍ" : "شراء";
+                  const reason = !inStock ? say("Épuisé") : !afford ? say("Crédits insuffisants") : say("Acheter");
                   return (
                     <div key={itemId} className="market-item">
                       <div>
                         <div className="market-item-name">{itemLabel(itemId)}</div>
-                        <div className="market-item-meta">{price} قرش · المتوفر: {stock}</div>
+                        <div className="market-item-meta">{say("{price} CR · en stock : {stock}", { price, stock })}</div>
                       </div>
                       <button
                         type="button"
@@ -465,23 +469,23 @@ export function FloorFour({
             {/* Area B: Inventory & Reactor */}
             <div className="dock-card dock-pane-inventory" data-testid="f4-inventory">
               <h3 className="dock-card-title">
-                <span>المخزون والمفاعل</span>
-                <span className="reactor-slots" aria-label={`المفاعل ${f4.deposited} من ${required}`}>
+                <span>{say("Inventaire et réacteur")}</span>
+                <span className="reactor-slots" aria-label={say("Réacteur : {done} sur {total}", { done: f4.deposited, total: required })}>
                   {Array.from({ length: required }).map((_, i) => (
                     <span key={i} className={`reactor-slot ${i < f4.deposited ? "filled" : ""}`} />
                   ))}
                 </span>
               </h3>
               <div className="inv-summary">
-                <span className="inv-pill">خلايا الطاقة: {meCells}</span>
+                <span className="inv-pill">{say("Cellules d’énergie : {count}", { count: meCells })}</span>
                 {(me?.inventory?.repair_kit ?? 0) > 0 && (
-                  <span className="inv-pill">مجموعات إصلاح: {me?.inventory?.repair_kit}</span>
+                  <span className="inv-pill">{say("Kits de réparation : {count}", { count: me?.inventory?.repair_kit ?? 0 })}</span>
                 )}
                 {docCount > 0 && (
-                  <span className="inv-pill">وثائق موثّقة: {docCount}</span>
+                  <span className="inv-pill">{say("Documents certifiés : {count}", { count: docCount })}</span>
                 )}
                 {tokenCount > 0 && (
-                  <span className="inv-pill inv-pill-shield">شارة حماية: {tokenCount} (تحمي من −20 سلامة)</span>
+                  <span className="inv-pill inv-pill-shield">{say("Badge de protection : {count} (évite −20 d’intégrité)", { count: tokenCount })}</span>
                 )}
               </div>
               <div className="contextual-actions">
@@ -492,7 +496,7 @@ export function FloorFour({
                     disabled={busy}
                     onClick={() => addAction({ action: "deposit_energy", amount: 1 })}
                   >
-                    إيداع خلية طاقة
+                    {say("Déposer une cellule d’énergie")}
                   </button>
                 )}
                 {repairKitCount > 0 && (
@@ -502,7 +506,7 @@ export function FloorFour({
                     disabled={busy}
                     onClick={() => addAction({ action: "use_repair_kit", amount: 1 })}
                   >
-                    استخدام مجموعة إصلاح
+                    {say("Utiliser un kit de réparation")}
                   </button>
                 )}
                 {docCount > 0 && (
@@ -512,7 +516,7 @@ export function FloorFour({
                     data-testid="f4-open-doc"
                     onClick={() => setDocOpen(true)}
                   >
-                    عرض الوثيقة الموثّقة
+                    {say("Voir le document certifié")}
                   </button>
                 )}
               </div>
@@ -521,7 +525,7 @@ export function FloorFour({
                   className="pledge-select"
                   value={effectivePledgeTarget}
                   onChange={(e) => setPledgeTarget(e.target.value)}
-                  aria-label="اختر منافساً للتعهد أمامه"
+                  aria-label={say("Choisir envers qui promettre")}
                 >
                   {others.map((g) => (
                     <option key={g.id} value={g.id}>{characterName(g.id)}</option>
@@ -533,7 +537,7 @@ export function FloorFour({
                   disabled={busy || !effectivePledgeTarget}
                   onClick={() => addAction({ action: "pledge_deposit", amount: 1, beneficiary: effectivePledgeTarget })}
                 >
-                  تعهّد بإيداع
+                  {say("Promettre un dépôt")}
                 </button>
               </div>
             </div>
@@ -541,8 +545,8 @@ export function FloorFour({
             {/* Area C: Characters & Turn confirmation */}
             <div className="dock-card dock-pane-chars" data-testid="f4-characters">
               <h3 className="dock-card-title">
-                <span>الشخصيات والدور</span>
-                <span className="dock-card-subtitle">اختر شخصية للمحادثة</span>
+                <span>{say("Personnages et tour")}</span>
+                <span className="dock-card-subtitle">{say("Choisissez un personnage à qui parler")}</span>
               </h3>
               <div className="char-list">
                 {others.map((g) => {
@@ -569,14 +573,14 @@ export function FloorFour({
                   {actions.map((a, i) => (
                     <span key={`${String(a.action)}-${i}`} className="action-chip">
                       <span>{actionChipLabel(a)}</span>
-                      <button type="button" aria-label="إزالة الإجراء" onClick={() => removeAction(i)}>{"×"}</button>
+                      <button type="button" aria-label={say("Retirer l’action")} onClick={() => removeAction(i)}>{"×"}</button>
                     </span>
                   ))}
                 </div>
               )}
               <div className="dock-confirm-row">
                 <span className="dock-card-subtitle">
-                  {actions.length === 0 ? "بلا إجراءات (انتظار)" : `${actions.length} إجراء مُختار`}
+                  {actions.length === 0 ? say("Aucune action (attendre)") : say("[count=1:{count} action choisie|{count} actions choisies]", { count: actions.length })}
                 </span>
                 <button
                   type="button"
@@ -585,7 +589,7 @@ export function FloorFour({
                   disabled={busy}
                   onClick={confirmTurn}
                 >
-                  تأكيد الدور
+                  {say("Confirmer le tour")}
                 </button>
               </div>
             </div>

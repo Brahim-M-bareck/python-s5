@@ -195,8 +195,8 @@ export function Game() {
     talk: talkViaPlan,
     onQuit: quit,
   }
-  // Floors 3-4 are written in Arabic only for now; their styles are scoped to `.game-app`.
-  const socialRoot = (screen: ReactElement) => <main className="app game-app" dir="rtl" lang="ar">{screen}</main>
+  // Floors 3-4 follow the chosen language (R-07b); their styles are scoped to `.game-app`.
+  const socialRoot = (screen: ReactElement) => <main className="app game-app">{screen}</main>
   // One line per floor: floor 5 adds its screen here (FLOOR-CONTRACT §2).
   const SCREENS: Record<number, () => ReactElement> = {
     1: () => <FloorOne key={session.gameId} {...room} view={view as FloorOneView} onClimb={climb} />,

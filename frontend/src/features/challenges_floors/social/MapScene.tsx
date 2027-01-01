@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { say, useLanguage } from "../shared/language";
 import { characterName } from "./labels";
 import type { SceneLayout } from "./sceneLayout";
 
@@ -33,6 +34,8 @@ export default function MapScene({ bg, floor, humanId, positions, eliminated, on
   const layoutCbRef = useRef(onLayout); layoutCbRef.current = onLayout;
   const firstRender = useRef(true);
   const lastServerPos = useRef<Record<string, string>>({});
+  const namesRef = useRef<Map<string, Phaser.GameObjects.Text> | null>(null);
+  const chosen = useLanguage();
 
   useEffect(() => {
     if (!ref.current || gameRef.current) return;
@@ -43,6 +46,7 @@ export default function MapScene({ bg, floor, humanId, positions, eliminated, on
       if (cancelled || !ref.current) return;
       const sprites = new Map<string, Phaser.GameObjects.Sprite>();
       const names = new Map<string, Phaser.GameObjects.Text>();
+      namesRef.current = names;
       const tiles = new Map<string, [number, number]>();
       let bgImg: Phaser.GameObjects.Image | null = null;
       let ox = 0, oy = 0, tile = 48;
@@ -274,6 +278,11 @@ export default function MapScene({ bg, floor, humanId, positions, eliminated, on
     };
   }, [bg, floor, humanId, SCENE_VERSION]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Names over the characters follow the chosen language without rebuilding the scene.
+  useEffect(() => {
+    namesRef.current?.forEach((nm, c) => nm.setText(characterName(c)));
+  }, [chosen]);
+
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
     for (const c of CHARS) {
@@ -287,5 +296,5 @@ export default function MapScene({ bg, floor, humanId, positions, eliminated, on
     }
   }, [positions, humanId]);
 
-  return <div ref={ref} className="phaser-wrap scene" data-testid="map-scene" aria-label={`خريطة الطابق ${floor}`} />;
+  return <div ref={ref} className="phaser-wrap scene" data-testid="map-scene" aria-label={say("Plan de l’étage {floor}", { floor })} />;
 }

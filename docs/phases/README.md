@@ -8,7 +8,7 @@
 
 | Phase | Goal | Tasks | Status DONE / READY / WAITING / BLOCKED |
 |---|---|---|---|
-| **Phase R** | **Consolidate prototype floors 1–4 onto `docs/specs/FLOOR-CONTRACT.md` (added 2026-12-30)** | 8 | 8 / 0 / 0 / 0 (DONE on merge; follow-ups R-07b, R-08b READY) |
+| **Phase R** | **Consolidate prototype floors 1–4 onto `docs/specs/FLOOR-CONTRACT.md` (added 2026-12-30)** | 8 | 8 / 0 / 0 / 0 (DONE on merge, with follow-ups R-07b and R-08b) |
 | Phase 0 | Frozen shared foundation, approved contracts, specs, toolchain, types and mocks | 9 | 1 / 8 / 0 / 0 |
 | Phase 1 | Core engine, DB, API/WS, worker, LLM/agents, perception, client shell (9 parallel tracks) | 9 | 0 / 0 / 9 / 0 |
 | Phase 2 | Floor-3 internal milestone, HD-2D assets, social contracts, dialogue, objectives (P2-03 merged into R-04; 2 still blocked) | 9 | 0 / 1 / 5 / 2 |
@@ -21,7 +21,7 @@
 
 Floors 1–4 already exist as **working prototypes** on branch `integration/floors-3-4`
 (floors 1–2: package style; floors 3–4: service style; 1 053 backend tests, 56 frontend tests
-before Phase R; 1 135 backend and 58 frontend after it).
+before Phase R; 1 140 backend and 64 frontend after it).
 They were built before Phase 0 and do not yet follow the contracts. **Phase R** consolidates them
 first; new floors 5–10 then follow `docs/specs/FLOOR-CONTRACT.md`. Phase 0/1 tasks stay valid as
 the target platform but are re-scoped against existing code when claimed. Owner decisions of the
@@ -45,8 +45,8 @@ same day are in `docs/DECISIONS_APPROVED.md` §5.
 | `R-04` | Floor 3 conforms to ratified D03 | `DONE on merge` | `R-03` | Unclaimed |
 | `R-05` | One relationship model for the campaign | `DONE on merge` | `R-03` | Unclaimed |
 | `R-06` | Floors 3–4 in French source with EN/AR catalogues | `DONE on merge` | `R-03` | Unclaimed |
-| `R-07` | One frontend shape for floors 1–4 | `DONE on merge` (R-07b: panel strings `READY`) | `R-06` | Unclaimed |
-| `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `DONE on merge` (R-08b: LLM decision log `READY`) | `R-03` | Unclaimed |
+| `R-07` | One frontend shape for floors 1–4 | `DONE on merge` (incl. R-07b: panel strings in FR/EN/AR) | `R-06` | Unclaimed |
+| `R-08` | Engineering hygiene: lint debt, CI, LLM replay | `DONE on merge` (incl. R-08b: LLM decision log) | `R-03` | Unclaimed |
 | `P0-01` | Codify approved decisions and shared contributor rules | `DONE` | — | Integrator (planning pass) |
 | `P0-02` | Align decision registry and plan document headers | `READY` | `P0-01` | Unclaimed |
 | `P0-03` | Align JSON Schemas and example fixtures | `READY` | `P0-01` | Unclaimed |

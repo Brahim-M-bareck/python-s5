@@ -89,7 +89,7 @@ button.confirm { display: block; margin-top: 12px; background: var(--amber); col
   height: 100%;
   margin: 0;
   overflow: hidden;
-  direction: rtl;
+  /* Reading direction comes from the page (<html dir>), set by the chosen language. */
   background: var(--bg-deep);
   color: var(--parchment);
   font-family: var(--font-ar);

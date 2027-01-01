@@ -1,6 +1,8 @@
 import "../social/social.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { panelText, type PublicState, type TalkReply } from "../social/types";
+import { say, tr, useLanguage } from "../shared/language";
+import { FIRST_NAME, type CharacterId } from "../shared/types";
+import type { PublicState, TalkReply } from "../social/types";
 import { DialogueOverlay, type DialogueQuickAction, type IncomingMessage } from "../social/DialogueOverlay";
 import { Hud } from "../social/Hud";
 import {
@@ -10,7 +12,6 @@ import {
   impressionLabel,
   portraitPath,
   symbolLabel,
-  waitingVerb,
 } from "../social/labels";
 import MapScene from "../social/MapScene";
 
@@ -47,12 +48,12 @@ function getLatestFloor3Notice(
     const t = String(ev.type ?? "");
     if (t === "FLOOR3_DOOR_OPENED") {
       const text = ev.via === "cooperation"
-        ? "تعاون شخصان في الدور نفسه: فُتحت البوابة."
-        : "تم فكّ لغز البوابة بنجاح! ربحتَ +3 قرش ومكافأة الحل.";
+        ? say("Deux personnes ont coopéré au même tour : la porte s’ouvre.")
+        : say("Énigme de la porte résolue ! +3 CR et la récompense de la solution.");
       return { idx: i, kind: "success", text };
     }
     if (t === "FLOOR3_PUZZLE_FAILED_THRESHOLD") {
-      return { idx: i, kind: "error", text: "تجاوزتَ 3 محاولات خاطئة: خسارة 10 نقاط من السلامة." };
+      return { idx: i, kind: "error", text: say("Trois essais faux : −10 d’intégrité.") };
     }
     if (t === "FLOOR3_PUZZLE_WRONG") {
       const attempts = Number(ev.wrong_attempts ?? 0);
@@ -61,17 +62,17 @@ function getLatestFloor3Notice(
       return {
         idx: i,
         kind: "error",
-        text: `الترتيب غير صحيح (محاولة ${attempts}): مطابق في موضعه ${exact} · في موضع آخر ${misplaced}.`,
+        text: say("Ordre incorrect (essai {attempts}) : bien placés {exact} · mal placés {misplaced}.", { attempts, exact, misplaced }),
       };
     }
     if (t === "FLOOR3_DEFECT_REWARD") {
-      return { idx: i, kind: "success", text: "مكافأة الاحتفاظ: حصلتَ سرّاً على +2 قرش." };
+      return { idx: i, kind: "success", text: say("Récompense gardée : +2 CR, en secret.") };
     }
     if (t === "FLOOR3_EXPIRED") {
       return {
         idx: i,
         kind: "error",
-        text: `انتهت الأدوار الخمسة دون فتح البوابة: أُقصي ${characterName(String(ev.eliminated ?? ""))}.`,
+        text: say("Les cinq tours sont écoulés sans ouvrir la porte : {name} est éliminé[name:|e].", { name: FIRST_NAME[String(ev.eliminated ?? "") as CharacterId] ?? "" }),
       };
     }
   }
@@ -93,6 +94,7 @@ export function FloorThree({
   onContinue,
   onQuit,
 }: Floor3PanelProps) {
+  useLanguage(); // re-render when the player changes the language
   const [choice, setChoice] = useState("abstain");
   const [pledges, setPledges] = useState<Array<Record<string, string>>>([]);
   const [pledgeTarget, setPledgeTarget] = useState(() =>
@@ -122,7 +124,7 @@ export function FloorThree({
   const attemptsHistory = hints?.attempts_history ?? [];
   const receivedClues = hints?.clues ?? [];
   const publicClues = hints?.public_clues ?? [];
-  const ownClue = hints?.own_clue ? panelText(hints.own_clue) : "";
+  const ownClue = hints?.own_clue ? say(hints.own_clue) : "";
   const sharedWith = hints?.shared_with ?? [];
   const current = queue[0] ?? null;
 
@@ -131,7 +133,9 @@ export function FloorThree({
     ? pledgeTarget
     : others[0]?.id ?? "";
 
-  const shareHint = "قدّم تلميحك أولاً إلى الشخصية المعادية لتخفيف عدائها، ثم اطلب تلميحها.";
+  const you = FIRST_NAME[state.player_role as CharacterId] ?? "";
+  const SHARE_HINT = "Offrez d’abord votre indice à un personnage hostile pour calmer son hostilité, puis demandez le sien.";
+  const shareHint = say(SHARE_HINT);
 
   // Sequential introduction on floor entry (once per session), adapted to the chosen player.
   useEffect(() => {
@@ -144,12 +148,14 @@ export function FloorThree({
       speaker: characterName("system"),
       speakerId: "system",
       type: "system",
-      text: `يا ${characterName(playerId)}، وصلنا إلى غرفة الألغاز. فتح البوابة يتطلّب ترتيب أربعة رموز — تلميحك والمعلومات العامة في دفتر اللغز. ${shareHint}`,
+      text: tr("{name}, nous voici dans la salle de l’énigme. Pour ouvrir la porte, il faut ranger quatre symboles — votre indice et les informations publiques sont dans le carnet. {hint}", {
+        name: FIRST_NAME[playerId as CharacterId] ?? playerId, hint: tr(SHARE_HINT),
+      }),
     }];
     const lines: Record<string, string> = {
-      emma: "تذكّر أننا جميعاً ننافس للفوز، لكنّ تبادل المعلومات قد يختصر الطريق.",
-      adrian: "لديّ ما قد يساعدك... لكنّني لا أقدّم معلوماتي مجاناً.",
-      lena: "لن أشارك معلومتي إلا لمن يقدّم دليلاً حقيقياً أولاً.",
+      emma: "Souviens-toi : nous jouons tous pour gagner, mais partager des informations peut raccourcir le chemin.",
+      adrian: "J’ai peut-être de quoi t’aider… mais je ne donne pas mes informations gratuitement.",
+      lena: "Je ne partagerai mon information qu’avec celui qui apporte d’abord une vraie preuve.",
     };
     for (const g of others) {
       if (lines[g.id]) {
@@ -202,21 +208,21 @@ export function FloorThree({
         speaker: characterName(r.message.speakerId),
         speakerId: r.message.speakerId,
         type: r.message.type,
-        text: panelText(r.message.text),
+        text: r.message.text,
       };
       setQueue([msg]);
       setQueueTotal(1);
       if (topic === "request_clue" && r.clue?.text) {
-        setLocalToast({ kind: "success", text: `حصلتَ على تلميح من ${characterName(id)} — أُضيف إلى دفتر اللغز.` });
+        setLocalToast({ kind: "success", text: say("Indice reçu de {name} — ajouté au carnet de l’énigme.", { name: FIRST_NAME[id as CharacterId] ?? id }) });
       } else if (topic === "offer_clue" && r.clue?.shared_with) {
-        setLocalToast({ kind: "success", text: `شاركتَ تلميحك مع ${characterName(id)}.` });
+        setLocalToast({ kind: "success", text: say("Vous avez partagé votre indice avec {name}.", { name: FIRST_NAME[id as CharacterId] ?? id }) });
       }
     } catch {
       enqueue([{
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: "تعذّر التواصل مع الشخصية الآن. حاول مرة أخرى.",
+        text: "Impossible de parler à ce personnage pour l’instant. Réessayez.",
       }]);
     }
   }, [f3.finished, decision, puzzleOpen, enqueue, onStateUpdate, talkProp, busy, others]);
@@ -224,7 +230,7 @@ export function FloorThree({
   const answerDecision = useCallback(async (yes: boolean) => {
     if (!decision) return;
     const from = decision.from;
-    const fromName = characterName(from);
+    const fromName = FIRST_NAME[from as CharacterId] ?? from;
     setDecision(null);
     try {
       const talk = talkProp;
@@ -232,20 +238,22 @@ export function FloorThree({
       if (r.projection) onStateUpdate?.(r.projection);
       // The server records the accepted pledge itself; nothing to queue here.
       if (yes && r.pledge && r.pledge.beneficiary) {
-        setLocalToast({ kind: "success", text: `تم تسجيل التزامك بالتعاون مع ${fromName} للدور القادم.` });
+        setLocalToast({ kind: "success", text: say("Votre engagement à coopérer avec {name} au prochain tour est enregistré.", { name: fromName }) });
       }
       const msgs: IncomingMessage[] = [
         {
           speaker: characterName(state.player_role),
           speakerId: state.player_role,
           type: "character",
-          text: yes ? `موافق، سنتعاون يا ${fromName}.` : `لا، لن أتعاون مع ${fromName} الآن.`,
+          text: yes
+            ? tr("D’accord, {name}, nous coopérons.", { name: fromName })
+            : tr("Non, je ne coopère pas avec toi pour l’instant, {name}.", { name: fromName }),
         },
         {
           speaker: characterName(r.message.speakerId),
           speakerId: r.message.speakerId,
           type: r.message.type,
-          text: panelText(r.message.text),
+          text: r.message.text,
         },
       ];
       setQueue(msgs);
@@ -255,7 +263,7 @@ export function FloorThree({
         speaker: characterName("system"),
         speakerId: "system",
         type: "system",
-        text: "تعذّر تسجيل ردك الآن. حاول مرة أخرى.",
+        text: "Impossible d’enregistrer votre réponse pour l’instant. Réessayez.",
       }]);
     }
   }, [decision, state.player_role, enqueue, onStateUpdate, talkProp]);
@@ -296,9 +304,9 @@ export function FloorThree({
   const quickActions: DialogueQuickAction[] | undefined =
     activeNpc && !decision && current?.speakerId === activeNpc && !f3.finished
       ? [
-          { label: "طلب تلميح", onClick: () => void talkTo(activeNpc, "request_clue") },
+          { label: say("Demander un indice"), onClick: () => void talkTo(activeNpc, "request_clue") },
           {
-            label: sharedWith.includes(activeNpc) ? "تمت مشاركة تلميحي" : "مشاركة تلميحي",
+            label: sharedWith.includes(activeNpc) ? say("Indice déjà partagé") : say("Partager mon indice"),
             disabled: sharedWith.includes(activeNpc),
             onClick: () => void talkTo(activeNpc, "offer_clue"),
           },
@@ -310,12 +318,12 @@ export function FloorThree({
   const activeToast = latestNotice && latestNotice.idx !== dismissedEventIdx ? latestNotice : null;
 
   return (
-    <section className="floor-shell-layout" dir="rtl" data-testid="floor3-screen">
+    <section className="floor-shell-layout" data-testid="floor3-screen">
       {/* 1. HUD Area */}
       <Hud
         state={state}
         floorNumber={3}
-        floorTitle="لغز الرموز الأربعة"
+        floorTitle={say("L’énigme des quatre symboles")}
         turn={Math.min(f3.turn + 1, f3.max_turns)}
         maxTurns={f3.max_turns}
       />
@@ -339,39 +347,39 @@ export function FloorThree({
 
         {/* Mobile touch D-pad (shown on small/touch viewports only) */}
         {!puzzleOpen && !current && !f3.finished && (
-          <div className="mobile-dpad" dir="ltr" aria-label="أزرار الحركة باللمس">
-            <button type="button" className="dpad-btn dpad-up" aria-label="أعلى"
+          <div className="mobile-dpad" dir="ltr" aria-label={say("Boutons de déplacement tactiles")}>
+            <button type="button" className="dpad-btn dpad-up" aria-label={say("Haut")}
               onPointerDown={() => triggerMoveKey("ArrowUp", true)} onPointerUp={() => triggerMoveKey("ArrowUp", false)} onPointerCancel={() => triggerMoveKey("ArrowUp", false)}>▲</button>
-            <button type="button" className="dpad-btn dpad-left" aria-label="يسار"
+            <button type="button" className="dpad-btn dpad-left" aria-label={say("Gauche")}
               onPointerDown={() => triggerMoveKey("ArrowLeft", true)} onPointerUp={() => triggerMoveKey("ArrowLeft", false)} onPointerCancel={() => triggerMoveKey("ArrowLeft", false)}>◀</button>
-            <button type="button" className="dpad-btn dpad-right" aria-label="يمين"
+            <button type="button" className="dpad-btn dpad-right" aria-label={say("Droite")}
               onPointerDown={() => triggerMoveKey("ArrowRight", true)} onPointerUp={() => triggerMoveKey("ArrowRight", false)} onPointerCancel={() => triggerMoveKey("ArrowRight", false)}>▶</button>
-            <button type="button" className="dpad-btn dpad-down" aria-label="أسفل"
+            <button type="button" className="dpad-btn dpad-down" aria-label={say("Bas")}
               onPointerDown={() => triggerMoveKey("ArrowDown", true)} onPointerUp={() => triggerMoveKey("ArrowDown", false)} onPointerCancel={() => triggerMoveKey("ArrowDown", false)}>▼</button>
           </div>
         )}
 
         {/* Notifications */}
         <div className="stage-toast-stack" aria-live="polite">
-          {busy && <div className="stage-toast busy">جارٍ معالجة قرارات المنافسين…</div>}
+          {busy && <div className="stage-toast busy">{say("Les autres décident…")}</div>}
           {errorMessage && (
             <div className="stage-toast error" role="alert">
               <span>{errorMessage}</span>
               {onClearError && (
-                <button type="button" className="stage-toast-close" aria-label="إغلاق" onClick={onClearError}>{"×"}</button>
+                <button type="button" className="stage-toast-close" aria-label={say("Fermer")} onClick={onClearError}>{"×"}</button>
               )}
             </div>
           )}
           {!errorMessage && localToast && !puzzleOpen && (
             <div className={`stage-toast ${localToast.kind}`} role="status">
               <span>{localToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setLocalToast(null)}>{"×"}</button>
+              <button type="button" className="stage-toast-close" aria-label={say("Fermer la notification")} onClick={() => setLocalToast(null)}>{"×"}</button>
             </div>
           )}
           {!errorMessage && !localToast && activeToast && !current && !puzzleOpen && (
             <div className={`stage-toast ${activeToast.kind}`} role="status">
               <span>{activeToast.text}</span>
-              <button type="button" className="stage-toast-close" aria-label="إغلاق الإشعار" onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
+              <button type="button" className="stage-toast-close" aria-label={say("Fermer la notification")} onClick={() => setDismissedEventIdx(activeToast.idx)}>{"×"}</button>
             </div>
           )}
         </div>
@@ -387,7 +395,7 @@ export function FloorThree({
           quickActions={quickActions}
           quickActionsHint={shareHint}
           decision={decision ? {
-            prompt: `${characterName(decision.from)} ${waitingVerb(decision.from)} ردّك على عرض التعاون:`,
+            prompt: say("{name} attend votre réponse à son offre de coopération :", { name: FIRST_NAME[decision.from as CharacterId] ?? decision.from, you }),
             onAccept: () => void answerDecision(true),
             onRefuse: () => void answerDecision(false),
           } : null}
@@ -399,30 +407,30 @@ export function FloorThree({
             className="puzzle-backdrop"
             role="dialog"
             aria-modal="true"
-            aria-label="لغز الرموز الأربعة"
+            aria-label={say("L’énigme des quatre symboles")}
             onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="puzzle-card" data-testid="f3-puzzle">
               <div className="puzzle-card-header">
-                <h2>لغز البوابة — ترتيب أربعة رموز</h2>
+                <h2>{say("L’énigme de la porte — ranger quatre symboles")}</h2>
                 <button type="button" className="btn-ghost btn-sm" onClick={() => setPuzzleOpen(false)}>
-                  إغلاق {"×"}
+                  {say("Fermer")} {"×"}
                 </button>
               </div>
 
               <div className="puzzle-meta-row">
                 <span className={`puzzle-meta-chip ${wrongAttempts > 0 ? "warn" : ""}`}>
-                  المحاولات الخاطئة: {wrongAttempts} من 3
+                  {say("Essais faux : {count} sur 3", { count: wrongAttempts })}
                 </span>
                 <span className="puzzle-meta-chip">
-                  تلميحات مستلمة: {receivedClues.length}
+                  {say("Indices reçus : {count}", { count: receivedClues.length })}
                 </span>
               </div>
 
               <div className="puzzle-body-grid">
                 <div className="puzzle-main-col">
-                  <div className="puzzle-slots" aria-label="الترتيب المختار">
+                  <div className="puzzle-slots" aria-label={say("Ordre choisi")}>
                     {[0, 1, 2, 3].map((i) => {
                       const sym = selected[i];
                       return (
@@ -432,16 +440,16 @@ export function FloorThree({
                           className={`puzzle-slot ${sym ? "filled" : ""}`}
                           disabled={!sym}
                           onClick={() => removeSlot(i)}
-                          aria-label={sym ? `إزالة الرمز ${symbolLabel(sym)} من الموضع ${i + 1}` : `الموضع ${i + 1} فارغ`}
+                          aria-label={sym ? say("Retirer le symbole {symbol} de la position {position}", { symbol: symbolLabel(sym), position: i + 1 }) : say("Position {position} vide", { position: i + 1 })}
                         >
-                          <span className="puzzle-slot-num">الموضع {i + 1}</span>
+                          <span className="puzzle-slot-num">{say("Position {position}", { position: i + 1 })}</span>
                           <span className="puzzle-slot-sym">{sym ?? "—"}</span>
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="puzzle-grid" aria-label="مجموعة الرموز">
+                  <div className="puzzle-grid" aria-label={say("Symboles")}>
                     {PUZZLE_SYMBOLS.map((sym) => (
                       <button
                         key={sym}
@@ -461,37 +469,37 @@ export function FloorThree({
                 <div className="puzzle-side-col">
                   {/* Clue Notebook */}
                   <div className="clue-notebook" data-testid="f3-clue-notebook">
-                    <div className="clue-notebook-title">دفتر التلميحات:</div>
+                    <div className="clue-notebook-title">{say("Carnet d’indices :")}</div>
                     {ownClue && (
                       <div className="clue-entry">
-                        <strong>تلميحك:</strong> {ownClue}
+                        <strong>{say("Votre indice :")}</strong> {ownClue}
                       </div>
                     )}
                     {publicClues.map((cl, i) => (
                       <div key={i} className="clue-entry">
-                        <strong>معلومة عامة:</strong> {panelText(cl)}
+                        <strong>{say("Information publique :")}</strong> {say(cl)}
                       </div>
                     ))}
                     {receivedClues.map((cl) => (
                       <div key={cl.from} className="clue-entry">
-                        <strong>من {characterName(cl.from)}:</strong> {panelText(cl.text)}
+                        <strong>{say("De {name} :", { name: FIRST_NAME[cl.from as CharacterId] ?? cl.from })}</strong> {say(cl.text)}
                       </div>
                     ))}
                     {state.player_private_note && (
                       <div className="clue-entry clue-history-note">
-                        <strong>ملاحظتك (الطابقان 1–2):</strong> {state.player_private_note}
+                        <strong>{say("Votre note (étages 1–2) :")}</strong> {say(state.player_private_note)}
                       </div>
                     )}
                   </div>
 
                   {attemptsHistory.length > 0 && (
                     <div className="attempts-log" data-testid="f3-attempts-log">
-                      <div className="clue-notebook-title">سجل المحاولات:</div>
+                      <div className="clue-notebook-title">{say("Historique des essais :")}</div>
                       {attemptsHistory.map((att, idx) => (
                         <div key={idx} className="attempt-row">
                           <span className="attempt-guess">{att.guess.join(" ")}</span>
                           <span className="attempt-fb">
-                            مطابق: <strong>{att.exact}</strong> · آخر: <strong>{att.misplaced}</strong>
+                            {say("Bien placés :")} <strong>{att.exact}</strong> · {say("Mal placés :")} <strong>{att.misplaced}</strong>
                           </span>
                         </div>
                       ))}
@@ -503,10 +511,10 @@ export function FloorThree({
               <div className="puzzle-actions">
                 <div className="puzzle-actions-left">
                   <button type="button" className="btn-secondary btn-sm" disabled={selected.length === 0} onClick={() => setSelected([])}>
-                    مسح الاختيار
+                    {say("Effacer le choix")}
                   </button>
                   <button type="button" className="btn-ghost btn-sm" onClick={() => setPuzzleOpen(false)}>
-                    إلغاء
+                    {say("Annuler")}
                   </button>
                 </div>
                 <button
@@ -516,7 +524,7 @@ export function FloorThree({
                   disabled={selected.length !== 4 || busy}
                   onClick={submitPuzzle}
                 >
-                  محاولة الحل ({selected.length} من 4)
+                  {say("Proposer la solution ({count} sur 4)", { count: selected.length })}
                 </button>
               </div>
             </div>
@@ -530,45 +538,45 @@ export function FloorThree({
           <div className="outcome-dock-text">
             <h2 className="outcome-dock-title">
               {f3.success
-                ? "فُتحت البوابة! نجحتم في الطابق الثالث."
+                ? say("La porte est ouverte ! Vous avez réussi l’étage 3.")
                 : f3.eliminated_id === state.player_role
-                  ? "انتهت المهلة وأُقصيتَ: انتهت اللعبة."
-                  : "انتهت المهلة دون فتح البوابة."}
+                  ? say("Le temps est écoulé et vous êtes éliminé[you:|e] : la partie est terminée.", { you })
+                  : say("Le temps est écoulé sans que la porte s’ouvre.")}
             </h2>
             <p className="outcome-dock-desc">
               {f3.success
                 ? f3.solver_id
-                  ? `تم فكّ الترتيب بواسطة ${characterName(f3.solver_id)} (+3 قرش).`
-                  : "تعاون شخصان في الدور نفسه ففُتحت البوابة."
-                : `صاحب أقل نقاط تعاون أُقصي: ${characterName(f3.eliminated_id ?? "")}.`}
+                  ? say("L’ordre a été trouvé par {name} (+3 CR).", { name: FIRST_NAME[f3.solver_id as CharacterId] ?? f3.solver_id })
+                  : say("Deux personnes ont coopéré au même tour, et la porte s’est ouverte.")
+                : say("Le moins coopératif a été éliminé : {name}.", { name: FIRST_NAME[(f3.eliminated_id ?? "") as CharacterId] ?? "" })}
             </p>
           </div>
           {onContinue && (
             <button type="button" className="btn-primary" onClick={onContinue}>
-              الانتقال إلى الطابق الرابع ◂
+              {say("Passer à l’étage 4")}
             </button>
           )}
           {onQuit && !f3.success && f3.eliminated_id === state.player_role && (
             <button type="button" className="btn-primary" onClick={onQuit} data-testid="f3-new-game">
-              لعبة جديدة
+              {say("Nouvelle partie")}
             </button>
           )}
         </footer>
       ) : (
-        <footer className="dock-wrapper" aria-label="لوحة الإجراءات">
+        <footer className="dock-wrapper" aria-label={say("Panneau d’actions")}>
           {/* Mobile section tabs (hidden on desktop) */}
           <div className="mobile-dock-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={mobileTab === "decision"} className={mobileTab === "decision" ? "active" : ""} onClick={() => setMobileTab("decision")}>القرار</button>
-            <button type="button" role="tab" aria-selected={mobileTab === "chars"} className={mobileTab === "chars" ? "active" : ""} onClick={() => setMobileTab("chars")}>الشخصيات</button>
-            <button type="button" role="tab" aria-selected={mobileTab === "puzzle"} className={mobileTab === "puzzle" ? "active" : ""} onClick={() => setMobileTab("puzzle")}>اللغز</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "decision"} className={mobileTab === "decision" ? "active" : ""} onClick={() => setMobileTab("decision")}>{say("Décision")}</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "chars"} className={mobileTab === "chars" ? "active" : ""} onClick={() => setMobileTab("chars")}>{say("Personnages")}</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "puzzle"} className={mobileTab === "puzzle" ? "active" : ""} onClick={() => setMobileTab("puzzle")}>{say("Énigme")}</button>
           </div>
 
           <div className="command-dock floor3-dock" data-mobile-tab={mobileTab}>
             {/* Area A: Turn action & commitments */}
             <div className="dock-card dock-pane-decision" data-testid="f3-choices">
               <h3 className="dock-card-title">
-                <span>قرارك لهذا الدور</span>
-                <span className="dock-card-subtitle">حرّك شخصيتك بالأسهم أو باللمس</span>
+                <span>{say("Votre décision pour ce tour")}</span>
+                <span className="dock-card-subtitle">{say("Déplacez votre personnage avec les flèches ou au toucher")}</span>
               </h3>
               <div className="choice-row">
                 {(["cooperate", "keep_reward", "abstain"] as const).map((c) => (
@@ -584,19 +592,19 @@ export function FloorThree({
                 ))}
               </div>
               <div className="pledge-row" data-testid="f3-pledges">
-                <span className="dock-card-subtitle">التزام للدور التالي:</span>
+                <span className="dock-card-subtitle">{say("Engagement pour le tour suivant :")}</span>
                 <select
                   className="pledge-select"
                   value={effectivePledgeTarget}
                   onChange={(e) => setPledgeTarget(e.target.value)}
-                  aria-label="اختر الشخصية للالتزام معها"
+                  aria-label={say("Choisir le personnage envers qui s’engager")}
                 >
                   {others.map((g) => (
                     <option key={g.id} value={g.id}>{characterName(g.id)}</option>
                   ))}
                 </select>
                 <button type="button" className="btn-secondary btn-sm" onClick={addPledge}>
-                  إضافة التزام
+                  {say("Ajouter un engagement")}
                 </button>
                 <button
                   type="button"
@@ -605,7 +613,7 @@ export function FloorThree({
                   disabled={busy}
                   onClick={confirmTurn}
                 >
-                  تأكيد الدور
+                  {say("Confirmer le tour")}
                 </button>
               </div>
               {pledges.length > 0 && (
@@ -614,8 +622,8 @@ export function FloorThree({
                     const target = p.beneficiary ?? "";
                     return (
                       <span key={target} className="action-chip">
-                        <span>التزام مع {characterName(target)} (الدور التالي)</span>
-                        <button type="button" aria-label={`إلغاء الالتزام مع ${characterName(target)}`} onClick={() => removePledge(target)}>{"×"}</button>
+                        <span>{say("Engagement envers {name} (tour suivant)", { name: FIRST_NAME[target as CharacterId] ?? target })}</span>
+                        <button type="button" aria-label={say("Annuler l’engagement envers {name}", { name: FIRST_NAME[target as CharacterId] ?? target })} onClick={() => removePledge(target)}>{"×"}</button>
                       </span>
                     );
                   })}
@@ -626,8 +634,8 @@ export function FloorThree({
             {/* Area B: Character interaction selector */}
             <div className="dock-card dock-pane-chars" data-testid="f3-characters">
               <h3 className="dock-card-title">
-                <span>التفاعل مع الشخصيات</span>
-                <span className="dock-card-subtitle">مشاركة تلميحك أولاً ثم طلب تلميح، أو التفاوض</span>
+                <span>{say("Parler aux personnages")}</span>
+                <span className="dock-card-subtitle">{say("Partagez votre indice puis demandez le leur, ou négociez")}</span>
               </h3>
               <div className="char-list">
                 {others.map((g) => {
@@ -654,14 +662,14 @@ export function FloorThree({
             {/* Area C: Dedicated Floor 3 Puzzle trigger */}
             <div className="dock-card dock-pane-puzzle">
               <h3 className="dock-card-title">
-                <span>لغز الرموز الأربعة</span>
-                <span className="dock-card-subtitle">أخطاء: {wrongAttempts} من 3 · تلميحات: {receivedClues.length}</span>
+                <span>{say("L’énigme des quatre symboles")}</span>
+                <span className="dock-card-subtitle">{say("Erreurs : {errors} sur 3 · indices : {clues}", { errors: wrongAttempts, clues: receivedClues.length })}</span>
               </h3>
               <div className="puzzle-dock-row">
                 <div className="puzzle-mini-slots" aria-hidden>
                   {[0, 1, 2, 3].map((i) => (
                     <span key={i} className={`puzzle-mini-slot ${selected[i] ? "filled" : ""}`}>
-                      {selected[i] ?? "؟"}
+                      {selected[i] ?? "?"}
                     </span>
                   ))}
                 </div>
@@ -672,11 +680,11 @@ export function FloorThree({
                   disabled={busy}
                   onClick={() => { dismissAll(); setPuzzleOpen(true); }}
                 >
-                  فتح اللغز
+                  {say("Ouvrir l’énigme")}
                 </button>
               </div>
               <span className="dock-card-subtitle">
-                افتح لوحة اللغز لعرض التلميحات وسجل المحاولات وإرسال الحل.
+                {say("Ouvrez l’énigme pour voir les indices, l’historique des essais et proposer la solution.")}
               </span>
             </div>
           </div>

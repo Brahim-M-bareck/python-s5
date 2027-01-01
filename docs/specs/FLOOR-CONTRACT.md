@@ -142,7 +142,7 @@ class CampaignCarry:
   qualitative impression (§2.2 of DECISIONS_APPROVED) crosses to the client.
   Floors 1–2 still use a symmetric −3…+3 score internally; since `R-05` the single legal
   conversion is `floor_02/handoff.py` (`LEVEL_TO_RELATION`). Migrating their internals to D11
-  is owner proposal P-R05.
+  was owner proposal P-R05, declined by the owner on 2027-01-01 (internal scale kept).
 - `flags` keys are namespaced `fNN.<name>` (e.g. `f02.fates`, `f01.lies`) and documented in the
   producing floor's `state.py`. A later floor that reads a flag lists it in its task file.
 - Eliminated characters stay eliminated; commitments made impossible by the floor change are
@@ -169,10 +169,12 @@ class CampaignCarry:
 - A game is `player + seed + ordered list of accepted actions`. Replaying them rebuilds the exact
   state (`session/service.py::_replay`). No floor stores wall-clock time or global randomness;
   every random draw uses the state's seeded `Random`.
-- LLM proposals are allowed only through an adapter, validated by the engine, and — before they
-  can be enabled in a saved campaign — the accepted proposal must be appended to the action log
-  so replay does not call the model again (task `R-08b`). Until then, campaign agents are
-  deterministic (`llm_adapter=None`).
+- LLM proposals are allowed only through an adapter and validated by the engine. Each raw
+  proposal is saved next to the action that produced it (`SavedGame.decisions[str(version)]`,
+  `session/decision_log.py`, R-08b); replay feeds it back and never calls the model, so
+  `seed + actions + decisions` rebuilds the same state. The server asks an LLM only on explicit
+  opt-in (`AXIOME_CAMPAIGN_LLM=1` plus the `LLM_*` settings); otherwise agents are deterministic.
+  The record never reaches a view, an event or a log.
 - Storage is behind `GameStore`; PostgreSQL arrives with `P1-02` as another implementation.
 
 ---
@@ -214,7 +216,7 @@ class CampaignCarry:
 | `R-05` | One relation type across floors: floor 2 builds its D11 exit contract (`floor_02/handoff.py`); session trust bridge deleted. Internal floors 1–2 scale kept (owner proposal P-R05) | impressions identical, no relation number in views |
 | `R-06` | Floors 3–4 text moved to FR source + EN/AR catalogues | translation-completeness test green |
 | `R-07` | Frontend: floors 3–4 screens moved to `floor_03/`, `floor_04/`; one `Game.tsx` router | no `legacyStyles` scoping hack |
-| `R-08` | Ruff debt cleared; CI workflow; LLM decisions in the action log (R-08b) | CI green |
+| `R-08` | Ruff debt cleared; CI workflow; LLM decisions saved per action and replayed without the model (R-08b, done) | CI green |
 
 ---
 

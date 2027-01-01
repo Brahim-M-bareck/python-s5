@@ -1,6 +1,6 @@
 /** Floors 3-4 public view and talk reply, as sent by `/games/{id}/plan`. */
 
-import { tr, type Sayable } from "../shared/language";
+import type { Sayable } from "../shared/language";
 
 export interface GroupMember {
   id: string;
@@ -13,12 +13,6 @@ export interface GroupMember {
   inventory: Record<string, number>;
   impressions: Record<string, string>;
 }
-
-/**
- * Transitional (until R-07b): the floor 3-4 panels are written in Arabic only, so the server's
- * three-language sentences are shown in Arabic there. R-07b moves the panels to `say`.
- */
-export const panelText = (text: Sayable): string => tr(text).ar;
 
 export interface PuzzleAttempt {
   guess: string[];
