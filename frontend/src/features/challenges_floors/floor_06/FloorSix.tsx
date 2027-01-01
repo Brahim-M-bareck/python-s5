@@ -20,12 +20,16 @@ interface Props {
   replay: boolean
   onMoved: (view: BaseView) => void
   onQuit: () => void
+  onClimb?: (version: number) => Promise<void>
 }
 
-export function FloorSix({ view: initial, onQuit, ...game }: Props) {
+export function FloorSix({ view: initial, onQuit, onClimb, ...game }: Props) {
   const room = useRoom({ ...game, view: initial, load, describe, note, canWalk })
   const { view } = room
-  if (view.phase === 'finished' && !room.busy) return <SummaryScreen view={view} onRestart={onQuit} />
+  if (view.phase === 'finished' && !room.busy) {
+    return <SummaryScreen view={view} onRestart={onQuit}
+      onContinue={view.can_continue && onClimb ? () => onClimb(view.version) : undefined} />
+  }
   return (
     <RoomFrame {...room} onNext={room.next} onQuit={onQuit} top={<TopBar view={view} notes={room.notes} />}>
       <PlayerCard view={view} />

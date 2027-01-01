@@ -1,11 +1,21 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageSwitch } from '../shared/LanguageSwitch'
 import { useSay } from '../shared/language'
 import { Portrait } from '../shared/Portrait'
 import { FIRST_NAME, type FloorSixView } from './types'
 
 /** Bilan de l'étage 6 : issue, intégrité de chacun et ce que le joueur a vu. */
-export function SummaryScreen({ view, onRestart }: { view: FloorSixView; onRestart: () => void }) {
+export function SummaryScreen({ view, onRestart, onContinue }: {
+  view: FloorSixView; onRestart: () => void; onContinue?: () => Promise<void>
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const continueGame = async () => {
+    setBusy(true)
+    setError(false)
+    try { await onContinue?.() } catch { setError(true) }
+    finally { setBusy(false) }
+  }
   const say = useSay()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), []) // nouvel écran : la lecture reprend au titre
@@ -37,8 +47,13 @@ export function SummaryScreen({ view, onRestart }: { view: FloorSixView; onResta
       </ul>
       <div className="facts">
         {summary.facts.map((fact, index) => <p key={index}>{say(fact)}</p>)}
-        {!summary.game_over && <p>{say('L’étage 7 n’est pas encore ouvert. La suite arrive bientôt.')}</p>}
       </div>
+      {view.can_continue && onContinue && !summary.game_over && (
+        <button className="primary" disabled={busy} onClick={() => void continueGame()}>
+          {say('Monter à l’étage 7')}
+        </button>
+      )}
+      {error && <p role="alert">{say('Réessayer')}</p>}
       <button className="primary" onClick={onRestart}>{say('Recommencer depuis l’étage 1')}</button>
     </main>
   )

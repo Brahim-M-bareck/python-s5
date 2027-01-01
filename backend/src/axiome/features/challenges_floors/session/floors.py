@@ -20,7 +20,10 @@ from ..floor_05.engine import FloorFiveGame
 from ..floor_05.handoff import carry_to_floor_six
 from ..floor_05.projection import player_view as view_floor_five
 from ..floor_06.engine import FloorSixGame
+from ..floor_06.handoff import carry_to_floor_seven
 from ..floor_06.projection import player_view as view_floor_six
+from ..floor_07.engine import FloorSevenGame
+from ..floor_07.projection import player_view as view_floor_seven
 from .decision_log import DecisionLog
 from .social_floors import Floor3Game, Floor4Game
 
@@ -121,6 +124,11 @@ def _enter_floor_six(previous: FloorFiveGame, context: CampaignContext) -> Floor
     return FloorSixGame(context.player, context.seed, carry, base_version=previous.version + 1)
 
 
+def _enter_floor_seven(previous: FloorSixGame, context: CampaignContext) -> FloorGame:
+    carry = carry_to_floor_seven(previous.state)
+    return FloorSevenGame(context.player, context.seed, carry, base_version=previous.version + 1)
+
+
 REGISTRY: dict[type, FloorEntry] = {
     FloorOneGame: FloorEntry(
         view=lambda game: {"floor": 1, **view_floor_one(game)},
@@ -154,9 +162,14 @@ REGISTRY: dict[type, FloorEntry] = {
         can_leave=_floor_five_survived,
         enter_next=_enter_floor_six,
     ),
-    # Fin de la tranche jouable : l'étage 7 s'ajoutera ici (`floor_06/handoff.py`).
     FloorSixGame: FloorEntry(
         view=view_floor_six,
+        can_leave=lambda game, context: game.finished and not game.player_eliminated,
+        enter_next=_enter_floor_seven,
+    ),
+    # Fin de la tranche jouable ; le contrat de sortie prépare l'étage 8 futur.
+    FloorSevenGame: FloorEntry(
+        view=view_floor_seven,
         can_leave=lambda game, context: False,
     ),
 }

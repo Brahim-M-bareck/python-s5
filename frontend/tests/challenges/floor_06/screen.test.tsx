@@ -53,11 +53,21 @@ describe('écran de l’étage 6', () => {
     }
   })
 
-  it('affiche le bilan', () => {
+  it('affiche le bilan et ne permet de monter que sur autorisation du serveur', () => {
     setLanguage('fr')
-    const html = renderToStaticMarkup(<SummaryScreen view={view(true)} onRestart={() => undefined} />)
+    const v = view(true)
+    const climb = async () => undefined
+    v.can_continue = true
+    const html = renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} onContinue={climb} />)
     expect(html).toContain('100 → 100')
-    expect(html).toContain('L’étage 7 n’est pas encore ouvert')
+    expect(html).toContain('Monter à l’étage 7')
+    v.can_continue = false
+    expect(renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} onContinue={climb} />))
+      .not.toContain('Monter à l’étage 7')
+    v.can_continue = true
+    v.summary!.game_over = true
+    expect(renderToStaticMarkup(<SummaryScreen view={v} onRestart={() => undefined} onContinue={climb} />))
+      .not.toContain('Monter à l’étage 7')
   })
 
   it('attend le joueur sur les faits importants et note les autres', () => {

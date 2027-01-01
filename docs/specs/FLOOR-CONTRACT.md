@@ -222,10 +222,13 @@ class CampaignCarry:
 
 ## 10. Adding floor 5 (and every later floor)
 
-Floors 5 and 6 were added this way on 2027-01-01 (prototypes, `P3-F05`, `P3-F06`); floor 6 is now
-the end of the playable slice. Floor 7 plugs into floor 6 the same way
-(`floor_06/handoff.py::carry_to_floor_seven`), with these files and nothing else; each line below is
-a seam that already exists.
+Floors 5–7 were added this way (prototypes, `P3-F05`, `P3-F06`, `P3-F07`); floor 7 is now
+the end of the playable slice. Floor 6 enters floor 7 through its unchanged
+`floor_06/handoff.py::carry_to_floor_seven`. Floor 7's `can_leave` remains false until floor 8
+exists; `floor_07/handoff.py::carry_to_floor_eight` forwards characters, earlier flags and only
+`f07.verdict` / `f07.convicted` as new facts. The approved local evidence contract and privacy
+exception for the player's own known evidence are recorded in `docs/phases/phase-3/P3-F07.md`.
+Each line below is an existing integration seam; use the new floor's number in its paths.
 
 | Step | File | What |
 |---|---|---|

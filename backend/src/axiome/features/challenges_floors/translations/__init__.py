@@ -15,7 +15,7 @@ doit être recopié exactement depuis le fichier d'origine : c'est la clé. Les 
 Pour ajouter un étage, on ajoute son fichier ici. Les tests signalent toute phrase oubliée.
 """
 
-from . import common, floor_01, floor_02, floor_03, floor_05, floor_06, social
+from . import common, floor_01, floor_02, floor_03, floor_05, floor_06, floor_07, social
 
 DICTIONARIES = (
     common.TEXTS,
@@ -24,5 +24,6 @@ DICTIONARIES = (
     floor_03.TEXTS,
     floor_05.TEXTS,
     floor_06.TEXTS,
+    floor_07.TEXTS,
     social.TEXTS,
 )
